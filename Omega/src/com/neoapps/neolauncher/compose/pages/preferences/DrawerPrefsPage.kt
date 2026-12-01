@@ -95,6 +95,7 @@ fun DrawerPrefsPage() {
                 prefs.drawerCellHeightMultiplier,*/
                 prefs.drawerFolderManager,
                 prefs.drawerSaveScrollPosition,
+                prefs.drawerBottomSearchBar,
                 prefs.drawerHideScrollbar
             ).toTypedArray()
         )

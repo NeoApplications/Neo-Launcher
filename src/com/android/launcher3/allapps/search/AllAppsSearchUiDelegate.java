@@ -18,6 +18,7 @@ package com.android.launcher3.allapps.search;
 
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowInsets;
 
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -25,6 +26,7 @@ import com.android.launcher3.R;
 import com.android.launcher3.allapps.ActivityAllAppsContainerView;
 import com.android.launcher3.allapps.BaseAllAppsAdapter.AdapterItem;
 import com.android.launcher3.views.ActivityContext;
+import com.neoapps.neolauncher.preferences.NeoPrefs;
 
 import java.util.List;
 
@@ -34,9 +36,15 @@ public class AllAppsSearchUiDelegate {
     protected final ActivityAllAppsContainerView<?> mAppsView;
     protected final ActivityContext mActivityContext;
 
+    private int mRestingBottomPadding = -1;
+
     public AllAppsSearchUiDelegate(ActivityAllAppsContainerView<?> appsView) {
         mAppsView = appsView;
         mActivityContext = ActivityContext.lookupContext(mAppsView.getContext());
+        mAppsView.setOnApplyWindowInsetsListener((v, insets) -> {
+            onImeInsetsChanged(insets.getInsets(WindowInsets.Type.ime()).bottom);
+            return insets;
+        });
     }
 
     /** Invoked when an All Apps {@link RecyclerView} is initialized. */
@@ -77,6 +85,28 @@ public class AllAppsSearchUiDelegate {
     /** Whether the search box is floating above the apps surface (inset by the IME). */
     public boolean isSearchBarFloating() {
         return false;
+    }
+
+    public boolean isSearchBarAtBottom() {
+        return NeoPrefs.getInstance().getDrawerBottomSearchBar().getValue();
+    }
+
+    private void onImeInsetsChanged(int imeBottom) {
+        if (mRestingBottomPadding < 0)
+            mRestingBottomPadding = mAppsView.getPaddingBottom();
+
+        int bottomPadding = mRestingBottomPadding
+                + (shouldKeepSearchBarAboveIme(imeBottom) ? imeBottom : 0);
+        if (mAppsView.getPaddingBottom() != bottomPadding) {
+            mAppsView.setPadding(mAppsView.getPaddingLeft(), mAppsView.getPaddingTop(),
+                    mAppsView.getPaddingRight(), bottomPadding);
+        }
+    }
+
+    private boolean shouldKeepSearchBarAboveIme(int imeBottom) {
+        View searchBar = mAppsView.getSearchView();
+        return !(imeBottom <= 0 || !isSearchBarAtBottom() || isSearchBarFloating())
+                && searchBar != null && searchBar.getVisibility() == View.VISIBLE;
     }
 
     /** Creates the adapter provider for the main section. */

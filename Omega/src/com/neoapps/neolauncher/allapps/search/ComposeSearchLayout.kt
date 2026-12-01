@@ -329,11 +329,17 @@ open class ComposeSearchLayout(context: Context, attrs: AttributeSet? = null) :
         val mlp = layoutParams as MarginLayoutParams
         val isEnabled = prefs.searchDrawerEnabled.getValue()
         if (isEnabled) {
-            val deviceProfile = context.launcher.deviceProfile
-            mlp.topMargin = insets.top + if (!deviceProfile.shouldShowAllAppsOnSheet()) {
-                topMarginAdjustment
+            if (prefs.drawerBottomSearchBar.getValue()) {
+                mlp.topMargin = 0
+                mlp.bottomMargin = insets.bottom + topMarginAdjustment
             } else {
-                0
+                val deviceProfile = context.launcher.deviceProfile
+                mlp.bottomMargin = 0
+                mlp.topMargin = insets.top + if (!deviceProfile.shouldShowAllAppsOnSheet()) {
+                    topMarginAdjustment
+                } else {
+                    0
+                }
             }
         } else {
             mlp.topMargin = verticalOffset

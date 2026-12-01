@@ -295,6 +295,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             // focused by default. It's added to end of the children list, so it needs to be
             // explicitly marked as focused by default.
             mSearchContainer.setFocusedByDefault(true);
+            updateSearchBarAlignment();
         }
         mSearchUiManager = (SearchUiManager) mSearchContainer;
     }
@@ -838,62 +839,70 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
         removeCustomRules(rvContainer);
         removeCustomRules(getSearchRecyclerView());
+        updateSearchBarAlignment();
 
-        boolean searchVisible = mSearchContainer != null && mSearchContainer.getVisibility() == VISIBLE;
+        boolean searchVisible = isSearchBarVisible();
+        boolean searchAtBottom = isSearchBarAtBottom();
 
         if (prefs.getDrawerLayout().getValue() == LAYOUT_HORIZONTAL) {
-            RelativeLayout.LayoutParams lp = (LayoutParams) rvContainer.getLayoutParams();
-            if (isSearchBarFloating()) {
-                alignParentTop(rvContainer, false);
-                if (searchVisible) {
-                    lp.addRule(RelativeLayout.ABOVE, R.id.search_container_all_apps);
-                } else {
-                    lp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
-                }
+            if (searchAtBottom) {
+                layoutAboveSearchContainer(rvContainer, false);
+                layoutAboveSearchContainer(getSearchRecyclerView(), false);
             } else {
-                if (searchVisible) {
-                    lp.addRule(RelativeLayout.BELOW, R.id.search_container_all_apps);
-                    lp.topMargin = 0;
-                    lp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+                RelativeLayout.LayoutParams lp = (LayoutParams) rvContainer.getLayoutParams();
+                if (isSearchBarFloating()) {
+                    alignParentTop(rvContainer, false);
+                    if (searchVisible) {
+                        lp.addRule(RelativeLayout.ABOVE, R.id.search_container_all_apps);
+                    } else {
+                        lp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+                    }
                 } else {
-                    lp.removeRule(RelativeLayout.BELOW);
-                    lp.addRule(RelativeLayout.ALIGN_PARENT_TOP);
-                    lp.topMargin = mInsets.top;
-                    lp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+                    if (searchVisible) {
+                        lp.addRule(RelativeLayout.BELOW, R.id.search_container_all_apps);
+                        lp.topMargin = 0;
+                        lp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+                    } else {
+                        lp.removeRule(RelativeLayout.BELOW);
+                        lp.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+                        lp.topMargin = mInsets.top;
+                        lp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+                    }
                 }
+                rvContainer.setLayoutParams(lp);
+
+                RelativeLayout.LayoutParams searchLp = (LayoutParams) getSearchRecyclerView().getLayoutParams();
+                if (isSearchBarFloating()) {
+                    alignParentTop(getSearchRecyclerView(), false);
+                } else {
+                    if (searchVisible) {
+                        searchLp.addRule(RelativeLayout.BELOW, R.id.search_container_all_apps);
+                        searchLp.topMargin = 0;
+                        searchLp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+                    } else {
+                        searchLp.removeRule(RelativeLayout.BELOW);
+                        searchLp.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+                        searchLp.topMargin = mInsets.top;
+                        searchLp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+                    }
+                }
+                getSearchRecyclerView().setLayoutParams(searchLp);
             }
-            rvContainer.setLayoutParams(lp);
             if (rvContainer instanceof HorizontalAppsView) {
                 ((HorizontalAppsView) rvContainer).setInsets(mInsets);
             }
-
-            RelativeLayout.LayoutParams searchLp = (LayoutParams) getSearchRecyclerView().getLayoutParams();
-            if (isSearchBarFloating()) {
-                alignParentTop(getSearchRecyclerView(), false);
-            } else {
-                if (searchVisible) {
-                    searchLp.addRule(RelativeLayout.BELOW, R.id.search_container_all_apps);
-                    searchLp.topMargin = 0;
-                    searchLp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
-                } else {
-                    searchLp.removeRule(RelativeLayout.BELOW);
-                    searchLp.addRule(RelativeLayout.ALIGN_PARENT_TOP);
-                    searchLp.topMargin = mInsets.top;
-                    searchLp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
-                }
-            }
-            getSearchRecyclerView().setLayoutParams(searchLp);
         } else if (isSearchBarFloating()) {
             alignParentTop(rvContainer, showTabs);
             alignParentTop(getSearchRecyclerView(), false);
+        } else if (searchAtBottom) {
+            layoutAboveSearchContainer(rvContainer, showTabs);
+            layoutAboveSearchContainer(getSearchRecyclerView(), /* tabs= */ false);
+        } else if (searchVisible) {
+            layoutBelowSearchContainer(rvContainer, showTabs);
+            layoutBelowSearchContainer(getSearchRecyclerView(), /* tabs= */ false);
         } else {
-            if (searchVisible) {
-                layoutBelowSearchContainer(rvContainer, showTabs);
-                layoutBelowSearchContainer(getSearchRecyclerView(), /* tabs= */ false);
-            } else {
-                alignParentTop(rvContainer, showTabs);
-                alignParentTop(getSearchRecyclerView(), /* tabs= */ false);
-            }
+            alignParentTop(rvContainer, showTabs);
+            alignParentTop(getSearchRecyclerView(), /* tabs= */ false);
         }
 
         updateSearchResultsVisibility();
@@ -941,16 +950,16 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
         removeCustomRules(mHeader);
 
-        boolean searchVisible = mSearchContainer != null && mSearchContainer.getVisibility() == VISIBLE;
-        if (isSearchBarFloating()) {
+        boolean searchVisible = isSearchBarVisible();
+        if (isSearchBarFloating() || isSearchBarAtBottom()) {
             alignParentTop(mHeader, false /* includeTabsMargin */);
+        } else if (searchVisible) {
+            layoutBelowSearchContainer(mHeader, false /* includeTabsMargin */);
         } else {
-            if (searchVisible) {
-                layoutBelowSearchContainer(mHeader, false /* includeTabsMargin */);
-            } else {
-                alignParentTop(mHeader, false /* includeTabsMargin */);
-            }
+            alignParentTop(mHeader, false /* includeTabsMargin */);
         }
+        layoutAboveBottomSearchBar(mFastScroller);
+        layoutAboveBottomSearchBar(mFastScrollLetterLayout);
     }
 
     /**
@@ -1040,6 +1049,14 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         return mSearchUiDelegate.isSearchBarFloating();
     }
 
+    protected boolean isSearchBarAtBottom() {
+        return mSearchUiDelegate.isSearchBarAtBottom();
+    }
+
+    protected boolean isSearchBarVisible() {
+        return mSearchContainer != null && mSearchContainer.getVisibility() == VISIBLE;
+    }
+
     /**
      * Whether the <em>floating</em> search bar should appear as a small pill when not focused.
      * <p>
@@ -1107,6 +1124,56 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                     R.dimen.all_apps_header_pill_height);
         }
         layoutParams.topMargin = topMargin;
+    }
+
+    private void layoutAboveSearchContainer(View v, boolean includeTabsMargin) {
+        if (!(v.getLayoutParams() instanceof RelativeLayout.LayoutParams)) {
+            return;
+        }
+
+        RelativeLayout.LayoutParams layoutParams = (LayoutParams) v.getLayoutParams();
+        layoutParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+        int topMargin = 0;
+        if (includeTabsMargin) {
+            topMargin = getContext().getResources().getDimensionPixelSize(
+                    R.dimen.all_apps_header_pill_height);
+        }
+        layoutParams.topMargin = topMargin;
+
+        if (isSearchBarVisible()) {
+            layoutParams.addRule(RelativeLayout.ABOVE, R.id.search_container_all_apps);
+        } else {
+            layoutParams.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+        }
+        v.setLayoutParams(layoutParams);
+    }
+
+    private void updateSearchBarAlignment() {
+        if (mSearchContainer == null
+                || !(mSearchContainer.getLayoutParams() instanceof RelativeLayout.LayoutParams)) {
+            return;
+        }
+
+        RelativeLayout.LayoutParams layoutParams =
+                (LayoutParams) mSearchContainer.getLayoutParams();
+        layoutParams.removeRule(RelativeLayout.ALIGN_PARENT_TOP);
+        layoutParams.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+        layoutParams.addRule(isSearchBarAtBottom()
+                ? RelativeLayout.ALIGN_PARENT_BOTTOM
+                : RelativeLayout.ALIGN_PARENT_TOP);
+        mSearchContainer.setLayoutParams(layoutParams);
+    }
+
+    private void layoutAboveBottomSearchBar(View v) {
+        if (v == null || !(v.getLayoutParams() instanceof RelativeLayout.LayoutParams))
+            return;
+
+        RelativeLayout.LayoutParams layoutParams = (LayoutParams) v.getLayoutParams();
+        layoutParams.removeRule(RelativeLayout.ABOVE);
+        if (isSearchBarAtBottom() && isSearchBarVisible()) {
+            layoutParams.addRule(RelativeLayout.ABOVE, R.id.search_container_all_apps);
+        }
+        v.setLayoutParams(layoutParams);
     }
 
     private void alignParentTop(View v, boolean includeTabsMargin) {
@@ -1471,10 +1538,12 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         InsettableFrameLayout.dispatchInsets(this, insets);
         HorizontalAppsView hv = findViewById(R.id.horizontal_all_apps_view_container);
         if (hv != null) {
-            boolean searchVisible = mSearchContainer != null && mSearchContainer.getVisibility() == VISIBLE;
+            boolean searchVisible = isSearchBarVisible();
             if (hv.getLayoutParams() instanceof RelativeLayout.LayoutParams) {
-                RelativeLayout.LayoutParams lp = (RelativeLayout.LayoutParams) hv.getLayoutParams();
-                if (!isSearchBarFloating()) {
+                if (isSearchBarAtBottom()) {
+                    layoutAboveSearchContainer(hv, false);
+                } else if (!isSearchBarFloating()) {
+                    RelativeLayout.LayoutParams lp = (RelativeLayout.LayoutParams) hv.getLayoutParams();
                     if (searchVisible) {
                         lp.addRule(RelativeLayout.BELOW, R.id.search_container_all_apps);
                         lp.topMargin = 0;
@@ -1494,9 +1563,11 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         if (prefs.getDrawerLayout().getValue() == LAYOUT_HORIZONTAL) {
             SearchRecyclerView searchRV = getSearchRecyclerView();
             if (searchRV != null && searchRV.getLayoutParams() instanceof RelativeLayout.LayoutParams) {
-                RelativeLayout.LayoutParams searchLp = (RelativeLayout.LayoutParams) searchRV.getLayoutParams();
-                boolean searchVisible = mSearchContainer != null && mSearchContainer.getVisibility() == VISIBLE;
-                if (!isSearchBarFloating()) {
+                boolean searchVisible = isSearchBarVisible();
+                if (isSearchBarAtBottom()) {
+                    layoutAboveSearchContainer(searchRV, false);
+                } else if (!isSearchBarFloating()) {
+                    RelativeLayout.LayoutParams searchLp =(RelativeLayout.LayoutParams) searchRV.getLayoutParams();
                     if (searchVisible) {
                         searchLp.addRule(RelativeLayout.BELOW, R.id.search_container_all_apps);
                         searchLp.topMargin = 0;

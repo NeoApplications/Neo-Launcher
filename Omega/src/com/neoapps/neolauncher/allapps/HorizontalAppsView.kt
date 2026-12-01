@@ -45,7 +45,7 @@ import com.neoapps.neolauncher.NeoLauncher
 import com.neoapps.neolauncher.preferences.NeoPrefs
 
 class HorizontalAppsView(context: Context, attrs: AttributeSet) : FrameLayout(context, attrs),
-    Insettable {
+                                                                  Insettable {
 
     private var pagedView: AllAppsPagedView? = null
     private var pageIndicator: LinearLayout? = null
@@ -246,7 +246,13 @@ class HorizontalAppsView(context: Context, attrs: AttributeSet) : FrameLayout(co
         }
 
         val searchBarHeight = if (isSearchVisible) {
-            if (searchContainer != null && searchContainer.bottom > 0) {
+            if (NeoPrefs.getInstance().drawerBottomSearchBar.getValue()) {
+                dp.insets.bottom +
+                        Utilities.dpToPx(8f) +
+                        (if ((searchContainer?.measuredHeight ?: 0) > 0)
+                            searchContainer!!.measuredHeight
+                        else Utilities.dpToPx(56f))
+            } else if (searchContainer != null && searchContainer.bottom > 0) {
                 searchContainer.bottom
             } else {
                 dp.insets.top + Utilities.dpToPx(8f) + (if ((searchContainer?.measuredHeight

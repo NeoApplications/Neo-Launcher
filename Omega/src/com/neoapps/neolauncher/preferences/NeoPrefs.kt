@@ -854,6 +854,14 @@ class NeoPrefs private constructor(val context: Context) {
         onChange = { reloadGrid() }
     )
 
+    val drawerBottomSearchBar = BooleanPref(
+        dataStore = dataStore,
+        key = PrefKey.DRAWER_BOTTOM_SEARCH_BAR,
+        titleId = R.string.title_drawer_bottom_search_bar,
+        defaultValue = false,
+        onChange = { recreate() }
+    )
+
     val drawerAppGroupsManager by lazy { AppGroupsManager(this, dataStore) }
     val drawerGroupsType get() = drawerAppGroupsManager.getEnabledType()
     val drawerTabs get() = drawerAppGroupsManager.drawerTabs
