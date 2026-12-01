@@ -52,6 +52,7 @@ fun GroupItem(
     onClick: () -> Unit = {},
     onRemoveClick: () -> Unit = {},
 ) {
+    // TODO expressive
     ListItem(
         modifier = modifier
             .fillMaxWidth()

@@ -125,6 +125,7 @@ fun GridSizePrefDialogUI(
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.widthIn(min = 32.dp)
                         )
+                        // TODO expressive
                         Slider(
                             modifier = Modifier
                                 .requiredHeight(24.dp)
@@ -172,6 +173,7 @@ fun GridSizePrefDialogUI(
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.widthIn(min = 32.dp),
                         )
+                        // TODO expressive
                         Slider(
                             modifier = Modifier
                                 .requiredHeight(24.dp)

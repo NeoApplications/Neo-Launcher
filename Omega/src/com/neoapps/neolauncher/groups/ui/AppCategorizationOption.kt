@@ -44,6 +44,7 @@ fun CategorizationOption(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    // TODO expressive
     ListItem(
         modifier = modifier
             .fillMaxWidth()

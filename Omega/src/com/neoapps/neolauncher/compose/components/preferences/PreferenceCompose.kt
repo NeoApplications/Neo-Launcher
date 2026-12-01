@@ -103,6 +103,7 @@ fun BasePreference(
     bottomWidget: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
+    // TODO expressive
     ListItem(
         modifier = modifier
             .fillMaxWidth()
@@ -311,6 +312,7 @@ fun SeekBarPreference(
                 }
 
                 Spacer(modifier = Modifier.requiredWidth(8.dp))
+                // TODO expressive
                 Slider(
                     modifier = Modifier
                         .requiredHeight(24.dp)

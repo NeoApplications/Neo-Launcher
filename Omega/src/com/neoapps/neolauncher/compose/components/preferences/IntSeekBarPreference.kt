@@ -95,6 +95,7 @@ fun IntSeekBarPreference(
                 }
 
                 Spacer(modifier = Modifier.requiredWidth(8.dp))
+                // TODO expressive
                 Slider(
                     modifier = Modifier
                         .requiredHeight(24.dp)
@@ -162,6 +163,7 @@ fun IntSeekBarPreference(
                 }
 
                 Spacer(modifier = Modifier.requiredWidth(8.dp))
+                // TODO expressive
                 Slider(
                     modifier = Modifier
                         .requiredHeight(24.dp)

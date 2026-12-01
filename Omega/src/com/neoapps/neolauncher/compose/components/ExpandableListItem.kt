@@ -77,6 +77,7 @@ fun ExpandableListItem(
             },
         verticalArrangement = Arrangement.Center
     ) {
+        // TODO expressive
         ListItem(
             modifier = Modifier
                 .clip(GroupItemShape(index, if (isContentVisible) groupSize else groupSize - 1)),

@@ -98,6 +98,7 @@ fun AboutPrefPage() {
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    // TODO expressive
                     ListItem(
                         modifier = Modifier.fillMaxWidth(),
                         colors = ListItemDefaults.colors(
