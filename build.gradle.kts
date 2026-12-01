@@ -78,6 +78,7 @@ kotlin {
 extensions.configure<ApplicationExtension> {
     namespace = "com.android.launcher3"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         minSdk = 30
@@ -295,6 +296,7 @@ dependencies {
 
     implementation(libs.accompanist.drawablepainter)
     implementation(libs.alwan)
+    implementation(libs.documentfile)
     implementation(libs.annotation)
     implementation(libs.coil.compose)
     implementation(libs.collections.immutable)
