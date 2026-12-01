@@ -85,8 +85,7 @@ fun ColorSelectionPage(prefKey: Preferences.Key<String>) {
         PrefKey.DESKTOP_FOLDER_STROKE_COLOR -> prefs.desktopFolderStrokeColor
         PrefKey.DOCK_BG_COLOR               -> prefs.dockBackgroundColor
         PrefKey.DRAWER_BG_COLOR             -> prefs.drawerBackgroundColor
-        PrefKey.NOTIFICATION_DOTS_COLOR     -> prefs.notificationBackground
-        else                                -> prefs.profileAccentColor
+        else                                -> prefs.notificationBackground // PrefKey.NOTIFICATION_DOTS_COLOR
     }
     val paneNavigator = LocalPaneNavigator.current
     val currentAccentColor = remember { mutableStateOf(pref.getValue()) }

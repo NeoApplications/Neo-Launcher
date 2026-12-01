@@ -219,7 +219,7 @@ fun TwoStatePreference(
                 Icon(
                     painter = painterResource(id = iconId),
                     contentDescription = "",
-                    tint = Color(NeoPrefs.getInstance().profileAccentColor.getColor()),
+                    tint = Color(NeoPrefs.getInstance().profileNeoTheme.getValue().getColor()),
                     modifier = Modifier
                         .clip(CircleShape)
                         .size(32.dp)

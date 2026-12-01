@@ -41,7 +41,7 @@ class ThemeOverride(private val themeSet: ThemeSet, val listener: ThemeOverrideL
         return themeSet.getTheme(context)
     }
 
-    fun onThemeChanged(themeFlags: Int) {
+    fun onThemeChanged(theme: NeoTheme) {
         listener?.reloadTheme()
     }
 

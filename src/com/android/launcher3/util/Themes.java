@@ -89,7 +89,7 @@ public class Themes {
     public static int getColorAccent(Context context) {
         //return getAttrColor(context, android.R.attr.colorAccent);
         NeoPrefs prefs = NeoPrefs.getInstance();
-        return prefs.getProfileAccentColor().getColor();
+        return prefs.getProfileNeoTheme().getValue().getColor();
     }
 
     /** Returns the background color attribute. */

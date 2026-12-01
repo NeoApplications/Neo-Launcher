@@ -63,13 +63,14 @@ class SFinderSearchProvider(context: Context) : AbstractSearchProvider(context) 
         get() = R.drawable.ic_search
     override val icon: Drawable
         get() = ResourcesCompat.getDrawable(context.resources, iconRes, null)!!
-            .mutate().apply { setTint(NeoPrefs.getInstance().profileAccentColor.getColor()) }
+            .mutate()
+            .apply { setTint(NeoPrefs.getInstance().profileNeoTheme.getValue().getColor()) }
 
     override val voiceIcon: Drawable
         get() = ResourcesCompat.getDrawable(context.resources, R.drawable.ic_mic, null)!!
             .mutate()
             .apply {
-                setTint(NeoPrefs.getInstance().profileAccentColor.getColor())
+                setTint(NeoPrefs.getInstance().profileNeoTheme.getValue().getColor())
             }
 
     companion object {

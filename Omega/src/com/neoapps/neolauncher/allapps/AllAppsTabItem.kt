@@ -56,7 +56,7 @@ class AllAppsTabItem(context: Context, attrs: AttributeSet) :
     val launcher: Launcher = Launcher.getLauncher(context)
 
     init {
-        mSelectedIndicatorPaint.color = prefs.profileAccentColor.getColor()
+        mSelectedIndicatorPaint.color = prefs.profileNeoTheme.getValue().getColor()
         mIsRtl = Utilities.isRtl(resources)
     }
 

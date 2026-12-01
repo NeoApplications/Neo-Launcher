@@ -119,7 +119,7 @@ fun EditGroupBottomSheet(
     var color by remember {
         mutableStateOf(
             (config[AppGroups.KEY_COLOR] as? AppGroups.StringCustomization)?.value
-                ?: context.prefs.profileAccentColor.getValue()
+                ?: context.prefs.profileNeoTheme.getValue().getColor().toHexString()
         )
     }
 

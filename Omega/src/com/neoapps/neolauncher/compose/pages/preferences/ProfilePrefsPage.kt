@@ -44,11 +44,13 @@ import com.neoapps.neolauncher.compose.components.preferences.PreferenceGroup
 import com.neoapps.neolauncher.compose.components.preferences.ResetCustomIconsDialog
 import com.neoapps.neolauncher.compose.components.preferences.StringMultiSelectionPrefDialogUI
 import com.neoapps.neolauncher.compose.components.preferences.StringSelectionPrefDialogUI
+import com.neoapps.neolauncher.compose.components.preferences.ThemePrefDialogUI
 import com.neoapps.neolauncher.data.IconOverrideRepository
 import com.neoapps.neolauncher.preferences.DialogPref
 import com.neoapps.neolauncher.preferences.IntSelectionPref
 import com.neoapps.neolauncher.preferences.StringMultiSelectionPref
 import com.neoapps.neolauncher.preferences.StringSelectionPref
+import com.neoapps.neolauncher.preferences.ThemePref
 import com.neoapps.neolauncher.util.collectAsStateBlocking
 import com.neoapps.neolauncher.util.prefs
 
@@ -68,8 +70,7 @@ fun ProfilePrefsPage() {
     val customIconsCount by remember { overrideRepo.observeCount() }.collectAsStateBlocking()
     val profilePrefs = listOfNotNull(
         prefs.profileLanguage,
-        /*prefs.profileTheme,*/
-        prefs.profileAccentColor
+        prefs.profileNeoTheme,
     )
 
     val iconPrefs = listOfNotNull(
@@ -133,6 +134,11 @@ fun ProfilePrefsPage() {
         if (openDialog.value) {
             BaseDialog(openDialogCustom = openDialog) {
                 when (dialogPref) {
+                    is ThemePref -> ThemePrefDialogUI(
+                        pref = dialogPref as ThemePref,
+                        openDialogCustom = openDialog,
+                    )
+
                     is IntSelectionPref         -> IntSelectionPrefDialogUI(
                         pref = dialogPref as IntSelectionPref,
                         openDialogCustom = openDialog

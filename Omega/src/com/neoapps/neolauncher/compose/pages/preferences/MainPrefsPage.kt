@@ -46,7 +46,6 @@ import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
 import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -239,7 +238,6 @@ fun MainPrefsPage() {
                 ) {
                     when (route) {
                         is NavRoute.Profile.IconShape -> IconShapePage(route.shapeOption)
-                        is NavRoute.Profile.AccentColor -> ColorSelectionPage(PrefKey.PROFILE_ACCENT_COLOR)
                         is NavRoute.Profile -> ProfilePrefsPage()
 
                         is NavRoute.Desktop -> DesktopPrefsPage()

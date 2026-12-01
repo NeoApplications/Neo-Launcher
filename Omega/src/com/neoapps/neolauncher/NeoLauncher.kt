@@ -144,7 +144,7 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
         NeoApp.instance?.onLauncherAppStateCreated()
         themeOverride = ThemeOverride(themeSet, this)
         themeOverride.applyTheme(this)
-        currentAccent = prefs.profileAccentColor.getColor()
+        currentAccent = prefs.profileNeoTheme.getValue().getColor()
         currentTheme = themeOverride.getTheme(this)
         theme.applyStyle(
             resources.getIdentifier(

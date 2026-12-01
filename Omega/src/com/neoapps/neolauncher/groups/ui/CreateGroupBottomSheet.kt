@@ -89,7 +89,9 @@ fun CreateGroupBottomSheet(
     val colorPicker = remember { mutableStateOf(false) }
     var isHidden by remember { mutableStateOf(true) }
 
-    var color by remember { mutableStateOf(prefs.profileAccentColor.getValue()) }
+    var color by remember {
+        mutableStateOf(prefs.profileNeoTheme.getValue().getColor().toHexString())
+    }
     val group = when (category) {
         AppGroupsManager.Category.TAB -> {
             DrawerTabs.CustomTab(context)
@@ -350,14 +352,14 @@ fun CreateGroupBottomSheet(
 
                             AppGroupsManager.Category.TAB,
                             AppGroupsManager.Category.FLOWERPOT,
-                                -> {
+                                                             -> {
                                 prefs.drawerTabs.apply {
                                     addGroup(group as DrawerTabs.Tab)
                                     saveToJson()
                                 }
                             }
 
-                            else -> {}
+                            else                             -> {}
                         }
                         onClose(Config.BS_SELECT_TAB_TYPE)
                     }

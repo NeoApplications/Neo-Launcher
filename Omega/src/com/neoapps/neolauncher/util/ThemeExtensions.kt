@@ -27,7 +27,7 @@ import com.android.launcher3.R
 import com.neoapps.neolauncher.preferences.NeoPrefs
 
 fun AlertDialog.applyAccent() {
-    val color = NeoPrefs.getInstance().profileAccentColor.getColor()
+    val color = NeoPrefs.getInstance().profileNeoTheme.getValue().getColor()
     val buttons = listOf(
         getButton(DialogInterface.BUTTON_NEGATIVE),
         getButton(DialogInterface.BUTTON_NEUTRAL),

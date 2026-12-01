@@ -68,7 +68,7 @@ class PreferenceActivity : ComponentActivity(), ThemeManager.ThemeableActivity {
         themeOverride = ThemeOverride(themeSet, this)
         themeOverride.applyTheme(this)
         currentTheme = themeOverride.getTheme(this)
-        currentAccent = prefs.profileAccentColor.getColor()
+        currentAccent = prefs.profileNeoTheme.getValue().getColor()
 
         val config = Config(this)
         config.setAppLanguage(prefs.profileLanguage.getValue())
@@ -82,11 +82,11 @@ class PreferenceActivity : ComponentActivity(), ThemeManager.ThemeableActivity {
                             statusBarStyle = SystemBarStyle.auto(
                                 Color.TRANSPARENT,
                                 Color.TRANSPARENT,
-                            ) { ThemeManager.Companion.getInstance(this@PreferenceActivity).isDarkTheme },
+                            ) { ThemeManager.getInstance(this@PreferenceActivity).isDarkTheme },
                             navigationBarStyle = SystemBarStyle.auto(
                                 Color.TRANSPARENT,
                                 Color.TRANSPARENT,
-                            ) { ThemeManager.Companion.getInstance(this@PreferenceActivity).isDarkTheme },
+                            ) { ThemeManager.getInstance(this@PreferenceActivity).isDarkTheme },
                         )
                     }
                 }

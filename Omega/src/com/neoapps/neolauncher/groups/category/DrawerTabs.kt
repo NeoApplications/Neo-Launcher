@@ -111,7 +111,7 @@ abstract class DrawerTabs(manager: AppGroupsManager, type: AppGroupsManager.Cate
         Group(type, context, title) {
         var color = StringCustomization(
             KEY_COLOR,
-            context.prefs.profileAccentColor.defaultValue
+            context.prefs.profileNeoTheme.getValue().getColor().toHexString()
         )
 
         init {

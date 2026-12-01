@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.neoapps.neolauncher.util.prefs
 
 abstract class DashProvider(protected val context: Context) {
-    val accentColor = context.prefs.profileAccentColor.getColor()
+    val accentColor = context.prefs.profileNeoTheme.getValue().getColor()
     abstract val itemId: Int
     abstract val name: String
     abstract val description: String

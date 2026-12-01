@@ -135,14 +135,6 @@ class NeoPrefs private constructor(val context: Context) {
         onChange = { recreate() }
     )
 
-    var profileTheme = IntSelectionPref(
-        dataStore = dataStore,
-        key = PrefKey.PROFILE_GLOBAL_THEME,
-        titleId = R.string.title__general_theme,
-        defaultValue = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) THEME_SYSTEM else THEME_WALLPAPER,
-        entries = themeItems,
-    )
-
     val profileNeoTheme = ThemePref(
         dataStore = dataStore,
         key = PrefKey.PROFILE_NEO_THEME,
@@ -150,19 +142,6 @@ class NeoPrefs private constructor(val context: Context) {
         defaultValue = if (minSDK(Build.VERSION_CODES.S)) NeoTheme.DynamicSystem
         else NeoTheme.SystemBlack,
         onChange = { MainScope().launch { recreate() } },
-    )
-
-    val profileAccentColor = ColorIntPref(
-        dataStore = dataStore,
-        titleId = R.string.title__theme_accent_color,
-        key = PrefKey.PROFILE_ACCENT_COLOR,
-        defaultValue = "system_accent",
-        navRoute = NavRoute.Profile.AccentColor(),
-        onChange = {
-            var color = AccentColorOption.fromString(it).accentColor
-            val lighterColor = ColorUtils.blendARGB(color, Color.WHITE, 0.75f)
-            legacyPrefs.savePreference("legacy_accent_color", lighterColor)
-        }
     )
 
     var profileIconShape = NavigationPref(
@@ -713,7 +692,7 @@ class NeoPrefs private constructor(val context: Context) {
         titleId = R.string.title__drawer_hide_apps,
         key = PrefKey.DRAWER_HIDDEN_APPS_LIST,
         navRoute = NavRoute.Drawer.HiddenApps(),
-        defaultValue = setOf(),
+        defaultValue = emptySet(),
         summaryId = R.string.summary__drawer_hide_apps,
         onChange = { reloadTabs() }
     )
@@ -723,7 +702,7 @@ class NeoPrefs private constructor(val context: Context) {
         titleId = R.string.tap_protected_apps,
         key = PrefKey.DRAWER_PROTECTED_APPS_LIST,
         navRoute = NavRoute.Drawer.ProtectedApps(),
-        defaultValue = setOf()
+        defaultValue = emptySet()
     ) {
         reloadGrid()
     }

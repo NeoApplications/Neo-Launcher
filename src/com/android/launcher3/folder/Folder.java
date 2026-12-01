@@ -362,7 +362,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
         ImageView settingsButton = findViewById(R.id.settings_button);
         if (settingsButton != null) {
-            settingsButton.setColorFilter(prefs.getProfileAccentColor().getColor(), PorterDuff.Mode.SRC_IN);
+            settingsButton.setColorFilter(prefs.getProfileNeoTheme().getValue().getColor(), PorterDuff.Mode.SRC_IN);
             if (prefs.getDesktopLock().getValue()) {
                 settingsButton.setVisibility(View.GONE);
             } else {

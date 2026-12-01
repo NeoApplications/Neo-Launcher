@@ -20,15 +20,10 @@ package com.neoapps.neolauncher.theme
 
 import android.content.Context
 import android.content.res.Configuration
-import com.android.launcher3.R
+import androidx.appcompat.app.AppCompatDelegate
 import com.neoapps.neolauncher.neoApp
-import com.neoapps.neolauncher.preferences.THEME_DARK
-import com.neoapps.neolauncher.preferences.THEME_SYSTEM
-import com.neoapps.neolauncher.preferences.THEME_USE_BLACK
-import com.neoapps.neolauncher.preferences.THEME_WALLPAPER
 import com.neoapps.neolauncher.util.SingletonHolder
 import com.neoapps.neolauncher.util.ensureOnMainThread
-import com.neoapps.neolauncher.util.hasFlag
 import com.neoapps.neolauncher.util.prefs
 import com.neoapps.neolauncher.util.useApplicationContext
 import com.neoapps.neolauncher.util.usingNightMode
@@ -45,7 +40,7 @@ class ThemeManager(val context: Context) : WallpaperManagerCompat.OnColorsChange
     private val wallpaperManager = WallpaperManagerCompat.INSTANCE.get(context)
     private val listeners = HashSet<ThemeOverride>()
     private val prefs = context.prefs
-    private var themeFlags = 0
+    private var theme = prefs.profileNeoTheme.getValue()
     private var usingNightMode = context.resources.configuration.usingNightMode
         set(value) {
             if (field != value) {
@@ -55,12 +50,7 @@ class ThemeManager(val context: Context) : WallpaperManagerCompat.OnColorsChange
         }
 
     val displayName: String
-        get() {
-            val values = context.resources.getIntArray(R.array.themeValues)
-            val strings = context.resources.getStringArray(R.array.themes)
-            val index = values.indexOf(themeFlags)
-            return strings.getOrNull(index) ?: context.resources.getString(R.string.theme_auto)
-        }
+        get() = theme.themeSummary(context)
 
     init {
         updateTheme()
@@ -89,14 +79,14 @@ class ThemeManager(val context: Context) : WallpaperManagerCompat.OnColorsChange
     }
 
     private fun updateTheme(accentUpdated: Boolean = false) {
-        val newTheme = prefs.profileTheme.getValue()
-        if (newTheme == themeFlags && !accentUpdated) return
-        themeFlags = newTheme
+        val newTheme = prefs.profileNeoTheme.getValue()
+        if (newTheme == theme && !accentUpdated) return
+        theme = newTheme
         // TODO no listeners are added for now, either we keep this logic and use it in all classes or just use reloadActivities
         reloadActivities(forceUpdate = accentUpdated)
         synchronized(listeners) {
             removeDeadListeners()
-            listeners.forEach { it.onThemeChanged(themeFlags) }
+            listeners.forEach { it.onThemeChanged(theme) }
         }
     }
 
@@ -122,12 +112,10 @@ class ThemeManager(val context: Context) : WallpaperManagerCompat.OnColorsChange
     }
 
     val isDarkTheme
-        get() = prefs.profileTheme.getValue().let {
-            when {
-                it.hasFlag(THEME_SYSTEM) -> usingNightMode
-                it.hasFlag(THEME_WALLPAPER) -> wallpaperManager.supportsDarkTheme
-                else -> it.hasFlag(THEME_DARK)
-            }
+        get() = when (theme.nightMode) {
+            AppCompatDelegate.MODE_NIGHT_NO  -> false
+            AppCompatDelegate.MODE_NIGHT_YES -> true
+            else                             -> context.isNightMode()
         }
 
     companion object :
@@ -135,4 +123,16 @@ class ThemeManager(val context: Context) : WallpaperManagerCompat.OnColorsChange
 }
 
 val Context.isBlackTheme: Boolean
-    get() = prefs.profileTheme.getValue().hasFlag(THEME_USE_BLACK)
+    get() = prefs.profileNeoTheme.getValue().blackOnDark && isDarkTheme
+
+val Context.isDarkTheme: Boolean
+    get() =
+        when (prefs.profileNeoTheme.getValue().nightMode) {
+            AppCompatDelegate.MODE_NIGHT_NO  -> false
+            AppCompatDelegate.MODE_NIGHT_YES -> true
+            else                             -> isNightMode()
+        }
+
+fun Context.isNightMode() =
+    resources?.configuration?.uiMode?.and(Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
