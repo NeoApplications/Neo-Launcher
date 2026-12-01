@@ -48,7 +48,7 @@ abstract class SmartspaceDataSource(
             }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val targets = prefs.smartspaceEventProviders.get()
+    val targets = prefs.smartspaceEventProviders.flow()
         .flatMapLatest {
             if (isAvailable)
                 restartSignal.flatMapLatest { enabledTargets }

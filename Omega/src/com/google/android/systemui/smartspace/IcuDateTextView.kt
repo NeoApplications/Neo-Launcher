@@ -55,7 +55,7 @@ class IcuDateTextView @JvmOverloads constructor(
         repeatOnAttached {
             val calendarSelectionEnabled = prefs.smartspaceDate.getValue()
             val calendarFlow =
-                if (calendarSelectionEnabled) prefs.smartspaceCalendar.get()
+                if (calendarSelectionEnabled) prefs.smartspaceCalendar.flow()
                 else flowOf(prefs.smartspaceCalendar.defaultValue)
             val optionsFlow = DateTimeOptions.fromPrefs(prefs)
             combine(calendarFlow, optionsFlow) { calendar, options -> calendar to options }
@@ -159,9 +159,9 @@ data class DateTimeOptions(
     companion object {
         fun fromPrefs(prefs: NeoPrefs) =
             combine(
-                prefs.smartspaceDate.get(),
-                prefs.smartspaceTime.get(),
-                prefs.smartspaceTime24H.get(),
+                prefs.smartspaceDate.flow(),
+                prefs.smartspaceTime.flow(),
+                prefs.smartspaceTime24H.flow(),
             ) { showDate, showTime, show24HTime ->
                 val timeFormat: SmartspaceTimeFormat = if (show24HTime) {
                     SmartspaceTimeFormat.TwentyFourHourFormat

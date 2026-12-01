@@ -19,6 +19,17 @@
 package com.neoapps.neolauncher.theme
 
 import androidx.compose.ui.graphics.Color
+import com.android.launcher3.R
+
+val presetColors = mapOf(
+    0xFF336644 to R.string.color_green,
+    0xFF2266BB to R.string.color_blue,
+    0xFFBBAADD to R.string.color_purple,
+    0xFF4499AA to R.string.color_teal,
+    0xFFEE9955 to R.string.color_orange,
+    0xFFCCAABB to R.string.color_pink,
+    0xFFCC3344 to R.string.color_red,
+)
 
 // Light Theme
 val LightBackground = Color(0xFFFFFFFF)

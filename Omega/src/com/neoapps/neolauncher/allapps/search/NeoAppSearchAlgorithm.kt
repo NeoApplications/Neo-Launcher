@@ -27,14 +27,14 @@ class NeoAppSearchAlgorithm(val context: Context, addNoResultsMessage: Boolean) 
     private var searchHiddenAppsEnable = false
 
     init {
-        prefs.searchHiddenApps.get().asLiveData().observeForever {
+        prefs.searchHiddenApps.flow().asLiveData().observeForever {
             searchHiddenAppsEnable = it
         }
     }
 
     override fun destroy() {
         super.destroy()
-        prefs.searchHiddenApps.get().asLiveData().removeObserver {
+        prefs.searchHiddenApps.flow().asLiveData().removeObserver {
             searchHiddenAppsEnable = false
         }
     }

@@ -67,7 +67,7 @@ class PixelWeatherProvider(context: Context) : SmartspaceDataSource(
                         delay(delayTime)
                     }
                 },
-                prefs.smartspaceWeatherUnit.get()
+                prefs.smartspaceWeatherUnit.flow()
             ) { _, _ ->
                 updateWeatherData()
             }

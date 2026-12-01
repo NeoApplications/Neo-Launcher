@@ -77,7 +77,7 @@ class PreferenceActivity : ComponentActivity(), ThemeManager.ThemeableActivity {
 
             LaunchedEffect(Unit) {
                 (MainScope() + CoroutineName("PreferenceActivity")).launch {
-                    prefs.profileTheme.get().distinctUntilChanged().collect {
+                    prefs.profileNeoTheme.flow().distinctUntilChanged().collect {
                         enableEdgeToEdge(
                             statusBarStyle = SystemBarStyle.auto(
                                 Color.TRANSPARENT,

@@ -26,7 +26,7 @@ open class Gesture(val controller: GestureController, private val handlerPref: G
 
     val isEnabled: Boolean = true
 
-    val handler = handlerPref.get()
+    val handler = handlerPref.flow()
         .map { controller.createGestureHandler(it) }
         .stateIn(
             controller.scope,

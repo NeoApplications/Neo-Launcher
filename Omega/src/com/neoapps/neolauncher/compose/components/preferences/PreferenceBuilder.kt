@@ -32,6 +32,7 @@ import com.neoapps.neolauncher.preferences.IntSelectionPref
 import com.neoapps.neolauncher.preferences.IntentLauncherPref
 import com.neoapps.neolauncher.preferences.LongSelectionPref
 import com.neoapps.neolauncher.preferences.NavigationPref
+import com.neoapps.neolauncher.preferences.ThemePref
 import com.neoapps.neolauncher.preferences.StringMultiSelectionPref
 import com.neoapps.neolauncher.preferences.StringPref
 import com.neoapps.neolauncher.preferences.StringSelectionPref
@@ -41,6 +42,12 @@ import com.neoapps.neolauncher.preferences.TwoStatePref
 
 @Composable
 fun PreferenceBuilder(pref: Any, onDialogPref: (Any) -> Unit, index: Int, size: Int) = when (pref) {
+    is ThemePref -> ThemePreference(
+        pref = pref,
+        index = index,
+        groupSize = size
+    ) { onDialogPref(pref) }
+
     is IntentLauncherPref       -> IntentLauncherPreference(
         pref = pref,
         index = index,

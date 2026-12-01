@@ -81,8 +81,8 @@ fun IntSelectionPrefDialogUI(
     var themeCornerRadius by remember { mutableFloatStateOf(-1f) }
     SideEffect {
         coroutineScope.launch {
-            selected = pref.get().first()
-            themeCornerRadius = prefs.profileWindowCornerRadius.get().first()
+            selected = pref.getValue()
+            themeCornerRadius = prefs.profileWindowCornerRadius.getValue()
         }
     }
 
@@ -163,8 +163,8 @@ fun LongSelectionPrefDialogUI(
     var themeCornerRadius by remember { mutableFloatStateOf(-1f) }
     SideEffect {
         coroutineScope.launch {
-            selected = pref.get().first()
-            themeCornerRadius = prefs.profileWindowCornerRadius.get().first()
+            selected = pref.getValue()
+            themeCornerRadius = prefs.profileWindowCornerRadius.getValue()
         }
     }
 

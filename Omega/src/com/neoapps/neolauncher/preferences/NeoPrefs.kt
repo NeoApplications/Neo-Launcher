@@ -70,10 +70,12 @@ import com.neoapps.neolauncher.smartspace.provider.BatteryStatusProvider
 import com.neoapps.neolauncher.smartspace.provider.NowPlayingProvider
 import com.neoapps.neolauncher.smartspace.weather.GoogleWeatherProvider
 import com.neoapps.neolauncher.theme.AccentColorOption
+import com.neoapps.neolauncher.theme.NeoTheme
 import com.neoapps.neolauncher.util.Config
 import com.neoapps.neolauncher.util.CustomPreferencesMigration
 import com.neoapps.neolauncher.util.getFeedProviders
 import com.neoapps.neolauncher.util.languageOptions
+import com.neoapps.neolauncher.util.minSDK
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -139,6 +141,15 @@ class NeoPrefs private constructor(val context: Context) {
         titleId = R.string.title__general_theme,
         defaultValue = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) THEME_SYSTEM else THEME_WALLPAPER,
         entries = themeItems,
+    )
+
+    val profileNeoTheme = ThemePref(
+        dataStore = dataStore,
+        key = PrefKey.PROFILE_NEO_THEME,
+        titleId = R.string.title__general_theme,
+        defaultValue = if (minSDK(Build.VERSION_CODES.S)) NeoTheme.DynamicSystem
+        else NeoTheme.SystemBlack,
+        onChange = { MainScope().launch { recreate() } },
     )
 
     val profileAccentColor = ColorIntPref(
@@ -1425,7 +1436,7 @@ class NeoPrefs private constructor(val context: Context) {
 
     init {
         initializeIconShape(IconShape.fromString(context, profileIconShape.getValue()))
-        profileIconShape.get()
+        profileIconShape.flow()
             .drop(1)
             .distinctUntilChanged()
             .onEach { shape ->
@@ -1436,7 +1447,7 @@ class NeoPrefs private constructor(val context: Context) {
             }
             .launchIn(scope)
 
-        desktopFolderIconShape.get()
+        desktopFolderIconShape.flow()
             .drop(1)
             .distinctUntilChanged()
             .onEach {

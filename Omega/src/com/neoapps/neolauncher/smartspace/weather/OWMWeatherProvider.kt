@@ -100,9 +100,9 @@ class OWMWeatherProvider(context: Context) : SmartspaceDataSource(
         }
         scope.launch {
             combine(
-                prefs.smartspaceWeatherCity.get(),
-                prefs.smartspaceWeatherUnit.get(),
-                prefs.smartspaceWeatherApiKey.get()
+                prefs.smartspaceWeatherCity.flow(),
+                prefs.smartspaceWeatherUnit.flow(),
+                prefs.smartspaceWeatherApiKey.flow()
             ) { _, _, _ -> }
                 .drop(1)
                 .collect {

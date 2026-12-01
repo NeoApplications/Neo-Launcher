@@ -148,7 +148,7 @@ fun CustomizeIconView(
     val repo = IconOverrideRepository.INSTANCE.get(context)
     val overrideItem by repo.observeTarget(componentKey).collectAsState(initial = null)
     val hasOverride = overrideItem != null
-    val hiddenApps = prefs.drawerHiddenAppSet.get().collectAsState(initial = emptySet())
+    val hiddenApps = prefs.drawerHiddenAppSet.getState()
     val currentIcon = remember(overrideItem, icon) {
         overrideItem?.iconPickerItem?.let { item ->
             try {

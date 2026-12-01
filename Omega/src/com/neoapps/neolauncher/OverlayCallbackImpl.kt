@@ -49,7 +49,7 @@ class OverlayCallbackImpl(val launcher: Launcher) : LauncherOverlayTouchProxy,
     private var job: Job? = null
 
     init {
-        job = prefs.feedProvider.get()
+        job = prefs.feedProvider.flow()
             .onEach {
                 setEnableFeed(prefs.feedProvider.getValue())
             }

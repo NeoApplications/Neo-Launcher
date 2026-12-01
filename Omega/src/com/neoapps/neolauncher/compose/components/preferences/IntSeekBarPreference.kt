@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.core.Preferences
 import com.android.launcher3.R
 import com.neoapps.neolauncher.preferences.IdpIntPref
 import com.neoapps.neolauncher.preferences.IntPref
@@ -56,8 +57,9 @@ fun IntSeekBarPreference(
     isEnabled: Boolean = true,
     onValueChange: ((Float) -> Unit) = {},
 ) {
-    var currentValue by remember(pref) { mutableStateOf(pref.getValue()) }
-    val defaultValue = Config.getIdpDefaultValue(LocalContext.current, pref.key)
+    var currentValue by remember(pref) { mutableIntStateOf(pref.getValue()) }
+    val defaultValue =
+        Config.getIdpDefaultValue(LocalContext.current, pref.key as Preferences.Key<Int>)
     BasePreference(
         modifier = modifier,
         titleId = pref.titleId,

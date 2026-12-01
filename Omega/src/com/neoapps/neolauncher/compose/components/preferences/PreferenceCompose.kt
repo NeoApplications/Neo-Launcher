@@ -48,7 +48,6 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -79,6 +78,7 @@ import com.neoapps.neolauncher.preferences.IntSelectionPref
 import com.neoapps.neolauncher.preferences.IntentLauncherPref
 import com.neoapps.neolauncher.preferences.LongSelectionPref
 import com.neoapps.neolauncher.preferences.NavigationPref
+import com.neoapps.neolauncher.preferences.ThemePref
 import com.neoapps.neolauncher.preferences.StringMultiSelectionPref
 import com.neoapps.neolauncher.preferences.StringPref
 import com.neoapps.neolauncher.preferences.StringSelectionPref
@@ -168,6 +168,29 @@ fun StringPreference(
         onClick = {
             pref.onClick?.invoke()
         }
+    )
+}
+
+@Composable
+fun ThemePreference(
+    pref: ThemePref,
+    modifier: Modifier = Modifier,
+    index: Int = 0,
+    groupSize: Int = 1,
+    isEnabled: Boolean = true,
+    onClick: (() -> Unit)? = null,
+) {
+    val value by pref.getState()
+    val context = LocalContext.current
+    BasePreference(
+        modifier = modifier,
+        titleId = pref.titleId,
+        summaryId = pref.summaryId,
+        summary = value.themeSummary(context),
+        index = index,
+        groupSize = groupSize,
+        isEnabled = isEnabled,
+        onClick = onClick,
     )
 }
 
@@ -410,12 +433,12 @@ fun IntSelectionPreference(
     isEnabled: Boolean = true,
     onClick: (() -> Unit) = {},
 ) {
-    val value = pref.get().collectAsState(initial = pref.defaultValue)
+    val value by pref.getState()
     BasePreference(
         modifier = modifier,
         titleId = pref.titleId,
         summaryId = pref.summaryId,
-        summary = pref.entries[value.value]?.let { stringResource(id = it) },
+        summary = pref.entries[value]?.let { stringResource(id = it) },
         index = index,
         groupSize = groupSize,
         isEnabled = isEnabled,
@@ -432,13 +455,13 @@ fun LongSelectionPreference(
     isEnabled: Boolean = true,
     onClick: (() -> Unit) = {},
 ) {
-    val value = pref.get().collectAsState(initial = pref.defaultValue)
+    val value by pref.getState()
     val entries = pref.entries()
     BasePreference(
         modifier = modifier,
         titleId = pref.titleId,
         summaryId = pref.summaryId,
-        summary = entries[value.value],
+        summary = entries[value],
         index = index,
         groupSize = groupSize,
         isEnabled = isEnabled,
@@ -496,13 +519,12 @@ fun GridSize2DPreference(
     isEnabled: Boolean = true,
     onClick: (() -> Unit) = {},
 ) {
-    val rows = pref.numRowsPref.get().collectAsState(initial = pref.numRowsPref.defaultValue)
-    val columns =
-        pref.numColumnsPref.get().collectAsState(initial = pref.numColumnsPref.defaultValue)
+    val rows by pref.numRowsPref.getState()
+    val columns by pref.numColumnsPref.getState()
     BasePreference(
         modifier = modifier,
         titleId = pref.titleId,
-        summary = "${columns.value} x ${rows.value}",
+        summary = "$columns x $rows",
         index = index,
         groupSize = groupSize,
         isEnabled = isEnabled,

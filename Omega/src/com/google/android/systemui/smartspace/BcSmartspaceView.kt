@@ -42,7 +42,7 @@ class BcSmartspaceView @JvmOverloads constructor(
 
     init {
         CoroutineScope(Dispatchers.IO).launch {
-            prefs.smartspaceBackground.get()
+            prefs.smartspaceBackground.flow()
                 .distinctUntilChanged()
                 .collect {
                     if (::viewPager.isInitialized) {

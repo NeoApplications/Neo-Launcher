@@ -96,10 +96,10 @@ open class CustomHotseat @JvmOverloads constructor(
         }
         setWillNotDraw(!backgroundEnable || launcher.deviceProfile.isVerticalBarLayout)
         combine(
-            prefs.dockCustomBackground.get(),
-            prefs.dockBackgroundColor.get(),
-            prefs.dockEnabled.get(),
-            prefs.profileWindowCornerRadius.get()
+            prefs.dockCustomBackground.flow(),
+            prefs.dockBackgroundColor.flow(),
+            prefs.dockEnabled.flow(),
+            prefs.profileWindowCornerRadius.flow()
         ) { customBackground, color, show, dockRadius ->
             backgroundEnable = customBackground
             backgroundColor = AccentColorOption.fromString(color).accentColor

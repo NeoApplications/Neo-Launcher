@@ -25,18 +25,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.IOException
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import com.android.launcher3.InvariantDeviceProfile
 import com.neoapps.neolauncher.compose.navigation.NavRoute
 import com.neoapps.neolauncher.theme.AccentColorOption
-import com.neoapps.neolauncher.util.runOnMainThread
+import com.neoapps.neolauncher.theme.NeoTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import org.json.JSONObject
 import kotlin.reflect.KProperty
 
@@ -67,7 +74,7 @@ class IdpIntPref(
     @StringRes titleId: Int,
     @StringRes summaryId: Int = -1,
     dataStore: DataStore<Preferences>,
-    val key: Preferences.Key<Int>,
+    key: Preferences.Key<Int>,
     val selectDefaultValue: InvariantDeviceProfile.GridOption.() -> Int,
     val specialOutputs: ((Int) -> String) = Int::toString,
     val defaultValue: Int = 0,
@@ -138,7 +145,7 @@ open class LongSelectionPref(
     @StringRes titleId: Int,
     @StringRes summaryId: Int = -1,
     dataStore: DataStore<Preferences>,
-    val key: Preferences.Key<Long>,
+    key: Preferences.Key<Long>,
     val defaultValue: Long = 0,
     val entries: () -> Map<Long, String>,
     onChange: (Long) -> Unit = {}
@@ -148,7 +155,7 @@ open class LongMultiSelectionPref(
     @StringRes titleId: Int,
     @StringRes summaryId: Int = -1,
     dataStore: DataStore<Preferences>,
-    private val key: Preferences.Key<Set<String>>,
+    key: Preferences.Key<Set<String>>,
     val defaultValue: Set<Long> = emptySet(),
     val entries: () -> Map<Long, String>,
     onChange: (Set<Long>) -> Unit = { }
@@ -178,8 +185,9 @@ open class LongMultiSelectionPref(
         }
     }
 
+    @Suppress("UNCHECKED_CAST")
     private suspend fun saveChanges() {
-        dataStore.edit { it[key] = valueList.toSet() }
+        dataStore.edit { it[key as Preferences.Key<Set<String>>] = valueList.toSet() }
     }
 }
 
@@ -203,11 +211,37 @@ open class ColorIntPref(
     }
 }
 
+class ThemePref(
+    dataStore: DataStore<Preferences>,
+    key: Preferences.Key<String>,
+    defaultValue: NeoTheme,
+    @StringRes titleId: Int = -1,
+    @StringRes summaryId: Int = -1,
+    onChange: (NeoTheme) -> Unit = {},
+) : PrefDelegate<NeoTheme>(
+    titleId = titleId,
+    defaultValue = defaultValue,
+    summaryId = summaryId,
+    onChange = onChange,
+    dataStore = dataStore,
+    key = key,
+) {
+    @Suppress("UNCHECKED_CAST")
+    override fun decode(preferences: Preferences): NeoTheme? =
+        (preferences[key as Preferences.Key<String>])
+            ?.let { Json.decodeFromString<NeoTheme>(it) }
+
+    @Suppress("UNCHECKED_CAST")
+    override fun MutablePreferences.encode(value: NeoTheme) {
+        set(key as Preferences.Key<String>, Json.encodeToString(value))
+    }
+}
+
 open class NavigationPref(
     @StringRes titleId: Int,
     @StringRes summaryId: Int = -1,
     dataStore: DataStore<Preferences>,
-    val key: Preferences.Key<String>,
+    key: Preferences.Key<String>,
     val navRoute: NavRoute,
     val defaultValue: String = "",
     val endIcon: @Composable (String) -> Unit = {},
@@ -232,8 +266,8 @@ class GesturePref(
         return getValue()
     }
 
-    operator fun setValue(thisRef: Any?, property: KProperty<*>, value: String) {
-        setValue(value)
+    operator fun setValue(thisRef: Any?, property: KProperty<*>, newValue: String) {
+        setValue(newValue)
     }
 }
 
@@ -272,7 +306,7 @@ open class StringMultiSelectionPref(
     @StringRes titleId: Int,
     @StringRes summaryId: Int = -1,
     dataStore: DataStore<Preferences>,
-    private val key: Preferences.Key<Set<String>>,
+    key: Preferences.Key<Set<String>>,
     val defaultValue: Set<String> = emptySet(),
     val entries: Map<String, Int>,
     onChange: (Set<String>) -> Unit = { }
@@ -288,7 +322,7 @@ open class StringMultiSelectionPref(
 
     override fun getValue(): Set<String> {
         return runBlocking(Dispatchers.IO) {
-            get().firstOrNull() ?: defaultValue
+            flow.firstOrNull() ?: defaultValue
         }
     }
 
@@ -302,8 +336,9 @@ open class StringMultiSelectionPref(
         }
     }
 
+    @Suppress("UNCHECKED_CAST")
     private suspend fun saveChanges() {
-        dataStore.edit { it[key] = valueList.toSet() }
+        dataStore.edit { it[key as Preferences.Key<Set<String>>] = valueList.toSet() }
     }
 }
 
@@ -431,22 +466,41 @@ class ResettableLazy<out T : Any>(private val create: () -> T) {
 }
 
 abstract class PrefDelegate<T : Any>(
-    @StringRes var titleId: Int,
+    @StringRes val titleId: Int,
     @StringRes var summaryId: Int = -1,
-    val dataStore: DataStore<Preferences>,
-    private val key: Preferences.Key<T>,
+    protected val dataStore: DataStore<Preferences>,
+    val key: Preferences.Key<*>,
     private val defaultValue: T,
-    val onChange: (T) -> Unit
+    val onChange: (T) -> Unit,
 ) {
-    open fun getValue(): T {
-        return runBlocking(Dispatchers.IO) {
-            get().firstOrNull() ?: defaultValue
-        }
+    @Suppress("UNCHECKED_CAST")
+    protected open fun decode(preferences: Preferences): T? =
+        preferences[key as Preferences.Key<T>]
+
+    @Suppress("UNCHECKED_CAST")
+    protected open fun MutablePreferences.encode(value: T) {
+        set(key as Preferences.Key<T>, value)
     }
 
+    protected val flow: Flow<T> = dataStore.data
+        .catch { exception ->
+            if (exception is IOException) emit(emptyPreferences())
+            else throw exception
+        }
+        .map { preferences ->
+            decode(preferences) ?: defaultValue
+        }
+        .distinctUntilChanged()
+
     @Composable
-    fun getState(): State<T> {
-        return get().collectAsState(initial = defaultValue)
+    fun getState(): State<T> = flow.collectAsState(initial = defaultValue)
+
+    fun flow(): Flow<T> = flow
+
+    open fun getValue(): T {
+        return runBlocking(Dispatchers.IO) {
+            flow.firstOrNull() ?: defaultValue
+        }
     }
 
     fun setValue(value: T) {
@@ -455,15 +509,13 @@ abstract class PrefDelegate<T : Any>(
         }
     }
 
-    open fun get(): Flow<T> {
-        return dataStore.data.map { prefs -> prefs[key] ?: defaultValue }
+    private suspend fun currentValue(): T {
+        return flow.first()
     }
 
-    protected open suspend fun set(value: T) {
-        if (getValue() == value) return
-        dataStore.edit { prefs -> prefs[key] = value }
-        runOnMainThread {
-            onChange(value)
-        }
+    protected open suspend fun set(newValue: T) {
+        if (newValue == currentValue()) return
+        dataStore.edit { prefs -> prefs.encode(newValue) }
+        onChange(newValue)
     }
 }

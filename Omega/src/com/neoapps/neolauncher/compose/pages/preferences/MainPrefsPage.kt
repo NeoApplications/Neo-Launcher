@@ -90,7 +90,7 @@ fun MainPrefsPage() {
     val context = LocalContext.current
     val paneNavigator = LocalPaneNavigator.current
     val prefs = NeoPrefs.getInstance()
-    val showDev by prefs.developerOptionsEnabled.get().collectAsState(false)
+    val showDev by prefs.developerOptionsEnabled.getState()
     val scope = rememberCoroutineScope()
 
     val motionScheme = MaterialTheme.motionScheme

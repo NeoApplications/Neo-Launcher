@@ -53,7 +53,7 @@ class SearchProviderRepository(context: Context) {
         SharingStarted.Eagerly,
         emptyList()
     )
-    val activeProviders = combine(allProviders, context.prefs.searchProviders.get()) { ps, pref ->
+    val activeProviders = combine(allProviders, context.prefs.searchProviders.flow()) { ps, pref ->
         ps.filter { pref.contains(it.id.toString()) }.takeIf { it.isNotEmpty() }
             ?: listOf(SearchProvider.offlineSearchProvider(context))
     }.stateIn(
