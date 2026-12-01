@@ -21,7 +21,6 @@ package com.neoapps.neolauncher.compose.pages
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -81,9 +80,7 @@ import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
-@OptIn(
-    ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class
-)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppCategoriesPage() {
     val coroutineScope = rememberCoroutineScope()
@@ -231,70 +228,70 @@ fun AppCategoriesPage() {
                     0, 1
                 )
 
-                    Text(
-                        text = stringResource(id = R.string.pref_app_groups_edit_tip),
-                        style = MaterialTheme.typography.titleSmall,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxHeight(),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                        contentPadding = PaddingValues(vertical = 8.dp),
-                        state = lazyListState,
-                    ) {
-                        itemsIndexed(
-                            groups,
-                            key = { _, item -> item.customizations.toString() }
-                        ) { index, item ->
-                            ReorderableItem(
-                                state = reorderableListState,
-                                key = item.customizations.toString(),
-                            ) { isDragging ->
-                                val elevation by animateDpAsState(
-                                    if (isDragging) 16.dp else 0.dp,
-                                    label = "elevation",
-                                )
-                                val bgColor by animateColorAsState(
-                                    if (isDragging) MaterialTheme.colorScheme.primaryContainer
-                                    else MaterialTheme.colorScheme.surfaceContainer,
-                                    label = "bgColor",
-                                )
+                Text(
+                    text = stringResource(id = R.string.pref_app_groups_edit_tip),
+                    style = MaterialTheme.typography.titleSmall,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    contentPadding = PaddingValues(vertical = 8.dp),
+                    state = lazyListState,
+                ) {
+                    itemsIndexed(
+                        groups,
+                        key = { _, item -> item.customizations.toString() }
+                    ) { index, item ->
+                        ReorderableItem(
+                            state = reorderableListState,
+                            key = item.customizations.toString(),
+                        ) { isDragging ->
+                            val elevation by animateDpAsState(
+                                if (isDragging) 16.dp else 0.dp,
+                                label = "elevation",
+                            )
+                            val bgColor by animateColorAsState(
+                                if (isDragging) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surfaceContainer,
+                                label = "bgColor",
+                            )
 
-                                GroupItem(
-                                    title = item.title,
-                                    summary = item.summary,
-                                    modifier = Modifier
-                                        .longPressDraggableHandle()
-                                        .shadow(elevation)
-                                        .clip(GroupItemShape(index, groups.size - 1)),
-                                    containerColor = bgColor,
-                                    removable = item.type in arrayOf(
-                                        DrawerTabs.TYPE_CUSTOM,
-                                        FlowerpotTabs.TYPE_FLOWERPOT
-                                    ),
-                                    onClick = {
-                                        coroutineScope.launch {
-                                            sheetChanger = Config.BS_EDIT_GROUP
-                                            onOptionOpen(
-                                                when (item.type) {
-                                                    DrawerTabs.TYPE_CUSTOM       -> AppGroupsManager.Category.TAB
-                                                    else -> AppGroupsManager.Category.FLOWERPOT
-                                                }
-                                            )
-                                            editGroup.value = item
-                                            scaffoldState.bottomSheetState.expand()
-                                        }
-                                    },
-                                    onRemoveClick = {
-                                        groups.remove(item)
-                                    },
-                                )
-                            }
+                            GroupItem(
+                                title = item.title,
+                                summary = item.summary,
+                                modifier = Modifier
+                                    .longPressDraggableHandle()
+                                    .shadow(elevation)
+                                    .clip(GroupItemShape(index, groups.size - 1)),
+                                containerColor = bgColor,
+                                removable = item.type in arrayOf(
+                                    DrawerTabs.TYPE_CUSTOM,
+                                    FlowerpotTabs.TYPE_FLOWERPOT
+                                ),
+                                onClick = {
+                                    coroutineScope.launch {
+                                        sheetChanger = Config.BS_EDIT_GROUP
+                                        onOptionOpen(
+                                            when (item.type) {
+                                                DrawerTabs.TYPE_CUSTOM -> AppGroupsManager.Category.TAB
+                                                else                   -> AppGroupsManager.Category.FLOWERPOT
+                                            }
+                                        )
+                                        editGroup.value = item
+                                        scaffoldState.bottomSheetState.expand()
+                                    }
+                                },
+                                onRemoveClick = {
+                                    groups.remove(item)
+                                },
+                            )
                         }
                     }
+                }
 
 
             }
@@ -325,7 +322,7 @@ fun saveGroupPositions(manager: AppGroupsManager, groups: List<AppGroups.Group>)
     when (manager.categorizationType.getValue()) {
         AppGroupsManager.Category.TAB.key,
         AppGroupsManager.Category.FLOWERPOT.key,
-                                             -> {
+            -> {
             manager.drawerTabs.setGroups(groups as List<DrawerTabs.Tab>)
             manager.drawerTabs.saveToJson()
         }
@@ -336,14 +333,15 @@ fun loadAppGroups(manager: AppGroupsManager, hasWorkApps: Boolean): Array<AppGro
     return when (manager.categorizationType.getValue()) {
         AppGroupsManager.Category.TAB.key,
         AppGroupsManager.Category.FLOWERPOT.key,
-                                             -> {
+            -> {
             if (hasWorkApps) manager.drawerTabs.getGroups()
                 .filter { it !is DrawerTabs.ProfileTab || !it.profile.matchesAll }
             else manager.drawerTabs.getGroups()
                 .filter { it !is DrawerTabs.ProfileTab || it.profile.matchesAll }
 
         }
-        else                                 -> {
+
+        else -> {
             emptyList()
         }
     }.toTypedArray()

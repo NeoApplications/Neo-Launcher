@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,11 +68,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BackupCreatePage(){
+fun BackupCreatePage() {
     val context = LocalContext.current
-    val lifecycleOwner =LocalLifecycleOwner.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
     var hasManageExternalStorage by remember { mutableStateOf(hasManageExternalStoragePermission()) }
 
@@ -110,13 +108,26 @@ fun BackupCreatePage(){
 
         scope.launch {
             val success = withContext(Dispatchers.IO) {
-                BackupManager(context, uri).create(context, pendingCreateName, uri, pendingCreateContents)
+                BackupManager(context, uri).create(
+                    context,
+                    pendingCreateName,
+                    uri,
+                    pendingCreateContents
+                )
             }
             currentOperation = null
             if (success) {
-                Toast.makeText(context, ContextCompat.getString(context,R.string.backup_created), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    ContextCompat.getString(context, R.string.backup_created),
+                    Toast.LENGTH_SHORT
+                ).show()
             } else {
-                Toast.makeText(context, ContextCompat.getString(context,R.string.backup_failed), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    ContextCompat.getString(context, R.string.backup_failed),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
@@ -211,7 +222,7 @@ fun BackupCreatePage(){
                         if (name.isEmpty()) {
                             Toast.makeText(
                                 context,
-                                ContextCompat.getString(context,R.string.backup_error_blank_name),
+                                ContextCompat.getString(context, R.string.backup_error_blank_name),
                                 Toast.LENGTH_SHORT
                             ).show()
                             return@Button
@@ -226,7 +237,10 @@ fun BackupCreatePage(){
                         if (contents == 0) {
                             Toast.makeText(
                                 context,
-                                ContextCompat.getString(context,R.string.backup_error_blank_contents),
+                                ContextCompat.getString(
+                                    context,
+                                    R.string.backup_error_blank_contents
+                                ),
                                 Toast.LENGTH_SHORT
                             ).show()
                             return@Button
@@ -243,7 +257,7 @@ fun BackupCreatePage(){
                     Text(
                         text = when (currentOperation) {
                             BackupOperation.Create -> stringResource(id = R.string.backup_creating)
-                            else -> stringResource(id = R.string.backup_create_new)
+                            else                   -> stringResource(id = R.string.backup_create_new)
                         }
                     )
                 }
@@ -279,7 +293,7 @@ private fun ManageExternalStoragePermissionSection(
 }
 
 private fun hasManageExternalStoragePermission(): Boolean {
-    return  Environment.isExternalStorageManager()
+    return Environment.isExternalStorageManager()
 }
 
 private fun createManageStorageIntent(packageName: String): Intent {
@@ -299,6 +313,6 @@ private fun defaultBackupFileName(baseName: String): String {
 
 @Preview()
 @Composable
-fun BackupCreatePagePreview(){
+fun BackupCreatePagePreview() {
     BackupCreatePage()
 }

@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -54,7 +53,6 @@ import com.neoapps.neolauncher.preferences.StringMultiSelectionPref
 import com.neoapps.neolauncher.preferences.StringSelectionPref
 import com.neoapps.neolauncher.util.prefs
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DrawerPrefsPage() {
     val context = LocalContext.current
@@ -151,7 +149,7 @@ fun DrawerPrefsPage() {
     if (openDialog.value) {
         BaseDialog(openDialogCustom = openDialog) {
             when (dialogPref) {
-                is IntentLauncherPref -> IntentLauncherDialogUI(
+                is IntentLauncherPref       -> IntentLauncherDialogUI(
                     pref = dialogPref as IntentLauncherPref,
                     openDialogCustom = openDialog
                 )

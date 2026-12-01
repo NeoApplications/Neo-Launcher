@@ -18,7 +18,6 @@
 
 package com.neoapps.neolauncher.compose.components.preferences
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,7 +46,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -59,13 +57,11 @@ import com.neoapps.neolauncher.preferences.GridSize
 import com.neoapps.neolauncher.preferences.GridSize2D
 import com.neoapps.neolauncher.preferences.NeoPrefs
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GridSizePrefDialogUI(
     pref: GridSize,
     openDialogCustom: MutableState<Boolean>,
 ) {
-    val context = LocalContext.current
     val prefs = NeoPrefs.getInstance()
     var numColumns by remember { mutableIntStateOf(pref.numColumnsPref.getValue()) }
     var numRows by remember { mutableIntStateOf(if (pref is GridSize2D) pref.numRowsPref.getValue() else 0) }

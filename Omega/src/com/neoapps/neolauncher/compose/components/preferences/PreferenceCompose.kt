@@ -20,7 +20,6 @@ package com.neoapps.neolauncher.compose.components.preferences
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
@@ -78,12 +77,12 @@ import com.neoapps.neolauncher.preferences.IntSelectionPref
 import com.neoapps.neolauncher.preferences.IntentLauncherPref
 import com.neoapps.neolauncher.preferences.LongSelectionPref
 import com.neoapps.neolauncher.preferences.NavigationPref
-import com.neoapps.neolauncher.preferences.ThemePref
 import com.neoapps.neolauncher.preferences.StringMultiSelectionPref
 import com.neoapps.neolauncher.preferences.StringPref
 import com.neoapps.neolauncher.preferences.StringSelectionPref
 import com.neoapps.neolauncher.preferences.StringSetPref
 import com.neoapps.neolauncher.preferences.StringTextPref
+import com.neoapps.neolauncher.preferences.ThemePref
 import com.neoapps.neolauncher.theme.AccentColorOption
 import com.neoapps.neolauncher.theme.GroupItemShape
 import com.neoapps.neolauncher.util.addIf
@@ -264,7 +263,6 @@ fun ColorIntPreference(
 }
 
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SeekBarPreference(
     modifier: Modifier = Modifier,
