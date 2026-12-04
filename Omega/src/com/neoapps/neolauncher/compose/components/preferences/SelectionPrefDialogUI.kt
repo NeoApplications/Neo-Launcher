@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -64,9 +63,9 @@ import com.neoapps.neolauncher.preferences.NeoPrefs
 import com.neoapps.neolauncher.preferences.StringMultiSelectionPref
 import com.neoapps.neolauncher.preferences.StringSelectionPref
 import com.neoapps.neolauncher.preferences.iconIds
+import com.neoapps.neolauncher.theme.GroupItemShape
 import com.neoapps.neolauncher.util.blockShadow
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @Composable
@@ -76,6 +75,7 @@ fun IntSelectionPrefDialogUI(
 ) {
     val prefs = NeoPrefs.getInstance()
     val entryPairs = pref.entries.toList()
+    val lastIndex = entryPairs.lastIndex
     val coroutineScope = rememberCoroutineScope()
     var selected by remember { mutableIntStateOf(-1) }
     var themeCornerRadius by remember { mutableFloatStateOf(-1f) }
@@ -110,17 +110,14 @@ fun IntSelectionPrefDialogUI(
                     .weight(1f, false),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                val groupSize = entryPairs.size
-                items(items = entryPairs) {
+                itemsIndexed(items = entryPairs) { i, it ->
                     val isSelected = rememberSaveable(selected) {
                         mutableStateOf(selected == it.first)
                     }
                     ListItemWithRadioButton(
                         title = stringResource(id = it.second),
-                        radioButton = true,
+                        shape = GroupItemShape(i, lastIndex),
                         selected = isSelected.value,
-                        index = entryPairs.indexOf(it),
-                        groupSize = groupSize,
                         onClick = {
                             selected = it.first
                         }
@@ -158,6 +155,7 @@ fun LongSelectionPrefDialogUI(
 ) {
     val prefs = NeoPrefs.getInstance()
     val entryPairs = pref.entries().toList()
+    val lastIndex = entryPairs.lastIndex
     val coroutineScope = rememberCoroutineScope()
     var selected by remember { mutableLongStateOf(-1L) }
     var themeCornerRadius by remember { mutableFloatStateOf(-1f) }
@@ -191,16 +189,14 @@ fun LongSelectionPrefDialogUI(
                     .weight(1f, false)
                     .blockShadow(),
             ) {
-                items(items = entryPairs) {
+                itemsIndexed(items = entryPairs) { i, it ->
                     val isSelected = rememberSaveable(selected) {
                         mutableStateOf(selected == it.first)
                     }
                     ListItemWithRadioButton(
                         title = it.second,
-                        radioButton = true,
+                        shape = GroupItemShape(i, lastIndex),
                         selected = isSelected.value,
-                        index = entryPairs.indexOf(it),
-                        groupSize = entryPairs.size,
                         onClick = {
                             selected = it.first
                         }
@@ -238,6 +234,7 @@ fun StringSelectionPrefDialogUI(
     val prefs = NeoPrefs.getInstance()
     var selected by remember { mutableStateOf(pref.getValue()) }
     val entryPairs = pref.entries.toList()
+    val lastIndex = entryPairs.lastIndex
 
     var radius = 16.dp
     if (prefs.profileWindowCornerRadius.getValue() > -1) {
@@ -263,17 +260,14 @@ fun StringSelectionPrefDialogUI(
                     .weight(1f, false),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                val groupSize = entryPairs.size
-                items(items = entryPairs) {
+                itemsIndexed(items = entryPairs) { i, it ->
                     val isSelected = rememberSaveable(selected) {
                         mutableStateOf(selected == it.first)
                     }
                     ListItemWithRadioButton(
                         title = it.second,
-                        radioButton = true,
+                        shape = GroupItemShape(i, lastIndex),
                         selected = isSelected.value,
-                        index = entryPairs.indexOf(it),
-                        groupSize = groupSize,
                         onClick = {
                             selected = it.first
                         }
@@ -311,6 +305,7 @@ fun StringMultiSelectionPrefDialogUI(
     val prefs = NeoPrefs.getInstance()
     var selected by remember { mutableStateOf(pref.getValue()) }
     val entryPairs = pref.entries.toList()
+    val lastIndex = entryPairs.lastIndex
 
     var radius = 16.dp
     if (prefs.profileWindowCornerRadius.getValue() > -1) {
@@ -336,11 +331,9 @@ fun StringMultiSelectionPrefDialogUI(
                     .weight(1f, false),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-
                 item {
                     Spacer(modifier = Modifier.height(8.dp))
                 }
-                val groupSize = entryPairs.size
                 itemsIndexed(items = entryPairs) { index, item ->
                     val isSelected = rememberSaveable(selected) {
                         mutableStateOf(selected.contains(item.first))
@@ -348,8 +341,7 @@ fun StringMultiSelectionPrefDialogUI(
                     val iconId = iconIds[item.first]
                     ListItemWithCheckbox(
                         title = stringResource(id = item.second),
-                        index = index,
-                        groupSize = groupSize,
+                        shape = GroupItemShape(index, lastIndex),
                         checked = isSelected.value,
                         checkBox = true,
                         startIcon = {
@@ -362,8 +354,8 @@ fun StringMultiSelectionPrefDialogUI(
                                             alpha = 0.38f
                                         )
 
-                                        isSelected.value -> MaterialTheme.colorScheme.onSecondaryContainer
-                                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                        isSelected.value  -> MaterialTheme.colorScheme.onSecondaryContainer
+                                        else              -> MaterialTheme.colorScheme.onSurfaceVariant
                                     }
                                 )
 

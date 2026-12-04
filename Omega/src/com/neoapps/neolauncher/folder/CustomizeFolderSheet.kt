@@ -210,7 +210,7 @@ fun CustomizeFolderView(
                 summary = stringResource(R.string.folder_cover_mode_desc),
                 isChecked = folderInfo.isCoverMode,
                 index = 0,
-                groupSize = 1,
+                lastIndex = 0,
                 onChange = { newValue ->
                     folderInfo.setCoverMode(newValue, launcher.modelWriter)
                     coverMode.value = newValue

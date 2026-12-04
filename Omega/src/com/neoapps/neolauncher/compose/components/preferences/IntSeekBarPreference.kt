@@ -28,6 +28,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,9 +56,17 @@ fun IntSeekBarPreference(
     isEnabled: Boolean = true,
     onValueChange: ((Float) -> Unit) = {},
 ) {
-    var currentValue by remember(pref) { mutableIntStateOf(pref.getValue()) }
+    var currentValue by remember { mutableIntStateOf(pref.getValue()) }
     val defaultValue =
         Config.getIdpDefaultValue(LocalContext.current, pref.key as Preferences.Key<Int>)
+    val sliderState = remember {
+        SliderState(
+            value = currentValue.toFloat(),
+            trackRange = pref.minValue..pref.maxValue,
+            steps = pref.steps,
+        )
+    }
+
     BasePreference(
         modifier = modifier,
         titleId = pref.titleId,
@@ -95,15 +104,15 @@ fun IntSeekBarPreference(
                 }
 
                 Spacer(modifier = Modifier.requiredWidth(8.dp))
-                // TODO expressive
                 Slider(
+                    state = sliderState,
                     modifier = Modifier
                         .requiredHeight(24.dp)
                         .weight(1f),
-                    value = currentValue.toFloat(),
-                    valueRange = pref.minValue..pref.maxValue,
-                    onValueChange = { currentValue = it.toInt() },
-                    steps = pref.steps,
+                    onValueChange = {
+                        sliderState.value = it
+                        currentValue = it.toInt()
+                    },
                     onValueChangeFinished = {
                         pref.setValue(currentValue)
                         onValueChange(currentValue.toFloat())
@@ -124,8 +133,16 @@ fun IntSeekBarPreference(
     isEnabled: Boolean = true,
     onValueChange: ((Float) -> Unit) = {},
 ) {
-    var currentValue by remember(pref) { mutableIntStateOf(pref.getValue()) }
+    var currentValue by remember { mutableIntStateOf(pref.getValue()) }
     val defaultValue = pref.defaultValue
+    val sliderState = remember {
+        SliderState(
+            value = currentValue.toFloat(),
+            trackRange = pref.minValue.toFloat()..pref.maxValue.toFloat(),
+            steps = pref.steps,
+        )
+    }
+
     BasePreference(
         modifier = modifier,
         titleId = pref.titleId,
@@ -163,15 +180,15 @@ fun IntSeekBarPreference(
                 }
 
                 Spacer(modifier = Modifier.requiredWidth(8.dp))
-                // TODO expressive
                 Slider(
+                    state = sliderState,
                     modifier = Modifier
                         .requiredHeight(24.dp)
                         .weight(1f),
-                    value = currentValue.toFloat(),
-                    valueRange = pref.minValue.toFloat()..pref.maxValue.toFloat(),
-                    onValueChange = { currentValue = it.toInt() },
-                    steps = pref.steps,
+                    onValueChange = {
+                        sliderState.value = it
+                        currentValue = it.toInt()
+                    },
                     onValueChangeFinished = {
                         pref.setValue(currentValue)
                         onValueChange(currentValue.toFloat())

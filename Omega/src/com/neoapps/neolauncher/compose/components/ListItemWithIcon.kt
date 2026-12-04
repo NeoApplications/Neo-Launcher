@@ -18,7 +18,6 @@
 
 package com.neoapps.neolauncher.compose.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,11 +25,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -39,37 +36,41 @@ import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.neoapps.neolauncher.compose.icons.Phosphor
 import com.neoapps.neolauncher.compose.icons.phosphor.BracketsCurly
 import com.neoapps.neolauncher.theme.GroupItemShape
 
+// TODO revamp into NS' RepositoryItem
 @Composable
 fun ListItemWithIcon(
     modifier: Modifier = Modifier,
     title: String,
     summary: String = "",
-    index: Int = 0,
-    groupSize: Int = 1,
-    icon: ImageVector? = null,
+    icon: (@Composable () -> Unit)? = null,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.contentColorFor(containerColor),
+    shape: Shape = MaterialTheme.shapes.large,
+    elevation: Dp = 0.dp,
     startIcon: (@Composable () -> Unit)? = null,
+    onLongClick: () -> Unit = { },
+    onClick: () -> Unit = { },
 ) {
-    // TODO expressive
     ListItem(
-        modifier = modifier
-            .clip(GroupItemShape(index, groupSize - 1)),
+        modifier = modifier,
         leadingContent = startIcon,
-        headlineContent = {
+        shapes = ListItemDefaults.shapes(shape),
+        onClick = onClick,
+        onLongClick = onLongClick,
+        elevation = ListItemDefaults.elevation(elevation),
+        content = {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium
@@ -83,16 +84,7 @@ fun ListItemWithIcon(
                 )
             }
         },
-        trailingContent = icon?.let {
-            @Composable {
-                Icon(
-                    imageVector = it,
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp),
-                    tint = contentColor,
-                )
-            }
-        },
+        trailingContent = icon,
         colors = ListItemDefaults.colors(
             containerColor = containerColor,
             headlineColor = contentColor,
@@ -108,44 +100,31 @@ fun ListItemWithRadioButton(
     modifier: Modifier = Modifier,
     title: String,
     summary: String = "",
-    index: Int = 0,
-    groupSize: Int = 1,
-    radioButton: Boolean = true,
+    shape: Shape = MaterialTheme.shapes.large,
     selected: Boolean = false,
     enabled: Boolean = true,
-    onClick: (() -> Unit)? = null,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
-    contentColor: Color = MaterialTheme.colorScheme.contentColorFor(containerColor),
+    onClick: () -> Unit = {},
     startIcon: (@Composable () -> Unit)? = null,
 ) {
-    val actualContainerColor by animateColorAsState(
-        targetValue = if (selected) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            containerColor
-        },
-        label = "containerColor"
-    )
-
-    val itemModifier = modifier
-        .clip(GroupItemShape(index, groupSize - 1))
-        .then(
-            if (onClick != null) {
-                Modifier.clickable(
-                    enabled = enabled,
-                    role = Role.RadioButton,
-                    onClick = onClick
-                )
-            } else {
-                Modifier
-            }
-        )
-
-    // TODO expressive
     ListItem(
-        modifier = itemModifier,
+        modifier = modifier,
+        shapes = ListItemDefaults.shapes(shape),
+        onClick = onClick,
+        colors = ListItemDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            leadingContentColor = MaterialTheme.colorScheme.onSurface,
+            supportingContentColor = MaterialTheme.colorScheme.onSurface,
+            trailingContentColor = MaterialTheme.colorScheme.onSurface,
+            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            selectedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedLeadingContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedSupportingContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedTrailingContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ),
+        selected = selected,
         leadingContent = startIcon,
-        headlineContent = {
+        content = {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
@@ -169,29 +148,20 @@ fun ListItemWithRadioButton(
                 )
             }
         } else null,
-        trailingContent = if (radioButton) {
-            {
-                RadioButton(
-                    selected = selected,
-                    enabled = enabled,
-                    onClick = null,
-                    modifier = Modifier.size(24.dp),
-                    colors = RadioButtonDefaults.colors(
-                        selectedColor = MaterialTheme.colorScheme.primary,
-                        unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        disabledSelectedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-                        disabledUnselectedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-                    ),
-                )
-            }
-        } else null,
-        colors = ListItemDefaults.colors(
-            containerColor = actualContainerColor,
-            headlineColor = MaterialTheme.colorScheme.onSurface,
-            leadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            supportingColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            trailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        trailingContent = {
+            RadioButton(
+                selected = selected,
+                enabled = enabled,
+                onClick = null,
+                modifier = Modifier.size(24.dp),
+                colors = RadioButtonDefaults.colors(
+                    selectedColor = MaterialTheme.colorScheme.primary,
+                    unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    disabledSelectedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                    disabledUnselectedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                ),
+            )
+        },
     )
 }
 
@@ -200,8 +170,7 @@ fun ListItemWithCheckbox(
     modifier: Modifier = Modifier,
     title: String,
     summary: String = "",
-    index: Int = 0,
-    groupSize: Int = 1,
+    shape: Shape = MaterialTheme.shapes.large,
     checkBox: Boolean = true,
     checked: Boolean = false,
     enabled: Boolean = true,
@@ -210,32 +179,17 @@ fun ListItemWithCheckbox(
     startIcon: (@Composable () -> Unit)? = null,
     onClick: (Boolean) -> Unit = {}
 ) {
-    val actualContainerColor by animateColorAsState(
-        targetValue = if (checked) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            containerColor
-        },
-        label = "containerColor"
-    )
-
-    val itemModifier = modifier
-        .clip(GroupItemShape(index, groupSize - 1))
-        .toggleable(
-            value = checked,
-            enabled = enabled,
-            role = Role.Checkbox,
-            onValueChange = { newValue ->
-                onClick(newValue)
-                onCheck?.invoke(newValue)
-            }
-        )
-
-    // TODO expressive
     ListItem(
-        modifier = itemModifier,
+        modifier = modifier,
+        shapes = ListItemDefaults.shapes(shape),
+        selected = checked,
+        enabled = enabled,
+        onClick = {
+            onClick(!checked)
+            onCheck?.invoke(!checked)
+        },
         leadingContent = startIcon,
-        headlineContent = {
+        content = {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMediumEmphasized,
@@ -279,11 +233,16 @@ fun ListItemWithCheckbox(
             }
         } else null,
         colors = ListItemDefaults.colors(
-            containerColor = actualContainerColor,
-            headlineColor = MaterialTheme.colorScheme.onSurface,
-            leadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            supportingColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            trailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            containerColor = containerColor,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            leadingContentColor = MaterialTheme.colorScheme.onSurface,
+            supportingContentColor = MaterialTheme.colorScheme.onSurface,
+            trailingContentColor = MaterialTheme.colorScheme.onSurface,
+            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            selectedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedLeadingContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedSupportingContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedTrailingContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         )
     )
 }
@@ -309,10 +268,8 @@ fun PreviewListItemWithIcon() {
                 )
 
             },
-            radioButton = true,
+            shape = GroupItemShape(0, 2),
             selected = false,
-            index = 0,
-            groupSize = 2
         )
         Spacer(modifier = Modifier.height(2.dp))
         ListItemWithRadioButton(
@@ -332,10 +289,8 @@ fun PreviewListItemWithIcon() {
                 )
 
             },
-            radioButton = true,
+            shape = GroupItemShape(1, 2),
             selected = false,
-            index = 1,
-            groupSize = 2
         )
     }
 }

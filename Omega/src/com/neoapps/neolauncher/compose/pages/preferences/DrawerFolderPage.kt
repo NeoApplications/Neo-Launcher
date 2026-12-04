@@ -92,6 +92,7 @@ fun DrawerFolderPage() {
     val groups = remember(AppGroupsManager.Category.FOLDER) {
         mutableStateListOf(*loadFolders(manager))
     }
+    val groupsLastIndex = groups.lastIndex
 
     val editGroup = remember {
         mutableStateOf(groups.firstOrNull())
@@ -137,7 +138,7 @@ fun DrawerFolderPage() {
                     }
                 }
 
-                Config.BS_EDIT_GROUP -> {
+                Config.BS_EDIT_GROUP   -> {
                     editGroup.value?.let { editGroup ->
                         EditGroupBottomSheet(AppGroupsManager.Category.FOLDER, editGroup) {
                             sheetChanger = Config.BS_NONE
@@ -236,7 +237,7 @@ fun DrawerFolderPage() {
                                 modifier = Modifier
                                     .longPressDraggableHandle()
                                     .shadow(elevation)
-                                    .clip(GroupItemShape(index, groups.size - 1)),
+                                    .clip(GroupItemShape(index, groupsLastIndex)),
                                 containerColor = bgColor,
                                 removable = item.type in arrayOf(
                                     DrawerFolders.TYPE_CUSTOM
@@ -267,7 +268,7 @@ fun DrawerFolderPage() {
                             openDialogCustom = openDialog
                         )
 
-                        else -> {}
+                        else                   -> {}
                     }
                 }
             }

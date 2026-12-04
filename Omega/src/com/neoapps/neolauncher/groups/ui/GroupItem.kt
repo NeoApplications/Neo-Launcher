@@ -20,7 +20,6 @@ package com.neoapps.neolauncher.groups.ui
 
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,15 +51,15 @@ fun GroupItem(
     onClick: () -> Unit = {},
     onRemoveClick: () -> Unit = {},
 ) {
-    // TODO expressive
     ListItem(
         modifier = modifier
-            .fillMaxWidth()
-            .clickable { onClick() },
+            .fillMaxWidth(),
+        onClick = onClick,
+        shapes = ListItemDefaults.shapes(),
         colors = ListItemDefaults.colors(
             containerColor = containerColor,
         ),
-        headlineContent = {
+        content = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

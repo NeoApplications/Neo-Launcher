@@ -98,6 +98,7 @@ fun AppCategoriesPage() {
     val groups = remember(selectedCategorizationKey) {
         mutableStateListOf(*loadAppGroups(manager, hasWorkApps))
     }
+    val groupsLastIndex = groups.lastIndex
 
     val (openedOption, onOptionOpen) = remember(
         manager.getCurrentCategory(),
@@ -266,7 +267,7 @@ fun AppCategoriesPage() {
                                 modifier = Modifier
                                     .longPressDraggableHandle()
                                     .shadow(elevation)
-                                    .clip(GroupItemShape(index, groups.size - 1)),
+                                    .clip(GroupItemShape(index, groupsLastIndex)),
                                 containerColor = bgColor,
                                 removable = item.type in arrayOf(
                                     DrawerTabs.TYPE_CUSTOM,

@@ -51,6 +51,7 @@ import com.neoapps.neolauncher.compose.navigation.Routes
 import com.neoapps.neolauncher.groups.category.DrawerTabs
 import com.neoapps.neolauncher.preferences.NeoPrefs
 import com.neoapps.neolauncher.preferences.PreferenceActivity
+import com.neoapps.neolauncher.theme.GroupItemShape
 import com.neoapps.neolauncher.util.addOrRemove
 import com.neoapps.neolauncher.util.blockShadow
 
@@ -83,6 +84,14 @@ fun AppTabDialogUI(
         radius = prefs.profileWindowCornerRadius.getValue().dp
     }
     val cornerRadius by remember { mutableStateOf(radius) }
+    val tabs: List<DrawerTabs.Tab> = prefs.drawerTabs.getGroups()
+    val selectedItems = tabs
+        .map {
+            (it as? DrawerTabs.CustomTab)?.contents?.value()?.contains(componentKey)
+                ?: false
+        }
+        .toMutableList()
+    val lastIndex = tabs.lastIndex
 
     Card(
         shape = MaterialTheme.shapes.extraLarge,
@@ -94,14 +103,6 @@ fun AppTabDialogUI(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            val tabs: List<DrawerTabs.Tab> =
-                prefs.drawerTabs.getGroups()
-            val selectedItems = tabs
-                .map {
-                    (it as? DrawerTabs.CustomTab)?.contents?.value()?.contains(componentKey)
-                        ?: false
-                }
-                .toMutableList()
 
             LazyColumn(
                 modifier = Modifier
@@ -117,8 +118,7 @@ fun AppTabDialogUI(
                         checked = isSelected,
                         checkBox = true,
                         enabled = tab is DrawerTabs.CustomTab,
-                        index = index,
-                        groupSize = tabs.size
+                        shape = GroupItemShape(index, lastIndex)
                     ) {
                         isSelected = !isSelected
                         selectedItems[index] = isSelected

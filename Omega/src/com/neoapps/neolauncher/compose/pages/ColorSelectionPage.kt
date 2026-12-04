@@ -65,6 +65,7 @@ import com.neoapps.neolauncher.compose.navigation.LocalPaneNavigator
 import com.neoapps.neolauncher.compose.navigation.NeoNavigationSuiteScaffold
 import com.neoapps.neolauncher.preferences.PrefKey
 import com.neoapps.neolauncher.theme.AccentColorOption
+import com.neoapps.neolauncher.theme.GroupItemShape
 import com.neoapps.neolauncher.util.blockBorder
 import com.neoapps.neolauncher.util.dynamicColors
 import com.neoapps.neolauncher.util.prefs
@@ -255,12 +256,12 @@ fun DynamicPage(
     onSelectColor: (String) -> Unit,
     isColorSelected: (String) -> Boolean,
 ) {
+    val lastIndex = dynamicColors.lastIndex
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(vertical = 8.dp, horizontal = 8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        val colorSize = dynamicColors.size
         itemsIndexed(dynamicColors) { index, option ->
             ListItemWithRadioButton(
                 title = stringResource(id = option.displayName),
@@ -272,13 +273,11 @@ fun DynamicPage(
                         onClick = { onSelectColor(option.toString()) }
                     )
                 },
-                radioButton = true,
+                shape = GroupItemShape(index, lastIndex),
                 selected = isColorSelected(option.toString()),
                 onClick = {
                     onSelectColor(option.toString())
                 },
-                index = index,
-                groupSize = colorSize
             )
         }
     }

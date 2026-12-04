@@ -21,7 +21,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -42,8 +41,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -78,7 +75,9 @@ fun EditDashPage() {
     val enabledSorted = dashProvidersItems.getValue().mapNotNull { enabledMap[it] }
 
     val enabledItems = remember { enabledSorted.toMutableStateList() }
+    val lastIndexEnabled = enabledItems.lastIndex
     val disabledItems = remember { disabled.toMutableStateList() }
+    val lastIndexDisabled = disabledItems.lastIndex
 
     val lazyListState = rememberLazyListState()
     val reorderableListState = rememberReorderableLazyListState(lazyListState) { from, to ->
@@ -131,18 +130,14 @@ fun EditDashPage() {
                     )
 
                     ListItemWithIcon(
-                        modifier = Modifier
-                            .longPressDraggableHandle()
-                            .shadow(elevation)
-                            .clip(GroupItemShape(subIndex, enabledItems.size - 1))
-                            .clickable {
-                                enabledItems.remove(item)
-                                disabledItems.add(0, item)
-                            },
+                        elevation = elevation,
+                        shape = GroupItemShape(subIndex, lastIndexEnabled),
+                        onClick = {
+                            enabledItems.remove(item)
+                            disabledItems.add(0, item)
+                        },
                         containerColor = bgColor,
                         title = stringResource(id = item.titleResId),
-                        index = subIndex,
-                        groupSize = enabledItems.size,
                         startIcon = {
                             Icon(
                                 painter = painterResource(
@@ -152,7 +147,15 @@ fun EditDashPage() {
                                 modifier = Modifier.size(30.dp)
                             )
                         },
-                        icon = Phosphor.ArrowsDownUp,
+                        icon = {
+                            Icon(
+                                imageVector = Phosphor.ArrowsDownUp,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .draggableHandle(),
+                            )
+                        },
                     )
                 }
             }
@@ -171,12 +174,12 @@ fun EditDashPage() {
             itemsIndexed(disabledItems, key = { _, it -> it.key }) { subIndex, item ->
                 ListItemWithIcon(
                     modifier = Modifier
-                        .animateItem()
-                        .clip(GroupItemShape(subIndex, disabledItems.size - 1))
-                        .clickable {
-                            disabledItems.remove(item)
-                            enabledItems.add(item)
-                        },
+                        .animateItem(),
+                    shape = GroupItemShape(subIndex, lastIndexDisabled),
+                    onClick = {
+                        disabledItems.remove(item)
+                        enabledItems.add(item)
+                    },
                     title = stringResource(id = item.titleResId),
                     startIcon = {
                         Image(
@@ -187,9 +190,13 @@ fun EditDashPage() {
                             modifier = Modifier.size(30.dp)
                         )
                     },
-                    icon = Phosphor.Plus,
-                    index = subIndex,
-                    groupSize = disabledItems.size
+                    icon = {
+                        Icon(
+                            imageVector = Phosphor.Plus,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    },
                 )
             }
 

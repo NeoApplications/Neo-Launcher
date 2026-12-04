@@ -69,11 +69,13 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.getSystemService
+import androidx.core.content.res.ResourcesCompat
 import com.android.launcher3.R
 import com.android.launcher3.util.ComponentKey
 import com.neoapps.neolauncher.compose.components.ElevatedIcon
@@ -87,6 +89,7 @@ import com.neoapps.neolauncher.iconpack.CustomIconPack
 import com.neoapps.neolauncher.iconpack.IconPackInfo
 import com.neoapps.neolauncher.iconpack.IconPackProvider
 import com.neoapps.neolauncher.icons.drawableToBitmap
+import com.neoapps.neolauncher.theme.GroupItemShape
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
@@ -95,6 +98,7 @@ fun EditIconPage(
     componentKey: ComponentKey,
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val paneNavigator = rememberListDetailPaneScaffoldNavigator<Any>()
     val scope = rememberCoroutineScope()
     val repo = IconOverrideRepository.INSTANCE.get(context)
@@ -113,7 +117,7 @@ fun EditIconPage(
             val pack = ipp.getIconPackOrSystem(currentOverride.packPackageName)
             val customIcon = pack?.getIcon(
                 currentOverride.toIconEntry(),
-                context.resources.displayMetrics.densityDpi
+                res.displayMetrics.densityDpi
             )
             if (customIcon != null) {
                 return@remember customIcon
@@ -121,18 +125,18 @@ fun EditIconPage(
         }
 
         if (isFolder) {
-            context.getDrawable(R.drawable.ic_folder_outline)!!
+            ResourcesCompat.getDrawable(res, R.drawable.ic_folder_outline, null)!!
         } else {
             val intent = Intent().setComponent(componentKey.componentName)
             val activity = launcherApps.resolveActivity(intent, componentKey.user)
-            activity?.getIcon(context.resources.displayMetrics.densityDpi)
-                ?: context.getDrawable(R.drawable.ic_folder_outline)!!
+            activity?.getIcon(res.displayMetrics.densityDpi)
+                ?: ResourcesCompat.getDrawable(res, R.drawable.ic_folder_outline, null)!!
         }
     }
 
     val title = remember(componentKey) {
         if (isFolder) {
-            context.getString(R.string.folder_hint_text)
+            res.getString(R.string.folder_hint_text)
         } else {
             val intent = Intent().setComponent(componentKey.componentName)
             launcherApps.resolveActivity(intent, componentKey.user)?.label?.toString() ?: ""
@@ -208,22 +212,20 @@ fun EditIconPage(
                                 .weight(1f),
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            val groupSize = iconPacks.size
+                            val lastIndex = iconPacks.lastIndex
                             itemsIndexed(iconPacks) { index, iconPack ->
                                 if (iconPack.packageName != stringResource(R.string.icon_packs_intent_name)) {
                                     ListItemWithIcon(
-                                        modifier = Modifier
-                                            .clickable {
-                                                scope.launch {
-                                                    paneNavigator.navigateTo(
-                                                        ListDetailPaneScaffoldRole.Detail,
-                                                        iconPack.packageName
-                                                    )
-                                                }
-                                            },
+                                        onClick = {
+                                            scope.launch {
+                                                paneNavigator.navigateTo(
+                                                    ListDetailPaneScaffoldRole.Detail,
+                                                    iconPack.packageName
+                                                )
+                                            }
+                                        },
                                         title = iconPack.name,
-                                        index = index,
-                                        groupSize = groupSize,
+                                        shape = GroupItemShape(index, lastIndex),
                                         startIcon = {
                                             Image(
                                                 bitmap = drawableToBitmap(iconPack.icon).asImageBitmap(),

@@ -236,7 +236,7 @@ fun CustomizeIconView(
                     title = stringResource(R.string.hide_app),
                     isChecked = hiddenApps.value.contains(stringKey),
                     index = 0,
-                    groupSize = if (hasOverride || prefs.drawerTabs.isEnabled) 2 else 1,
+                    lastIndex = if (hasOverride || prefs.drawerTabs.isEnabled) 1 else 0,
                     onChange = { newValue ->
                         val newSet = hiddenApps.value.toMutableSet()
                         if (newValue) newSet.add(stringKey) else newSet.remove(stringKey)
@@ -250,7 +250,7 @@ fun CustomizeIconView(
                     PreferenceItem(
                         title = stringResource(R.string.reset_custom_icon),
                         index = 1,
-                        groupSize = if (prefs.drawerTabs.isEnabled) 3 else 2,
+                        lastIndex = if (prefs.drawerTabs.isEnabled) 2 else 1,
                         modifier = Modifier.clickable {
                             scope.launch {
                                 repo.deleteOverride(componentKey)
@@ -264,7 +264,7 @@ fun CustomizeIconView(
                     PreferenceItem(
                         title = stringResource(R.string.app_categorization_tabs),
                         index = 2,
-                        groupSize = 3,
+                        lastIndex = 2,
                         modifier = Modifier.clickable {
                             openDialogCustom.value = true
                         }
@@ -300,13 +300,13 @@ fun CustomizeIconView(
                 PreferenceItem(
                     title = stringResource(id = R.string.debug_component_name),
                     index = 1,
-                    groupSize = 4,
+                    lastIndex = 3,
                     summary = component
                 )
                 PreferenceItem(
                     title = stringResource(id = R.string.app_version),
                     index = 2,
-                    groupSize = 4,
+                    lastIndex = 3,
                     summary = context.packageManager.getPackageVersion(componentKey.componentName.packageName)
                 )
             }

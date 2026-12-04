@@ -19,7 +19,6 @@
 package com.neoapps.neolauncher.compose.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -51,23 +50,21 @@ fun ComposeSwitchView(
     summary: String = "",
     iconId: Int = 0,
     index: Int = 0,
-    groupSize: Int = 1,
+    lastIndex: Int = 1,
     isChecked: Boolean = false,
     isEnabled: Boolean = true,
 ) {
     val (checked, check) = remember { mutableStateOf(isChecked) }
 
-    // TODO expressive
     ListItem(
         modifier = modifier
-            .fillMaxWidth()
-            .clip(
-                GroupItemShape(index, groupSize - 1)
-            )
-            .clickable(enabled = isEnabled) {
-                check(!checked)
-                onChange(!checked)
-            },
+            .fillMaxWidth(),
+        shapes = ListItemDefaults.shapes(GroupItemShape(index, lastIndex - 1)),
+        enabled = isEnabled,
+        onClick = {
+            check(!checked)
+            onChange(!checked)
+        },
         colors = ListItemDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         ),
@@ -85,7 +82,7 @@ fun ComposeSwitchView(
                 )
             }
         },
-        headlineContent = {
+        content = {
             Text(
                 text = title,
                 color = MaterialTheme.colorScheme.onSurface,

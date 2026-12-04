@@ -176,7 +176,7 @@ fun BackupCreatePage() {
                             title = stringResource(id = R.string.backup_settings),
                             onChange = { createSettings = it },
                             index = 0,
-                            groupSize = 4,
+                            lastIndex = 3,
                             isChecked = createSettings,
                             isEnabled = currentOperation == null && hasManageExternalStorage,
                         )
@@ -185,7 +185,7 @@ fun BackupCreatePage() {
                             title = stringResource(id = R.string.backup_homescreen),
                             onChange = { createHomeIcons = it },
                             index = 1,
-                            groupSize = 4,
+                            lastIndex = 3,
                             isChecked = createHomeIcons,
                             isEnabled = currentOperation == null && hasManageExternalStorage,
                         )
@@ -194,7 +194,7 @@ fun BackupCreatePage() {
                             title = stringResource(id = R.string.backup_databases),
                             onChange = { createDatabases = it },
                             index = 2,
-                            groupSize = 4,
+                            lastIndex = 3,
                             isChecked = createDatabases,
                             isEnabled = currentOperation == null && hasManageExternalStorage,
                         )
@@ -202,7 +202,7 @@ fun BackupCreatePage() {
                             title = stringResource(id = R.string.backup_wallpaper),
                             onChange = { createWallpaper = it },
                             index = 3,
-                            groupSize = 4,
+                            lastIndex = 3,
                             isChecked = createWallpaper,
                             isEnabled = currentOperation == null && hasManageExternalStorage,
                         )
@@ -276,7 +276,7 @@ private fun ManageExternalStoragePermissionSection(
             title = stringResource(id = R.string.backup_manage_storage_permission_title),
             summary = stringResource(id = R.string.backup_manage_storage_permission_summary),
             index = 0,
-            groupSize = 1,
+            lastIndex = 0,
             isEnabled = enabled,
             onClick = onGrantClick,
         )

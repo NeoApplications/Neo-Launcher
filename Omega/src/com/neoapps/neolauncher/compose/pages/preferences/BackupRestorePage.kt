@@ -120,7 +120,7 @@ fun BackupRestorePage() {
                             title = stringResource(id = R.string.backup_settings),
                             onChange = { restoreSettings = it },
                             index = 0,
-                            groupSize = 4,
+                            lastIndex = 3,
                             isChecked = restoreSettings,
                             isEnabled = currentOperation == null
                         )
@@ -129,7 +129,7 @@ fun BackupRestorePage() {
                             title = stringResource(id = R.string.backup_homescreen),
                             onChange = { restoreHomeIcons = it },
                             index = 1,
-                            groupSize = 4,
+                            lastIndex = 3,
                             isChecked = restoreHomeIcons,
                             isEnabled = currentOperation == null
                         )
@@ -138,7 +138,7 @@ fun BackupRestorePage() {
                             title = stringResource(id = R.string.backup_databases),
                             onChange = { restoreDatabases = it },
                             index = 2,
-                            groupSize = 4,
+                            lastIndex = 3,
                             isChecked = restoreDatabases,
                             isEnabled = currentOperation == null
                         )
@@ -146,7 +146,7 @@ fun BackupRestorePage() {
                             title = stringResource(id = R.string.backup_wallpaper),
                             onChange = { restoreWallpaper = it },
                             index = 3,
-                            groupSize = 4,
+                            lastIndex = 3,
                             isChecked = restoreWallpaper,
                             isEnabled = currentOperation == null
                         )

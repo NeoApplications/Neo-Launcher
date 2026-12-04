@@ -24,7 +24,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +51,7 @@ import com.neoapps.neolauncher.compose.components.ListItemWithRadioButton
 import com.neoapps.neolauncher.gestures.GestureController
 import com.neoapps.neolauncher.gestures.GestureHandler
 import com.neoapps.neolauncher.preferences.NeoPrefs
+import com.neoapps.neolauncher.theme.GroupItemShape
 import com.neoapps.neolauncher.util.blockShadow
 
 @Composable
@@ -89,6 +90,7 @@ fun FolderListDialogUI(
     }
     val cornerRadius by remember { mutableStateOf(radius) }
     val gestures = GestureController.getGestureHandlers(context, isSwipeUp = true, hasBlank = true)
+    val lastIndex = gestures.lastIndex
     var selected by remember { mutableStateOf(currentGesture.javaClass.name.toString()) }
     var selectedGesture by remember { mutableStateOf(currentGesture) }
 
@@ -112,17 +114,15 @@ fun FolderListDialogUI(
                     .weight(1f, false)
                     .blockShadow()
             ) {
-                items(items = gestures) {
+                itemsIndexed(items = gestures) { index, it ->
                     val isSelected = rememberSaveable(selected) {
                         mutableStateOf(selected == it.javaClass.name.toString())
                     }
 
                     ListItemWithRadioButton(
                         title = it.displayName,
-                        radioButton = true,
+                        shape = GroupItemShape(index, lastIndex),
                         selected = isSelected.value,
-                        index = gestures.indexOf(it),
-                        groupSize = gestures.size,
                         onClick = {
                             selected = it.javaClass.name.toString()
                             selectedGesture = it

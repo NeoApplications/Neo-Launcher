@@ -22,7 +22,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -40,7 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -52,6 +51,7 @@ fun ExpandableListItem(
     modifier: Modifier = Modifier,
     title: String,
     icon: Bitmap,
+    shape: Shape = MaterialTheme.shapes.large,
     onClick: () -> Unit = {},
     index: Int = 1,
     groupSize: Int = 1,
@@ -59,28 +59,27 @@ fun ExpandableListItem(
 ) {
     var isContentVisible by rememberSaveable { mutableStateOf(false) }
 
-    val boxShape = GroupItemShape(index, groupSize - 1)
     val backgroundColor by animateColorAsState(
-        targetValue = if (isContentVisible) MaterialTheme.colorScheme.surfaceVariant
-        else Color.Transparent,
+        targetValue = if (isContentVisible) MaterialTheme.colorScheme.background
+        else MaterialTheme.colorScheme.surface,
         label = "expandableBackground"
     )
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(boxShape)
-            .background(backgroundColor)
-            .clickable {
+            .clip(shape)
+            .background(backgroundColor),
+        verticalArrangement = Arrangement.Center
+    ) {
+        ListItem(
+            onClick = {
                 onClick()
                 isContentVisible = !isContentVisible
             },
-        verticalArrangement = Arrangement.Center
-    ) {
-        // TODO expressive
-        ListItem(
-            modifier = Modifier
-                .clip(GroupItemShape(index, if (isContentVisible) groupSize else groupSize - 1)),
+            shapes = ListItemDefaults.shapes(
+                GroupItemShape(index, if (isContentVisible) groupSize else groupSize - 1)
+            ),
             leadingContent = {
                 Image(
                     bitmap = icon.asImageBitmap(),
@@ -88,17 +87,18 @@ fun ExpandableListItem(
                     modifier = Modifier.size(40.dp),
                 )
             },
-            headlineContent = {
+            content = {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium
                 )
             },
             trailingContent = {
-                val arrow = if (isContentVisible) R.drawable.ic_expand_less
-                else R.drawable.ic_expand_more
                 Image(
-                    painter = painterResource(id = arrow),
+                    painter = painterResource(
+                        id = if (isContentVisible) R.drawable.ic_expand_less
+                        else R.drawable.ic_expand_more
+                    ),
                     contentDescription = null,
                     modifier = Modifier.size(32.dp)
                 )

@@ -48,6 +48,7 @@ import com.neoapps.neolauncher.compose.components.ListItemWithCheckbox
 import com.neoapps.neolauncher.compose.components.OverflowMenu
 import com.neoapps.neolauncher.compose.components.ViewWithActionBar
 import com.neoapps.neolauncher.compose.components.preferences.PreferenceGroup
+import com.neoapps.neolauncher.theme.GroupItemShape
 import com.neoapps.neolauncher.util.appsState
 
 @Composable
@@ -61,10 +62,10 @@ fun AppSelectionPage(
     var title by remember { mutableStateOf(pageTitle) }
     val allApps by appsState(comparator = hiddenAppsComparator(selectedApps))
     val pluralTitle = stringResource(id = pluralTitleId, selected.size)
-    var appsSize by remember { mutableIntStateOf(1) }
+    var appsLastIndex by remember { mutableIntStateOf(1) }
 
     DisposableEffect(allApps.size) {
-        appsSize = allApps.size
+        appsLastIndex = allApps.lastIndex
         onDispose { }
     }
 
@@ -128,8 +129,7 @@ fun AppSelectionPage(
                                 selected = if (it) selected.plus(app.key.toString())
                                 else selected.minus(app.key.toString())
                             },
-                            index = index,
-                            groupSize = appsSize
+                            shape = GroupItemShape(index, appsLastIndex),
                         )
                     }
                 }

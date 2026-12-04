@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,6 +39,7 @@ import com.neoapps.neolauncher.compose.components.ListItemWithRadioButton
 import com.neoapps.neolauncher.compose.components.ViewWithActionBar
 import com.neoapps.neolauncher.compose.components.preferences.PreferenceGroup
 import com.neoapps.neolauncher.flowerpot.Flowerpot
+import com.neoapps.neolauncher.theme.GroupItemShape
 
 @Composable
 fun FlowerpotCategoryPage(
@@ -49,12 +49,8 @@ fun FlowerpotCategoryPage(
     val context = LocalContext.current
     val flowerpotManager = Flowerpot.Manager.getInstance(context)
     val categories = flowerpotManager.getAllPots().toList()
-    var categoriesSize by remember { mutableIntStateOf(1) }
+    val lastIndex = categories.lastIndex
     var selected by remember { mutableStateOf(selectedCategory) }
-    DisposableEffect(categories.size) {
-        categoriesSize = categories.size
-        onDispose { }
-    }
 
     ViewWithActionBar(
         title = stringResource(id = R.string.pref_appcategorization_flowerpot_title),
@@ -78,10 +74,8 @@ fun FlowerpotCategoryPage(
                     }
                     ListItemWithRadioButton(
                         title = it.displayName,
-                        radioButton = true,
+                        shape = GroupItemShape(index, lastIndex),
                         selected = isSelected.value,
-                        index = index,
-                        groupSize = categoriesSize,
                         onClick = {
                             selected = it.name
                             onSave(selected)

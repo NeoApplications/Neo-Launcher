@@ -20,7 +20,6 @@ package com.neoapps.neolauncher.compose.pages
 
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,7 +32,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -43,7 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
@@ -148,8 +145,7 @@ fun LauncherScreen(
         isSwipeUp = true,
         hasBlank = true
     )
-
-    val groupSize = launcherItems.size
+    val lastIndex = launcherItems.lastIndex
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -176,13 +172,11 @@ fun LauncherScreen(
                                 modifier = Modifier.size(24.dp),
                             )
                         },
-                        radioButton = true,
+                        shape = GroupItemShape(index, lastIndex),
                         selected = item.toString() == selectedOption.value,
                         onClick = {
                             onSelect(item.toString())
                         },
-                        index = index,
-                        groupSize = groupSize
                     )
                 }
                 item {
@@ -203,7 +197,7 @@ fun AppsScreen(
         modifier = Modifier.fillMaxSize(),
     ) {
         val context = LocalContext.current
-        var appsSize by remember { mutableIntStateOf(apps.size) }
+        val lastIndex = apps.lastIndex
         PreferenceGroup {
             LazyColumn(
                 contentPadding = PaddingValues(
@@ -242,13 +236,11 @@ fun AppsScreen(
                                 modifier = Modifier.size(40.dp)
                             )
                         },
-                        radioButton = true,
+                        shape = GroupItemShape(index, lastIndex),
                         selected = appGestureHandler.toString() == selectedOption.value,
                         onClick = {
                             onSelect(appGestureHandler.toString())
                         },
-                        index = index,
-                        groupSize = appsSize
                     )
                 }
                 item {
@@ -277,7 +269,7 @@ fun ShortcutsScreen(
                 .filter { it.hasShortcuts }
         }
 
-        var appsSize by remember { mutableIntStateOf(appsWithShortcuts.size) }
+        var lastIndex by remember { mutableIntStateOf(appsWithShortcuts.lastIndex) }
         PreferenceGroup {
             LazyColumn(
                 contentPadding = PaddingValues(
@@ -292,19 +284,10 @@ fun ShortcutsScreen(
                     var expanded by remember { mutableStateOf(false) }
 
                     ExpandableListItem(
-                        modifier = Modifier
-                            .clip(
-                                GroupItemShape(appIndex, appsSize - 1)
-                            )
-                            .background(
-                                if (expanded) MaterialTheme.colorScheme.background
-                                else MaterialTheme.colorScheme.surface
-                            ),
                         title = app.info.label,
                         icon = app.info.icon,
                         onClick = { expanded = !expanded },
-                        index = appIndex,
-                        groupSize = appsSize
+                        shape = GroupItemShape(appIndex, lastIndex),
                     ) {
                         val groupSize = app.shortcuts.size
 
@@ -337,13 +320,11 @@ fun ShortcutsScreen(
                                         modifier = Modifier.size(40.dp),
                                     )
                                 },
-                                radioButton = true,
+                                shape = GroupItemShape(index, lastIndex),
                                 selected = appGestureHandler.toString() == selectedOption.value,
                                 onClick = {
                                     onSelect(appGestureHandler.toString())
                                 },
-                                index = index,
-                                groupSize = appsSize
                             )
                             if (index < groupSize - 1) Spacer(modifier = Modifier.height(4.dp))
                         }

@@ -20,7 +20,6 @@ package com.neoapps.neolauncher.compose.pages.preferences
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -46,7 +45,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -80,7 +78,9 @@ fun SearchProvidersPage() {
     }
 
     val enabledItems by searchProviderRepository.enabledProviders.collectAsState()
+    val lastIndexEnabled = enabledItems.lastIndex
     val disabledItems by searchProviderRepository.disabledProviders.collectAsState()
+    val lastIndexDisabled = disabledItems.lastIndex
 
     val saveList = {
         val enabledKeys = enabledItems.map { it.id }
@@ -158,18 +158,15 @@ fun SearchProvidersPage() {
 
                     ListItemWithIcon(
                         modifier = Modifier
-                            .longPressDraggableHandle()
-                            .shadow(elevation)
-                            .clip(GroupItemShape(subIndex, enabledItems.size - 1))
-                            .combinedClickable(
-                                onClick = {
-                                    searchProviderRepository.disableProvider(item)
-                                },
-                                onLongClick = {
-                                    selectedProvider = item.id
-                                    openDialog.value = true
-                                }
-                            ),
+                            .shadow(elevation),
+                        onClick = {
+                            searchProviderRepository.disableProvider(item)
+                        },
+                        onLongClick = {
+                            selectedProvider = item.id
+                            openDialog.value = true
+                        },
+                        shape = GroupItemShape(subIndex, lastIndexEnabled),
                         containerColor = bgColor,
                         title = item.name,
                         startIcon = {
@@ -179,9 +176,15 @@ fun SearchProvidersPage() {
                                 modifier = Modifier.size(30.dp)
                             )
                         },
-                        icon = Phosphor.ArrowsDownUp,
-                        index = subIndex,
-                        groupSize = enabledItems.size
+                        icon = {
+                            Icon(
+                                imageVector = Phosphor.ArrowsDownUp,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .draggableHandle(),
+                            )
+                        },
                     )
                 }
             }
@@ -200,17 +203,15 @@ fun SearchProvidersPage() {
             itemsIndexed(disabledItems, key = { _, it -> it.id }) { subIndex, item ->
                 ListItemWithIcon(
                     modifier = Modifier
-                        .animateItem()
-                        .clip(GroupItemShape(subIndex, disabledItems.size - 1))
-                        .combinedClickable(
-                            onClick = {
-                                searchProviderRepository.enableProvider(item)
-                            },
-                            onLongClick = {
-                                selectedProvider = item.id
-                                openDialog.value = true
-                            }
-                        ),
+                        .animateItem(),
+                    shape = GroupItemShape(subIndex, lastIndexDisabled),
+                    onClick = {
+                        searchProviderRepository.enableProvider(item)
+                    },
+                    onLongClick = {
+                        selectedProvider = item.id
+                        openDialog.value = true
+                    },
                     title = item.name,
                     startIcon = {
                         AsyncImage(
@@ -219,9 +220,13 @@ fun SearchProvidersPage() {
                             modifier = Modifier.size(30.dp)
                         )
                     },
-                    icon = Phosphor.Plus,
-                    index = subIndex,
-                    groupSize = disabledItems.size
+                    icon = {
+                        Icon(
+                            imageVector = Phosphor.Plus,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    },
                 )
             }
 

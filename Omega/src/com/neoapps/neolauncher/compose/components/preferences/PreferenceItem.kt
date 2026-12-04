@@ -18,7 +18,6 @@
 
 package com.neoapps.neolauncher.compose.components.preferences
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -27,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import com.neoapps.neolauncher.theme.GroupItemShape
 import com.neoapps.neolauncher.util.addIf
 
@@ -39,25 +37,21 @@ fun PreferenceItem(
     startWidget: (@Composable () -> Unit)? = null,
     endWidget: (@Composable () -> Unit)? = null,
     index: Int = 0,
-    groupSize: Int = 1,
+    lastIndex: Int = 1,
     isEnabled: Boolean = true,
-    onClick: (() -> Unit)? = null,
+    onClick: () -> Unit = {},
 ) {
-    // TODO expressive
     ListItem(
         modifier = modifier
-            .fillMaxWidth()
-            .clip(
-                GroupItemShape(index, groupSize - 1)
-            )
-            .addIf(onClick != null) {
-                clickable(enabled = isEnabled, onClick = onClick!!)
-            },
+            .fillMaxWidth(),
+        shapes = ListItemDefaults.shapes(GroupItemShape(index, lastIndex)),
+        enabled = isEnabled,
+        onClick = onClick,
         colors = ListItemDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         ),
         leadingContent = startWidget,
-        headlineContent = {
+        content = {
             Text(
                 text = title,
                 color = MaterialTheme.colorScheme.onSurface,

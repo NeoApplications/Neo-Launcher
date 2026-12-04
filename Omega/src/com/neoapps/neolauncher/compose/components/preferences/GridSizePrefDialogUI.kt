@@ -36,6 +36,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -71,6 +72,14 @@ fun GridSizePrefDialogUI(
         radius = prefs.profileWindowCornerRadius.getValue().dp
     }
     val cornerRadius by remember { mutableStateOf(radius) }
+
+    val columnSliderState = remember {
+        SliderState(
+            value = numColumns.toFloat(),
+            trackRange = pref.numColumnsPref.minValue..pref.numColumnsPref.maxValue,
+            steps = pref.numColumnsPref.steps,
+        )
+    }
 
     Card(
         shape = MaterialTheme.shapes.extraLarge,
@@ -125,19 +134,29 @@ fun GridSizePrefDialogUI(
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.widthIn(min = 32.dp)
                         )
-                        // TODO expressive
                         Slider(
+                            state = columnSliderState,
                             modifier = Modifier
                                 .requiredHeight(24.dp)
                                 .weight(1f),
-                            value = numColumns.toFloat(),
-                            valueRange = pref.numColumnsPref.minValue..pref.numColumnsPref.maxValue,
-                            onValueChange = { numColumns = it.toInt() },
-                            steps = pref.numColumnsPref.steps
+                            onValueChange = {
+                                columnSliderState.value = it
+                                numColumns = it.toInt()
+                            },
+                            onValueChangeFinished = {
+                            },
                         )
                     }
                 }
                 if (pref is GridSize2D) item {
+                    val rowSliderState = remember {
+                        SliderState(
+                            value = numRows.toFloat(),
+                            trackRange = pref.numRowsPref.minValue..pref.numRowsPref.maxValue,
+                            steps = pref.numRowsPref.steps,
+                        )
+                    }
+
                     Row(
                         modifier = Modifier.height(40.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -173,15 +192,17 @@ fun GridSizePrefDialogUI(
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.widthIn(min = 32.dp),
                         )
-                        // TODO expressive
                         Slider(
+                            state = rowSliderState,
                             modifier = Modifier
                                 .requiredHeight(24.dp)
                                 .weight(1f),
-                            value = numRows.toFloat(),
-                            valueRange = pref.numRowsPref.minValue..pref.numRowsPref.maxValue,
-                            onValueChange = { numRows = it.toInt() },
-                            steps = pref.numRowsPref.steps,
+                            onValueChange = {
+                                rowSliderState.value = it
+                                numRows = it.toInt()
+                            },
+                            onValueChangeFinished = {
+                            },
                         )
                     }
                 }

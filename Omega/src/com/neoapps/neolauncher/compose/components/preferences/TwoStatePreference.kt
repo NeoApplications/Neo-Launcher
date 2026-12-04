@@ -19,7 +19,6 @@
 package com.neoapps.neolauncher.compose.components.preferences
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,7 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -56,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -143,8 +143,7 @@ fun TwoStatePreference(
         isChecked = checked,
         summary = pref.summaryId,
         summaryText = summaryText,
-        index = index,
-        groupSize = groupSize,
+        shape = GroupItemShape(index, groupSize - 1),
         onclick = {
             onClick()
         },
@@ -180,14 +179,12 @@ fun TwoStatePreference(
     summary: Int = -1,
     summaryText: String = "",
     iconId: Int = 0,
-    index: Int = 0,
-    groupSize: Int = 1,
+    shape: Shape = MaterialTheme.shapes.large,
     onclick: () -> Unit = {},
     onValueChange: (Boolean) -> Unit = {}
 ) {
-    // TODO expressive
     ListItem(
-        headlineContent = {
+        content = {
             Text(
                 text = stringResource(id = title),
                 color = MaterialTheme.colorScheme.onSurface,
@@ -254,17 +251,14 @@ fun TwoStatePreference(
             }
         },
         modifier = modifier
-            .fillMaxWidth()
-            .clickable(enabled = isEnabled) {
-                onclick()
-            }
-            .clip(
-                GroupItemShape(index, groupSize - 1)
-            ),
+            .fillMaxWidth(),
+        enabled = isEnabled,
+        onClick = onclick,
+        shapes = ListItemDefaults.shapes(shape),
+        selected = isChecked,
         colors = ListItemDefaults.colors(
-            containerColor = if (isChecked) {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-            } else MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
+            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+            selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
         ),
     )
 }
@@ -285,6 +279,7 @@ fun TwoStatePrefDialogUI(
         )
     }
     val entryPairs = remember(entries) { entries.toList() }
+    val lastIndex = entryPairs.lastIndex
     Card(
         shape = MaterialTheme.shapes.extraLarge,
         modifier = Modifier.padding(8.dp),
@@ -306,14 +301,11 @@ fun TwoStatePrefDialogUI(
                     .weight(1f, false),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                val groupSize = entryPairs.size
-                items(items = entryPairs, key = { it.first }) { item ->
+                itemsIndexed(items = entryPairs, key = { _, it -> it.first }) { i, item ->
                     ListItemWithRadioButton(
                         title = item.second,
-                        radioButton = true,
+                        shape = GroupItemShape(i, lastIndex),
                         selected = selected == item.first,
-                        index = entryPairs.indexOf(item),
-                        groupSize = groupSize,
                         onClick = {
                             selected = item.first
                         }

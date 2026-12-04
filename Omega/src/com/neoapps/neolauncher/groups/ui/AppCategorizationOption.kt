@@ -18,7 +18,6 @@
 
 package com.neoapps.neolauncher.groups.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -28,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -44,13 +42,12 @@ fun CategorizationOption(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    // TODO expressive
     ListItem(
         modifier = modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .clickable { onClick() },
-        tonalElevation = 2.dp,
+            .fillMaxWidth(),
+        shapes = ListItemDefaults.shapes(MaterialTheme.shapes.large),
+        onClick = onClick,
+        elevation = ListItemDefaults.elevation(2.dp),
         colors = ListItemDefaults.colors(
             containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer
             else MaterialTheme.colorScheme.surface,
@@ -62,7 +59,7 @@ fun CategorizationOption(
                 contentDescription = stringResource(id = category.titleId),
             )
         },
-        headlineContent = {
+        content = {
             Text(
                 text = stringResource(id = category.titleId),
                 style = MaterialTheme.typography.bodyLarge,

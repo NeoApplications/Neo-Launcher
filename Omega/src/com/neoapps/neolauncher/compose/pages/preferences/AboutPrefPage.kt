@@ -98,7 +98,6 @@ fun AboutPrefPage() {
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    // TODO expressive
                     ListItem(
                         modifier = Modifier.fillMaxWidth(),
                         colors = ListItemDefaults.colors(
@@ -124,7 +123,7 @@ fun AboutPrefPage() {
                                 )
                             }
                         },
-                        headlineContent = {
+                        content = {
                             Text(
                                 text = stringResource(id = R.string.derived_app_name),
                                 style = MaterialTheme.typography.headlineMedium,
