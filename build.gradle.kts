@@ -25,8 +25,8 @@ val frameworkPrebuiltsDir = "$rootDir/prebuilt/libs"
 allprojects {
     plugins.withType<AndroidBasePlugin>().configureEach {
         extensions.findByType<ApplicationExtension>()?.apply {
-            buildToolsVersion = "36.1.0"
             compileSdk = 37
+            compileSdkMinor = 1
 
             defaultConfig {
                 minSdk = 26
@@ -40,8 +40,8 @@ allprojects {
             }
         }
         extensions.findByType<LibraryExtension>()?.apply {
-            buildToolsVersion = "36.1.0"
             compileSdk = 37
+            compileSdkMinor = 1
 
             defaultConfig {
                 minSdk = 26
@@ -86,8 +86,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "com.saggitt.omega"
         javaCompileOptions.annotationProcessorOptions.arguments["dagger.hilt.disableModulesHaveInstallInCheck"] =
             "true"
-        versionName = "1.0.2"
-        versionCode = 1008
+        versionName = "1.1.0-beta01"
+        versionCode = 1100
         buildConfigField("String", "BUILD_DATE", "\"${getBuildDate()}\"")
         buildConfigField("boolean", "ENABLE_AUTO_INSTALLS_LAYOUT", "false")
         buildConfigField("boolean", "IS_DEBUG_DEVICE", "false")
