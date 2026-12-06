@@ -40,6 +40,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -87,7 +88,12 @@ fun DrawerFolderPage() {
 
     val manager = remember { prefs.drawerAppGroupsManager }
 
-    val scaffoldState = rememberBottomSheetScaffoldState()
+    val scaffoldState = rememberBottomSheetScaffoldState(
+        bottomSheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        )
+    )
 
     val groups = remember(AppGroupsManager.Category.FOLDER) {
         mutableStateListOf(*loadFolders(manager))
@@ -104,7 +110,7 @@ fun DrawerFolderPage() {
 
     BackHandler(scaffoldState.bottomSheetState.currentValue == SheetValue.Expanded) {
         coroutineScope.launch {
-            scaffoldState.bottomSheetState.partialExpand()
+            scaffoldState.bottomSheetState.hide()
             sheetChanger = Config.BS_NONE
         }
     }
@@ -131,7 +137,7 @@ fun DrawerFolderPage() {
                     CreateGroupBottomSheet(category = AppGroupsManager.Category.FOLDER) {
                         sheetChanger = Config.BS_NONE
                         coroutineScope.launch {
-                            scaffoldState.bottomSheetState.partialExpand()
+                            scaffoldState.bottomSheetState.hide()
                         }
                         groups.clear()
                         groups.addAll(loadFolders(manager))
@@ -143,7 +149,7 @@ fun DrawerFolderPage() {
                         EditGroupBottomSheet(AppGroupsManager.Category.FOLDER, editGroup) {
                             sheetChanger = Config.BS_NONE
                             coroutineScope.launch {
-                                scaffoldState.bottomSheetState.partialExpand()
+                                scaffoldState.bottomSheetState.hide()
                             }
                             groups.clear()
                             groups.addAll(loadFolders(manager))
@@ -162,7 +168,7 @@ fun DrawerFolderPage() {
                         sheetChanger = Config.BS_CREATE_GROUP
                         coroutineScope.launch {
                             if (scaffoldState.bottomSheetState.currentValue == SheetValue.Expanded) {
-                                scaffoldState.bottomSheetState.partialExpand()
+                                scaffoldState.bottomSheetState.hide()
                             } else {
                                 scaffoldState.bottomSheetState.expand()
                             }

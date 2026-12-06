@@ -41,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -87,7 +88,12 @@ fun AppCategoriesPage() {
     val prefs = NeoPrefs.getInstance()
     val manager = remember { prefs.drawerAppGroupsManager }
 
-    val scaffoldState = rememberBottomSheetScaffoldState()
+    val scaffoldState = rememberBottomSheetScaffoldState(
+        bottomSheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        )
+    )
     val hasWorkApps = Config.hasWorkApps(LocalContext.current)
 
     val openDialog = remember { mutableStateOf(false) }
@@ -117,7 +123,7 @@ fun AppCategoriesPage() {
 
     BackHandler(scaffoldState.bottomSheetState.currentValue == SheetValue.Expanded) {
         coroutineScope.launch {
-            scaffoldState.bottomSheetState.partialExpand()
+            scaffoldState.bottomSheetState.hide()
             sheetChanger = Config.BS_NONE
         }
     }
@@ -159,7 +165,7 @@ fun AppCategoriesPage() {
                             ) Config.BS_SELECT_TAB_TYPE
                             else Config.BS_CREATE_GROUP
                         coroutineScope.launch {
-                            scaffoldState.bottomSheetState.partialExpand()
+                            scaffoldState.bottomSheetState.hide()
                         }
                         groups.clear()
                         groups.addAll(loadAppGroups(manager, hasWorkApps))
@@ -172,7 +178,7 @@ fun AppCategoriesPage() {
                         EditGroupBottomSheet(openedOption, editGroup) {
                             sheetChanger = it
                             coroutineScope.launch {
-                                scaffoldState.bottomSheetState.partialExpand()
+                                scaffoldState.bottomSheetState.hide()
                             }
                             groups.clear()
                             groups.addAll(loadAppGroups(manager, hasWorkApps))
@@ -192,7 +198,7 @@ fun AppCategoriesPage() {
                         sheetChanger = Config.BS_SELECT_TAB_TYPE
                         coroutineScope.launch {
                             if (scaffoldState.bottomSheetState.currentValue == SheetValue.Expanded) {
-                                scaffoldState.bottomSheetState.partialExpand()
+                                scaffoldState.bottomSheetState.hide()
                             } else {
                                 scaffoldState.bottomSheetState.expand()
                             }
