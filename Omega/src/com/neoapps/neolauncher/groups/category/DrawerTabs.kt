@@ -1,6 +1,6 @@
 /*
  * This file is part of Neo Launcher
- * Copyright (c) 2023   Neo Launcher Team
+ * Copyright (c) 2026   Neo Launcher Team
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as
@@ -19,278 +19,163 @@
 package com.neoapps.neolauncher.groups.category
 
 import android.content.Context
-import android.os.Parcel
-import android.os.Parcelable
 import android.os.Process
 import android.os.UserHandle
-import com.android.launcher3.R
-import com.android.launcher3.Utilities
-import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.pm.UserCache
 import com.android.launcher3.util.ComponentKey
-import com.android.launcher3.util.ItemInfoMatcher
-import com.neoapps.neolauncher.groups.AppGroups
-import com.neoapps.neolauncher.groups.AppGroupsManager
-import com.neoapps.neolauncher.groups.CustomFilter
-import com.neoapps.neolauncher.groups.Filter
-import com.neoapps.neolauncher.groups.GroupCreator
-import com.neoapps.neolauncher.preferences.PreferencesChangeCallback
-import com.neoapps.neolauncher.util.prefs
+import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
-import java.util.function.Predicate
 
-abstract class DrawerTabs(manager: AppGroupsManager, type: AppGroupsManager.Category) :
-    AppGroups<DrawerTabs.Tab>(manager, type) {
+typealias GroupId = String
 
-    private val personalTabCreator = ProfileTabCreator(Profile(null))
+enum class Presentation { PAGE, CARD }
 
-    private val workTabCreator by lazy {
-        val workUser =
-            UserCache.INSTANCE.get(context).userProfiles.firstOrNull { it != Process.myUserHandle() }
-        if (workUser != null) ProfileTabCreator(Profile(workUser)) else object : GroupCreator<Tab> {
-            override fun createGroup(context: Context): Tab? {
-                return null
+enum class GroupKind { MAIN, PROFILE, FLOWERPOT, MANUAL }
+
+enum class ExclusionScope { PAGE, GLOBAL }
+
+enum class CategoryMode { NONE, TABS, TABS_AND_FOLDERS }
+
+data class DrawerGroup(
+    val id: GroupId,
+    val kind: GroupKind,
+    val presentation: Presentation,
+    val title: String? = null,
+    val color: Int? = null,
+    val user: UserHandle? = null,
+    val matchesAll: Boolean = false,
+    val potName: String? = null,
+    val members: Set<ComponentKey> = emptySet(),
+    val hideMembers: Boolean = true,
+    val exclusionScope: ExclusionScope = ExclusionScope.PAGE,
+    val containerId: GroupId? = null,
+    val order: Int = 0,
+    val enabled: Boolean = true,
+) {
+    val isPage get() = presentation == Presentation.PAGE
+    val isCard get() = presentation == Presentation.CARD
+    val isSmart get() = kind == GroupKind.FLOWERPOT
+    val isWork get() = user != null && user != Process.myUserHandle()
+
+    object Codec {
+
+        const val VERSION = 3
+
+        private const val KEY_VERSION = "version"
+        private const val KEY_MODE = "categoryMode"
+        private const val KEY_GROUPS = "groups"
+
+        private const val KEY_ID = "id"
+        private const val KEY_KIND = "kind"
+        private const val KEY_PRESENTATION = "presentation"
+        private const val KEY_TITLE = "title"
+        private const val KEY_COLOR = "color"
+        private const val KEY_USER = "user"
+        private const val KEY_MATCHES_ALL = "matchesAll"
+        private const val KEY_POT = "potName"
+        private const val KEY_MEMBERS = "items"
+        private const val KEY_HIDE_MEMBERS = "hideMembers"
+        private const val KEY_EXCLUSION_SCOPE = "exclusionScope"
+        private const val KEY_CONTAINER = "containerId"
+        private const val KEY_ORDER = "order"
+        private const val KEY_ENABLED = "enabled"
+
+        fun encode(snapshot: DrawerGroupsSnapshot, context: Context): String {
+            val root = JSONObject()
+            root.put(KEY_VERSION, VERSION)
+            root.put(KEY_MODE, snapshot.categoryMode.name)
+            val groups = JSONArray()
+            snapshot.groups.forEach { groups.put(it.toJson(context)) }
+            root.put(KEY_GROUPS, groups)
+            return root.toString()
+        }
+
+        fun decode(raw: String, context: Context): DrawerGroupsSnapshot {
+            if (raw.isBlank()) return DrawerGroupsSnapshot(
+                emptyList(),
+                CategoryMode.TABS_AND_FOLDERS
+            )
+            return try {
+                val root = JSONObject(raw)
+                val mode =
+                    root.optString(KEY_MODE).toEnum<CategoryMode>() ?: CategoryMode.TABS_AND_FOLDERS
+                val array = root.optJSONArray(KEY_GROUPS) ?: JSONArray()
+                val groups = (0 until array.length()).mapNotNull {
+                    array.optJSONObject(it)?.toGroup(context)
+                }
+                DrawerGroupsSnapshot(groups, mode)
+            } catch (_: JSONException) {
+                DrawerGroupsSnapshot(emptyList(), CategoryMode.TABS_AND_FOLDERS)
             }
         }
-    }
 
-    private val allAppsTabCreator = ProfileTabCreator(Profile())
-
-    private val customTabCreator = object : GroupCreator<Tab> {
-        override fun createGroup(context: Context): Tab {
-            return CustomTab(context)
-        }
-    }
-
-    private val flowerpotTabCreator = object : GroupCreator<Tab> {
-        override fun createGroup(context: Context): Tab {
-            return FlowerpotTabs.FlowerpotTab(context)
-        }
-    }
-
-    init {
-        loadGroups()
-    }
-
-    override fun getDefaultCreators(): List<GroupCreator<Tab>> {
-        return listOf(allAppsTabCreator) + personalTabCreator +
-                UserCache.INSTANCE.get(context).userProfiles.mapNotNull {
-                    if (it != Process.myUserHandle()) ProfileTabCreator(Profile(it)) else null
-                }
-    }
-
-    override fun getGroupCreator(type: String): GroupCreator<Tab> {
-        if (type.startsWith(TYPE_PROFILE_PREFIX)) {
-            val profile = Profile.fromString(context, type.substring(TYPE_PROFILE_PREFIX.length))
-                ?: return object : GroupCreator<Tab> {
-                    override fun createGroup(context: Context): Tab? {
-                        return null
-                    }
-                }
-            return ProfileTabCreator(profile)
-        }
-        return when (type) {
-            TYPE_CUSTOM, TYPE_UNDEFINED -> customTabCreator
-            TYPE_PERSONAL -> personalTabCreator
-            TYPE_WORK -> workTabCreator
-            TYPE_ALL_APPS -> allAppsTabCreator
-            FlowerpotTabs.TYPE_FLOWERPOT -> flowerpotTabCreator
-            else -> object : GroupCreator<Tab> {
-                override fun createGroup(context: Context): Tab? {
-                    return null
-                }
+        private fun DrawerGroup.toJson(context: Context): JSONObject {
+            val userCache = UserCache.INSTANCE.get(context)
+            return JSONObject().apply {
+                put(KEY_ID, id)
+                put(KEY_KIND, kind.name)
+                put(KEY_PRESENTATION, presentation.name)
+                put(KEY_TITLE, title ?: JSONObject.NULL)
+                put(KEY_COLOR, color ?: JSONObject.NULL)
+                put(KEY_USER, user?.let { userCache.getSerialNumberForUser(it) } ?: JSONObject.NULL)
+                put(KEY_MATCHES_ALL, matchesAll)
+                put(KEY_POT, potName ?: JSONObject.NULL)
+                put(KEY_MEMBERS, JSONArray(members.map(ComponentKey::toString)))
+                put(KEY_HIDE_MEMBERS, hideMembers)
+                put(KEY_EXCLUSION_SCOPE, exclusionScope.name)
+                put(KEY_CONTAINER, containerId ?: JSONObject.NULL)
+                put(KEY_ORDER, order)
+                put(KEY_ENABLED, enabled)
             }
         }
-    }
 
-    override fun onGroupsChanged(changeCallback: PreferencesChangeCallback) {
-        changeCallback.reloadTabs()
-    }
-
-    abstract class Tab(context: Context, type: String, title: String) :
-        Group(type, context, title) {
-        var color = StringCustomization(
-            KEY_COLOR,
-            context.prefs.profileNeoTheme.getValue().getColor().toHexString()
-        )
-
-        init {
-            addCustomization(color)
-        }
-    }
-
-    class CustomTab(context: Context) :
-        Tab(context, TYPE_CUSTOM, context.getString(R.string.default_tab_name)) {
-        val hideFromAllApps = BooleanCustomization(KEY_HIDE_FROM_ALL_APPS, true)
-
-        val contents = ComponentsCustomization(KEY_ITEMS, mutableSetOf())
-
-        init {
-            addCustomization(hideFromAllApps)
-            addCustomization(contents)
-        }
-
-        override val summary: String
-            get() {
-                val size = filter.size
-                return context.resources.getQuantityString(R.plurals.tab_apps_count, size, size)
-            }
-
-        val filter: Filter<*>
-            get() = CustomFilter(context, contents.value())
-    }
-
-    data class Profile(val user: UserHandle?, val matchesAll: Boolean = false) : Parcelable {
-
-        val isWork = user != null && user != Process.myUserHandle()
-        val matcher: Predicate<ItemInfo>? = if (user != null) {
-            ItemInfoMatcher.ofUser(user)
-        } else if (!matchesAll) {
-            ItemInfoMatcher.ofUser(Process.myUserHandle())
-        } else {
-            null
-        }
-
-        constructor() : this(null, true)
-
-        constructor(parcel: Parcel) : this(
-            parcel.readParcelable<UserHandle?>(UserHandle::class.java.classLoader),
-            parcel.readBoolean()
-        )
-
-        fun matches(user: UserHandle): Boolean {
-            if (matchesAll) return true
-            return if (this.user == null) {
-                user == Process.myUserHandle()
+        private fun JSONObject.toGroup(context: Context): DrawerGroup? {
+            val id = optString(KEY_ID).takeIf { it.isNotEmpty() } ?: return null
+            val user = if (isNull(KEY_USER)) {
+                null
             } else {
-                user == this.user
+                UserCache.INSTANCE.get(context).getUserForSerialNumber(getLong(KEY_USER))
             }
+            return DrawerGroup(
+                id = id,
+                kind = optString(KEY_KIND).toEnum<GroupKind>() ?: GroupKind.MANUAL,
+                presentation = optString(KEY_PRESENTATION).toEnum<Presentation>()
+                    ?: Presentation.PAGE,
+                title = optStringOrNull(KEY_TITLE),
+                color = if (isNull(KEY_COLOR)) null else getInt(KEY_COLOR),
+                user = user,
+                matchesAll = optBoolean(KEY_MATCHES_ALL, false),
+                potName = optStringOrNull(KEY_POT),
+                members = optJSONArray(KEY_MEMBERS).toComponentKeys(),
+                hideMembers = optBoolean(KEY_HIDE_MEMBERS, true),
+                exclusionScope = optString(KEY_EXCLUSION_SCOPE).toEnum<ExclusionScope>()
+                    ?: ExclusionScope.PAGE,
+                containerId = optStringOrNull(KEY_CONTAINER),
+                order = optInt(KEY_ORDER, 0),
+                enabled = optBoolean(KEY_ENABLED, true),
+            )
         }
 
-        fun filter(key: ComponentKey): Boolean {
-            return matches(key.user)
-        }
+        private fun JSONObject.optStringOrNull(key: String): String? =
+            if (has(key) && !isNull(key)) getString(key) else null
 
-        override fun writeToParcel(dest: Parcel, flags: Int) {
-            dest.writeParcelable(user, flags)
-            dest.writeBoolean(matchesAll)
-        }
-
-        override fun describeContents() = 0
-
-        override fun toString(): String {
-            val obj = JSONObject()
-            if (user != null) {
-                obj.put(KEY_ID, user.toString().replace("\\D+".toRegex(), "").toLong())
+        private fun JSONArray?.toComponentKeys(): Set<ComponentKey> {
+            if (this == null) return emptySet()
+            val keys = HashSet<ComponentKey>()
+            for (i in 0 until length()) {
+                ComponentKey.fromString(optString(i))?.let(keys::add)
             }
-            obj.put(KEY_MATCHES_ALL, matchesAll)
-            return obj.toString()
+            return keys
         }
 
-        companion object {
-            private const val KEY_ID = "id"
-            private const val KEY_MATCHES_ALL = "matchesAll"
-
-            @JvmField
-            val CREATOR = object : Parcelable.Creator<Profile> {
-                override fun createFromParcel(parcel: Parcel): Profile {
-                    return Profile(parcel)
-                }
-
-                override fun newArray(size: Int): Array<Profile?> {
-                    return arrayOfNulls(size)
-                }
-            }
-
-            fun fromString(context: Context, profile: String): Profile? {
-                val obj = JSONObject(profile)
-                val user = if (obj.has(KEY_ID)) {
-                    UserCache.INSTANCE.get(context)
-                        .getUserForSerialNumber(obj.getLong(KEY_ID)) ?: return null
-                } else null
-                val matchesAll = obj.getBoolean(KEY_MATCHES_ALL)
-                return Profile(user, matchesAll)
-            }
-        }
-    }
-
-    data class ProfileTabCreator(private val profile: Profile) : GroupCreator<Tab> {
-
-        override fun createGroup(context: Context): Tab {
-            return ProfileTab(context, profile)
-        }
-    }
-
-    open class ProfileTab(context: Context, val profile: Profile) :
-        Tab(context, "$TYPE_PROFILE_PREFIX$profile}", getTitle(context, profile)) {
-
-        init {
-            addCustomization(HiddenAppsRow(profile))
-        }
-
-        override val summary: String?
-            get() {
-                val hidden = context.prefs.drawerHiddenAppSet.getValue()
-                    .map { Utilities.makeComponentKey(context, it) }
-                    .filter(getWorkFilter(profile))
-                val size = hidden.size
-                if (size == 0) {
-                    return null
-                }
-                return context.resources.getQuantityString(R.plurals.hidden_apps_count, size, size)
-            }
-
-        companion object {
-
-            private fun getTitle(context: Context, profile: Profile): String = when {
-                profile.matchesAll -> context.getString(R.string.apps_label)
-                profile.isWork -> context.getString(R.string.all_apps_work_tab)
-                else -> context.getString(R.string.all_apps_personal_tab)
-            }
-        }
-    }
-
-    class HiddenAppsRow(private val profile: Profile) :
-        Customization<Collection<ComponentKey>, Boolean>(KEY_HIDDEN, emptySet()) {
-
-        private val predicate get() = getWorkFilter(profile)
-
-
-        override fun loadFromJson(context: Context, obj: Boolean?) {}
-
-        override fun saveToJson(context: Context): Boolean? {
-            val value = value ?: return null
-            setHiddenApps(context, value)
-            this.value = null
-            return null
-        }
-
-        private fun setHiddenApps(context: Context, hidden: Collection<ComponentKey>) {
-            val prefs = context.prefs
-            val hiddenSet = ArrayList(prefs.drawerHiddenAppSet.getValue()
-                .map { Utilities.makeComponentKey(context, it) }
-                .filter { !predicate(it) })
-            hiddenSet.addAll(hidden)
-            prefs.drawerHiddenAppSet.setValue(hiddenSet.map(ComponentKey::toString).toSet())
-        }
-
-        override fun clone(): Customization<Collection<ComponentKey>, Boolean> {
-            return HiddenAppsRow(profile).also { it.value = value }
-        }
-    }
-
-    companion object {
-
-        const val TYPE_PERSONAL = "0"
-        const val TYPE_WORK = "1"
-        const val TYPE_CUSTOM = "2"
-        const val TYPE_ALL_APPS = "3"
-        const val TYPE_PROFILE_PREFIX = "profile"
-
-        const val KEY_HIDDEN = "hidden"
-
-        fun getWorkFilter(profile: Profile): (ComponentKey) -> Boolean {
-            return profile::filter
-        }
+        private inline fun <reified T : Enum<T>> String.toEnum(): T? =
+            enumValues<T>().firstOrNull { it.name == this }
     }
 }
+
+data class DrawerGroupsSnapshot(
+    val groups: List<DrawerGroup>,
+    val categoryMode: CategoryMode,
+    val hasWorkApps: Boolean = false,
+)

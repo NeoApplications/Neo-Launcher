@@ -18,9 +18,7 @@
 
 package com.neoapps.neolauncher.compose.pages
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,6 +37,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberBottomSheetState
@@ -46,7 +45,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,22 +52,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.android.launcher3.R
 import com.neoapps.neolauncher.compose.components.BaseDialog
+import com.neoapps.neolauncher.compose.components.SegmentedTabButton
 import com.neoapps.neolauncher.compose.components.ViewWithActionBar
-import com.neoapps.neolauncher.compose.components.move
 import com.neoapps.neolauncher.compose.components.preferences.PreferenceBuilder
 import com.neoapps.neolauncher.compose.components.preferences.StringSelectionPrefDialogUI
-import com.neoapps.neolauncher.groups.AppGroups
+import com.neoapps.neolauncher.compose.icons.Phosphor
+import com.neoapps.neolauncher.compose.icons.phosphor.Folder
+import com.neoapps.neolauncher.compose.icons.phosphor.TagSimple
+import com.neoapps.neolauncher.compose.icons.phosphor.X
 import com.neoapps.neolauncher.groups.AppGroupsManager
-import com.neoapps.neolauncher.groups.category.DrawerTabs
-import com.neoapps.neolauncher.groups.category.FlowerpotTabs
-import com.neoapps.neolauncher.groups.ui.CreateGroupBottomSheet
+import com.neoapps.neolauncher.groups.category.CategoryMode
+import com.neoapps.neolauncher.groups.category.DrawerGroup
+import com.neoapps.neolauncher.groups.category.GroupId
+import com.neoapps.neolauncher.groups.category.GroupKind
+import com.neoapps.neolauncher.groups.category.Presentation
 import com.neoapps.neolauncher.groups.ui.EditGroupBottomSheet
 import com.neoapps.neolauncher.groups.ui.GroupItem
 import com.neoapps.neolauncher.groups.ui.SelectTabBottomSheet
@@ -78,8 +80,6 @@ import com.neoapps.neolauncher.preferences.StringSelectionPref
 import com.neoapps.neolauncher.theme.GroupItemShape
 import com.neoapps.neolauncher.util.Config
 import kotlinx.coroutines.launch
-import sh.calvin.reorderable.ReorderableItem
-import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,34 +94,24 @@ fun AppCategoriesPage() {
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
     )
-    val hasWorkApps = Config.hasWorkApps(LocalContext.current)
 
     val openDialog = remember { mutableStateOf(false) }
     var dialogPref by remember { mutableStateOf<Any?>(null) }
 
-    val selectedCategorizationKey by manager.categorizationType.getState()
+    var rows by remember { mutableStateOf(loadAppGroups(manager)) }
 
-    val groups = remember(selectedCategorizationKey) {
-        mutableStateListOf(*loadAppGroups(manager, hasWorkApps))
-    }
-    val groupsLastIndex = groups.lastIndex
-
-    val (openedOption, onOptionOpen) = remember(
-        manager.getCurrentCategory(),
-        selectedCategorizationKey
-    ) {
-        mutableStateOf(manager.getCurrentCategory())
+    fun refresh() {
+        rows = loadAppGroups(manager)
     }
 
-    val editGroup = remember {
-        mutableStateOf(groups.firstOrNull())
-    }
+    var mode by remember { mutableStateOf(manager.snapshot.categoryMode) }
+    var newPresentation by remember { mutableStateOf(Presentation.PAGE) }
+    var newKind by remember { mutableStateOf(GroupKind.MANUAL) }
+    var editGroupId by remember { mutableStateOf<GroupId?>(null) }
 
-    var sheetChanger by rememberSaveable {
-        mutableIntStateOf(Config.BS_NONE)
-    }
+    var sheetChanger by rememberSaveable { mutableIntStateOf(Config.BS_NONE) }
 
-    BackHandler(scaffoldState.bottomSheetState.currentValue == SheetValue.Expanded) {
+    fun hideSheet() {
         coroutineScope.launch {
             scaffoldState.bottomSheetState.hide()
             sheetChanger = Config.BS_NONE
@@ -130,59 +120,36 @@ fun AppCategoriesPage() {
 
     if (scaffoldState.bottomSheetState.currentValue == SheetValue.Expanded) {
         DisposableEffect(Unit) {
-            onDispose {
-                sheetChanger = Config.BS_NONE
-            }
+            onDispose { sheetChanger = Config.BS_NONE }
         }
     }
 
     val lazyListState = rememberLazyListState()
-    val reorderableListState = rememberReorderableLazyListState(lazyListState) { from, to ->
-        groups.move(from.index, to.index)
-    }
 
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
         sheetPeekHeight = 0.dp,
         sheetContent = {
             when (sheetChanger) {
-                //Select tab type
-                Config.BS_SELECT_TAB_TYPE -> {
-                    if (selectedCategorizationKey == AppGroupsManager.Category.TAB.key || selectedCategorizationKey == AppGroupsManager.Category.FLOWERPOT.key)
-                        SelectTabBottomSheet { changer, categorizationType ->
-                            onOptionOpen(categorizationType)
-                            sheetChanger = changer
-                            groups.clear()
-                            groups.addAll(loadAppGroups(manager, hasWorkApps))
-                        }
+                Config.BS_SELECT_TAB_TYPE -> SelectTabBottomSheet { presentation, kind ->
+                    newPresentation = presentation
+                    newKind = kind
+                    sheetChanger = Config.BS_CREATE_GROUP
                 }
 
-                Config.BS_CREATE_GROUP    -> {
-                    CreateGroupBottomSheet(category = openedOption) {
-                        sheetChanger =
-                            if (openedOption == AppGroupsManager.Category.TAB
-                                || openedOption == AppGroupsManager.Category.FLOWERPOT
-                            ) Config.BS_SELECT_TAB_TYPE
-                            else Config.BS_CREATE_GROUP
-                        coroutineScope.launch {
-                            scaffoldState.bottomSheetState.hide()
-                        }
-                        groups.clear()
-                        groups.addAll(loadAppGroups(manager, hasWorkApps))
-                    }
+                Config.BS_CREATE_GROUP    -> EditGroupBottomSheet(
+                    groupId = null,
+                    presentation = newPresentation,
+                    kind = newKind,
+                ) {
+                    refresh()
+                    hideSheet()
                 }
 
-                //Edit group
-                Config.BS_EDIT_GROUP      -> {
-                    editGroup.value?.let { editGroup ->
-                        EditGroupBottomSheet(openedOption, editGroup) {
-                            sheetChanger = it
-                            coroutineScope.launch {
-                                scaffoldState.bottomSheetState.hide()
-                            }
-                            groups.clear()
-                            groups.addAll(loadAppGroups(manager, hasWorkApps))
-                        }
+                Config.BS_EDIT_GROUP      -> editGroupId?.let { groupId ->
+                    EditGroupBottomSheet(groupId) {
+                        refresh()
+                        hideSheet()
                     }
                 }
             }
@@ -190,9 +157,8 @@ fun AppCategoriesPage() {
     ) {
         ViewWithActionBar(
             modifier = Modifier.padding(it),
-            title = stringResource(id = R.string.title_manage_tabs),
+            title = stringResource(id = R.string.title__drawer_categorization),
             floatingActionButton = {
-                // TODO fix
                 FloatingActionButton(
                     onClick = {
                         sheetChanger = Config.BS_SELECT_TAB_TYPE
@@ -226,6 +192,39 @@ fun AppCategoriesPage() {
                     ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                Text(
+                    text = stringResource(id = R.string.app_categorization_mode),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier
+                        .padding(top = 4.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            shape = MaterialTheme.shapes.extraLarge,
+                        )
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                ) {
+                    CategoryMode.entries.forEach { entry ->
+                        SegmentedTabButton(
+                            text = entry.label(),
+                            icon = entry.icon(),
+                            selected = {
+                                mode == entry
+                            },
+                            onClick = {
+                                mode = entry
+                                manager.setMode(entry)
+                            },
+                        )
+                    }
+                }
+
                 PreferenceBuilder(
                     prefs.drawerSeparateWorkApps,
                     { pref: Any ->
@@ -249,58 +248,42 @@ fun AppCategoriesPage() {
                     contentPadding = PaddingValues(vertical = 8.dp),
                     state = lazyListState,
                 ) {
-                    itemsIndexed(
-                        groups,
-                        key = { _, item -> item.customizations.toString() }
-                    ) { index, item ->
-                        ReorderableItem(
-                            state = reorderableListState,
-                            key = item.customizations.toString(),
-                        ) { isDragging ->
-                            val elevation by animateDpAsState(
-                                if (isDragging) 16.dp else 0.dp,
-                                label = "elevation",
-                            )
-                            val bgColor by animateColorAsState(
-                                if (isDragging) MaterialTheme.colorScheme.primaryContainer
-                                else MaterialTheme.colorScheme.surfaceContainer,
-                                label = "bgColor",
-                            )
+                    itemsIndexed(rows, key = { _, row -> row.group.id }) { index, row ->
+                        val item = row.group
 
-                            GroupItem(
-                                title = item.title,
-                                summary = item.summary,
-                                modifier = Modifier
-                                    .longPressDraggableHandle()
-                                    .shadow(elevation)
-                                    .clip(GroupItemShape(index, groupsLastIndex)),
-                                containerColor = bgColor,
-                                removable = item.type in arrayOf(
-                                    DrawerTabs.TYPE_CUSTOM,
-                                    FlowerpotTabs.TYPE_FLOWERPOT
-                                ),
-                                onClick = {
-                                    coroutineScope.launch {
-                                        sheetChanger = Config.BS_EDIT_GROUP
-                                        onOptionOpen(
-                                            when (item.type) {
-                                                DrawerTabs.TYPE_CUSTOM -> AppGroupsManager.Category.TAB
-                                                else                   -> AppGroupsManager.Category.FLOWERPOT
-                                            }
-                                        )
-                                        editGroup.value = item
-                                        scaffoldState.bottomSheetState.expand()
-                                    }
-                                },
-                                onRemoveClick = {
-                                    groups.remove(item)
-                                },
-                            )
-                        }
+                        GroupItem(
+                            title = item.title ?: stringResource(id = R.string.apps_label),
+                            summary = manager.summary(item),
+                            modifier = Modifier
+                                .padding(start = if (item.isCard) 24.dp else 0.dp)
+                                .clip(GroupItemShape(index, rows.lastIndex)),
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            badge = item.badgeRes?.let { stringResource(id = it) },
+                            enabled = item.enabled,
+                            canMoveUp = row.canMoveUp,
+                            canMoveDown = row.canMoveDown,
+                            onEnabledChange = {
+                                manager.update(item.copy(enabled = !item.enabled))
+                                refresh()
+                            },
+                            onMoveUp = {
+                                manager.move(item.id, -1)
+                                refresh()
+                            },
+                            onMoveDown = {
+                                manager.move(item.id, 1)
+                                refresh()
+                            },
+                            onClick = {
+                                coroutineScope.launch {
+                                    editGroupId = item.id
+                                    sheetChanger = Config.BS_EDIT_GROUP
+                                    scaffoldState.bottomSheetState.expand()
+                                }
+                            },
+                        )
                     }
                 }
-
-
             }
 
             if (openDialog.value) {
@@ -316,40 +299,55 @@ fun AppCategoriesPage() {
                 }
             }
         }
+    }
+}
 
-        DisposableEffect(Unit) {
-            onDispose {
-                saveGroupPositions(manager, groups)
+private fun loadAppGroups(manager: AppGroupsManager): List<GroupRow> = manager.tree().let { tree ->
+    tree.flatMapIndexed { pageIndex, (page, cards) ->
+        buildList {
+            add(
+                GroupRow(
+                    group = page,
+                    canMoveUp = pageIndex > 0,
+                    canMoveDown = pageIndex < tree.lastIndex,
+                )
+            )
+            cards.forEachIndexed { cardIndex, card ->
+                add(
+                    GroupRow(
+                        group = card,
+                        canMoveUp = cardIndex > 0,
+                        canMoveDown = cardIndex < cards.lastIndex,
+                    )
+                )
             }
         }
     }
 }
 
-fun saveGroupPositions(manager: AppGroupsManager, groups: List<AppGroups.Group>) {
-    when (manager.categorizationType.getValue()) {
-        AppGroupsManager.Category.TAB.key,
-        AppGroupsManager.Category.FLOWERPOT.key,
-            -> {
-            manager.drawerTabs.setGroups(groups as List<DrawerTabs.Tab>)
-            manager.drawerTabs.saveToJson()
-        }
+@Composable
+private fun CategoryMode.label(): String = when (this) {
+    CategoryMode.NONE             -> stringResource(id = R.string.none)
+    CategoryMode.TABS             -> stringResource(id = R.string.app_categorization_tabs)
+    CategoryMode.TABS_AND_FOLDERS -> stringResource(id = R.string.app_categorization_tabs_folders)
+}
+
+@Composable
+private fun CategoryMode.icon(): ImageVector = when (this) {
+    CategoryMode.NONE             -> Phosphor.X
+    CategoryMode.TABS             -> Phosphor.TagSimple
+    CategoryMode.TABS_AND_FOLDERS -> Phosphor.Folder
+}
+
+private data class GroupRow(
+    val group: DrawerGroup,
+    val canMoveUp: Boolean,
+    val canMoveDown: Boolean,
+)
+
+private val DrawerGroup.badgeRes: Int?
+    get() = when {
+        isCard  -> R.string.app_categorization_folders
+        isSmart -> R.string.tab_type_smart
+        else    -> null
     }
-}
-
-fun loadAppGroups(manager: AppGroupsManager, hasWorkApps: Boolean): Array<AppGroups.Group> {
-    return when (manager.categorizationType.getValue()) {
-        AppGroupsManager.Category.TAB.key,
-        AppGroupsManager.Category.FLOWERPOT.key,
-            -> {
-            if (hasWorkApps) manager.drawerTabs.getGroups()
-                .filter { it !is DrawerTabs.ProfileTab || !it.profile.matchesAll }
-            else manager.drawerTabs.getGroups()
-                .filter { it !is DrawerTabs.ProfileTab || it.profile.matchesAll }
-
-        }
-
-        else -> {
-            emptyList()
-        }
-    }.toTypedArray()
-}

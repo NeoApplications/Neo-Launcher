@@ -51,6 +51,7 @@ import com.neoapps.neolauncher.dash.actionprovider.ManageVolume
 import com.neoapps.neolauncher.dash.controlprovider.MobileData
 import com.neoapps.neolauncher.dash.controlprovider.Wifi
 import com.neoapps.neolauncher.dash.dashProviderOptions
+import com.neoapps.neolauncher.flowerpot.Flowerpot
 import com.neoapps.neolauncher.gestures.BlankGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.DesktopBubbleGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.NotificationsOpenGestureHandler
@@ -59,7 +60,7 @@ import com.neoapps.neolauncher.gestures.handlers.OpenDrawerGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.OpenOverviewGestureHandler
 import com.neoapps.neolauncher.gestures.handlers.StartGlobalSearchGestureHandler
 import com.neoapps.neolauncher.groups.AppGroupsManager
-import com.neoapps.neolauncher.groups.category.DrawerTabs
+import com.neoapps.neolauncher.groups.category.DrawerContent
 import com.neoapps.neolauncher.iconpack.IconPackInfo
 import com.neoapps.neolauncher.iconpack.IconPackProvider
 import com.neoapps.neolauncher.icons.CustomAdaptiveIconDrawable
@@ -852,13 +853,15 @@ class NeoPrefs private constructor(val context: Context) {
         onChange = { recreate() }
     )
 
-    val drawerAppGroupsManager by lazy { AppGroupsManager(this, dataStore) }
-    val drawerGroupsType get() = drawerAppGroupsManager.getEnabledType()
-    val drawerTabs get() = drawerAppGroupsManager.drawerTabs
-    val drawerFolders get() = drawerAppGroupsManager.drawerFolders
-    val drawerEnabledGroupsModel
-        get() = drawerAppGroupsManager.getEnabledModel() as? DrawerTabs
-            ?: drawerTabs
+    val drawerAppGroupsManager by lazy { AppGroupsManager(context, dataStore) }
+
+    fun resolveDrawerContent(hasWorkApps: Boolean): DrawerContent =
+        DrawerContent.Companion.Resolver.resolve(
+            drawerAppGroupsManager.snapshot,
+            hasWorkApps
+        ) { potName ->
+            Flowerpot.Source.matches(context, potName)
+        }
 
     val drawerSaveScrollPosition = BooleanPref(
         dataStore = dataStore,
@@ -929,7 +932,7 @@ class NeoPrefs private constructor(val context: Context) {
     var drawerTabManager = NavigationPref(
         dataStore = dataStore,
         key = PrefKey.DRAWER_CATEGORIZATION,
-        titleId = R.string.title_manage_tabs,
+        titleId = R.string.title__drawer_categorization,
         summaryId = R.string.summary_manage_tabs,
         navRoute = NavRoute.Drawer.Categorize(),
     )

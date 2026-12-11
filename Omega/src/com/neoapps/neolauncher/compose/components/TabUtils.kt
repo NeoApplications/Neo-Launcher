@@ -18,23 +18,29 @@
 
 package com.neoapps.neolauncher.compose.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRowScope
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
+// TODO revamp
 @Composable
 fun Tabs(tabs: List<TabItem>, pagerState: PagerState) {
     val scope = rememberCoroutineScope()
@@ -80,3 +86,31 @@ fun Tabs(tabs: List<TabItem>, pagerState: PagerState) {
 typealias ComposableFun = @Composable () -> Unit
 
 class TabItem(var icon: Int = -1, var title: Int, var screen: ComposableFun)
+
+@Composable
+fun SingleChoiceSegmentedButtonRowScope.SegmentedTabButton(
+    text: String,
+    icon: ImageVector,
+    selected: () -> Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    SegmentedButton(
+        modifier = modifier,
+        selected = selected(),
+        onClick = onClick,
+        border = BorderStroke(0.dp, Color.Transparent),
+        colors = SegmentedButtonDefaults.colors(
+            activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            inactiveContainerColor = Color.Transparent,
+            inactiveContentColor = MaterialTheme.colorScheme.onBackground,
+        ),
+        shape = MaterialTheme.shapes.extraLarge,
+        icon = {
+            Icon(imageVector = icon, contentDescription = text)
+        }
+    ) {
+        Text(text = text, maxLines = 1)
+    }
+}

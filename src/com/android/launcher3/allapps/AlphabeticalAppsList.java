@@ -37,12 +37,8 @@ import androidx.annotation.VisibleForTesting;
 import androidx.recyclerview.widget.DiffUtil;
 
 import com.android.launcher3.Flags;
-import com.android.launcher3.LauncherAppState;
-import com.android.launcher3.LauncherModel;
 import com.android.launcher3.R;
 import com.android.launcher3.allapps.BaseAllAppsAdapter.AdapterItem;
-import com.android.launcher3.celllayout.CellPosMapper;
-import com.android.launcher3.model.ModelWriter;
 import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.util.ComponentKey;
@@ -124,17 +120,25 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
     private int mNumAppRowsInAdapter;
     private Predicate<ItemInfo> mItemFilter;
     private final NeoPrefs prefs;
-    private boolean mAllowFolders = true;
+    private List<DrawerFolderInfo> mFolderInfos = java.util.Collections.emptyList();
+    private Set<ComponentKey> mExcludedComponents = java.util.Collections.emptySet();
 
-    public void setAllowFolders(boolean allowFolders) {
-        if (mAllowFolders != allowFolders) {
-            mAllowFolders = allowFolders;
+    public void setFolderInfos(@Nullable List<DrawerFolderInfo> folderInfos) {
+        List<DrawerFolderInfo> infos = folderInfos == null
+                ? java.util.Collections.emptyList() : folderInfos;
+        if (!infos.equals(mFolderInfos)) {
+            mFolderInfos = infos;
             onAppsUpdated();
         }
     }
 
-    public boolean getAllowFolders() {
-        return mAllowFolders;
+    public void setExcludedComponents(@Nullable Set<ComponentKey> excludedComponents) {
+        Set<ComponentKey> excluded = excludedComponents == null
+                ? java.util.Collections.emptySet() : excludedComponents;
+        if (!excluded.equals(mExcludedComponents)) {
+            mExcludedComponents = excluded;
+            onAppsUpdated();
+        }
     }
 
     public AlphabeticalAppsList(ActivityContext activityContext, @Nullable AllAppsStore appsStore,
@@ -272,11 +276,9 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
                 info -> !isPrivateSpaceApp(info));
         Stream<AppInfo> privateAppStream = Stream.of(mAllAppsStore.getApps());
 
-        if (prefs.getDrawerEnableFolders().getValue()) {
-            Set<ComponentKey> folderFilteredApps = getFolderFilteredApps();
-            if (!folderFilteredApps.isEmpty()) {
-                appSteam = appSteam.filter(info -> !folderFilteredApps.contains(info.toComponentKey()));
-            }
+        if (!mExcludedComponents.isEmpty()) {
+            appSteam = appSteam.filter(
+                    info -> !mExcludedComponents.contains(info.toComponentKey()));
         }
 
         if (!hasSearchResults() && mItemFilter != null) {
@@ -397,16 +399,12 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
 
     private int addFolders(int startPosition) {
         int position = startPosition;
-        if (!mAllowFolders || getAllAppsStore() == null) {
-            return position;
-        }
-        List<DrawerFolderInfo> folderInfos = getFolderInfos();
-        if (folderInfos.isEmpty()) {
+        if (mFolderInfos.isEmpty() || getAllAppsStore() == null) {
             return position;
         }
         String sectionName = "#";
         mFastScrollerSections.add(new FastScrollSectionInfo(sectionName, position));
-        for (DrawerFolderInfo info : folderInfos) {
+        for (DrawerFolderInfo info : mFolderInfos) {
             info.setAppsStore(getAllAppsStore());
             AdapterItem appItem = AdapterItem.asFolder(info);
             mAdapterItems.add(appItem);
@@ -422,24 +420,6 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
     @Nullable
     public AllAppsStore getAllAppsStore() {
         return mAllAppsStore;
-    }
-
-    private List<DrawerFolderInfo> getFolderInfos() {
-        if (!prefs.getDrawerEnableFolders().getValue()) {
-            return java.util.Collections.emptyList();
-        }
-        LauncherAppState app = LauncherAppState.getInstance(mActivityContext.asContext());
-        LauncherModel model = app.getModel();
-        ModelWriter modelWriter = model.getWriter(false, CellPosMapper.DEFAULT, null);
-        return prefs.getDrawerAppGroupsManager()
-                .getDrawerFolders()
-                .getFolderInfos(this, modelWriter);
-    }
-
-    private Set<ComponentKey> getFolderFilteredApps() {
-        return prefs.getDrawerAppGroupsManager()
-                .getDrawerFolders()
-                .getHiddenComponents();
     }
 
     int addPrivateSpaceItems(int position) {

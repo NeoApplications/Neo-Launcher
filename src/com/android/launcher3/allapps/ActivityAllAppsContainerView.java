@@ -2018,12 +2018,10 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                     new AlphabeticalAppsList(mActivityContext, mAllAppsStore, null, null));
             case AdapterHolder.WORK -> {
                 AlphabeticalAppsList workApps = new AlphabeticalAppsList(mActivityContext, mAllAppsStore, mWorkManager, null);
-                workApps.setAllowFolders(false);
                 yield new AdapterHolder(AdapterHolder.WORK, workApps);
             }
             case AdapterHolder.SEARCH -> {
                 AlphabeticalAppsList searchApps = new AlphabeticalAppsList(mActivityContext, null, null, null);
-                searchApps.setAllowFolders(false);
                 yield new AdapterHolder(SEARCH, searchApps);
             }
             default -> throw new RuntimeException("Unexpected adapter type");

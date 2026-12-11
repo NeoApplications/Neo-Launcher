@@ -32,10 +32,9 @@ import com.android.launcher3.R
 import com.android.launcher3.Utilities
 import com.android.launcher3.workprofile.PersonalWorkSlidingTabStrip
 import com.neoapps.neolauncher.compose.components.ComposeBottomSheet
-import com.neoapps.neolauncher.groups.category.DrawerTabs
+import com.neoapps.neolauncher.groups.category.DrawerGroup
 import com.neoapps.neolauncher.groups.ui.EditGroupBottomSheet
 import com.neoapps.neolauncher.preferences.NeoPrefs
-import com.neoapps.neolauncher.theme.AccentColorOption
 import com.neoapps.neolauncher.views.ColoredButton
 import kotlin.math.floor
 
@@ -202,19 +201,18 @@ class AllAppsTabItem(context: Context, attrs: AttributeSet) :
         for (i in 0 until tabs.count) {
             val tab = tabs[i]
             val button = getChildAt(i) as ColoredButton
-            button.color = getTabColor(tab.drawerTab)
+            button.color = getTabColor(tab.group)
             button.refreshColor()
             button.text = tab.name
             button.setOnLongClickListener { v: View ->
+                val group = tab.group ?: return@setOnLongClickListener true
                 ComposeBottomSheet.show(
                     context = v.context,
                     paddings = PaddingValues(all = 0.dp),
                 ) {
-                    EditGroupBottomSheet(
-                        category = prefs.drawerGroupsType!!,
-                        group = tab.drawerTab,
-                        onClose = { AbstractFloatingView.closeAllOpenViews(launcher) }
-                    )
+                    EditGroupBottomSheet(group.id) {
+                        AbstractFloatingView.closeAllOpenViews(launcher)
+                    }
                 }
                 true
             }
@@ -223,7 +221,6 @@ class AllAppsTabItem(context: Context, attrs: AttributeSet) :
         invalidate()
     }
 
-    private fun getTabColor(tab: DrawerTabs.Tab): Int {
-        return AccentColorOption.fromString(tab.color.value()).accentColor
-    }
+    private fun getTabColor(group: DrawerGroup?): Int =
+        group?.color ?: prefs.profileNeoTheme.getValue().getColor()
 }

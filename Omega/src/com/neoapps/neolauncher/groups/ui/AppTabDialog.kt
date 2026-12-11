@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -48,11 +49,10 @@ import com.neoapps.neolauncher.compose.components.DialogNegativeButton
 import com.neoapps.neolauncher.compose.components.DialogPositiveButton
 import com.neoapps.neolauncher.compose.components.ListItemWithCheckbox
 import com.neoapps.neolauncher.compose.navigation.Routes
-import com.neoapps.neolauncher.groups.category.DrawerTabs
+import com.neoapps.neolauncher.groups.category.GroupKind
 import com.neoapps.neolauncher.preferences.NeoPrefs
 import com.neoapps.neolauncher.preferences.PreferenceActivity
 import com.neoapps.neolauncher.theme.GroupItemShape
-import com.neoapps.neolauncher.util.addOrRemove
 import com.neoapps.neolauncher.util.blockShadow
 
 @Composable
@@ -78,20 +78,18 @@ fun AppTabDialogUI(
 ) {
     val context = LocalContext.current
     val prefs = NeoPrefs.getInstance()
+    val store = remember { prefs.drawerAppGroupsManager }
 
     var radius = 16.dp
     if (prefs.profileWindowCornerRadius.getValue() > -1) {
         radius = prefs.profileWindowCornerRadius.getValue().dp
     }
     val cornerRadius by remember { mutableStateOf(radius) }
-    val tabs: List<DrawerTabs.Tab> = prefs.drawerTabs.getGroups()
-    val selectedItems = tabs
-        .map {
-            (it as? DrawerTabs.CustomTab)?.contents?.value()?.contains(componentKey)
-                ?: false
-        }
+    val rows = store.flat()
+    val selectedItems = rows
+        .map { it.kind == GroupKind.MANUAL && it.members.contains(componentKey) }
         .toMutableList()
-    val lastIndex = tabs.lastIndex
+    val lastIndex = rows.lastIndex
 
     Card(
         shape = MaterialTheme.shapes.extraLarge,
@@ -110,14 +108,16 @@ fun AppTabDialogUI(
                     .weight(1f, false)
                     .blockShadow()
             ) {
-                itemsIndexed(tabs) { index, tab ->
+                itemsIndexed(rows) { index, group ->
                     var isSelected by rememberSaveable { mutableStateOf(selectedItems[index]) }
 
                     ListItemWithCheckbox(
-                        title = tab.title,
+                        modifier = Modifier.padding(start = if (group.isCard) 24.dp else 0.dp),
+                        title = group.title ?: stringResource(id = R.string.apps_label),
+                        summary = store.summary(group),
                         checked = isSelected,
                         checkBox = true,
-                        enabled = tab is DrawerTabs.CustomTab,
+                        enabled = group.kind == GroupKind.MANUAL,
                         shape = GroupItemShape(index, lastIndex)
                     ) {
                         isSelected = !isSelected
@@ -153,14 +153,12 @@ fun AppTabDialogUI(
                     modifier = Modifier.padding(start = 16.dp),
                     cornerRadius = cornerRadius,
                     onClick = {
-                        tabs
-                            .forEachIndexed { index, tab ->
-                                (tab as? DrawerTabs.CustomTab)?.contents?.value()
-                                    ?.addOrRemove(componentKey, selectedItems[index])
-                            }
-                        tabs.hashCode()
-                        prefs.drawerTabs.saveToJson()
-                        prefs.reloadTabs()
+                        store.setMembership(
+                            componentKey,
+                            rows.filterIndexed { index, group ->
+                                group.kind == GroupKind.MANUAL && selectedItems[index]
+                            }.mapTo(HashSet()) { it.id },
+                        )
                         openDialogCustom.value = false
                     }
                 )

@@ -37,13 +37,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.android.launcher3.R
-import com.neoapps.neolauncher.groups.AppGroupsManager
+import com.neoapps.neolauncher.groups.category.GroupKind
+import com.neoapps.neolauncher.groups.category.Presentation
 import com.neoapps.neolauncher.preferences.NeoPrefs
-import com.neoapps.neolauncher.util.Config
 
 @Composable
 fun SelectTabBottomSheet(
-    onClose: (Int, AppGroupsManager.Category) -> Unit,
+    onClose: (Presentation, GroupKind) -> Unit,
 ) {
     val prefs = NeoPrefs.getInstance()
     LazyColumn(
@@ -70,11 +70,9 @@ fun SelectTabBottomSheet(
                 titleId = R.string.tab_type_smart,
                 summaryId = R.string.pref_appcategorization_flowerpot_summary,
                 iconId = R.drawable.ic_category,
-                onClick = {
-                    onClose(Config.BS_CREATE_GROUP, AppGroupsManager.Category.FLOWERPOT)
-                },
+                onClick = { onClose(Presentation.PAGE, GroupKind.FLOWERPOT) },
                 index = 0,
-                groupSize = 2
+                groupSize = 3
             )
         }
         item {
@@ -82,11 +80,19 @@ fun SelectTabBottomSheet(
                 titleId = R.string.custom,
                 summaryId = R.string.tab_type_custom_desc,
                 iconId = R.drawable.ic_squares_four,
-                onClick = {
-                    onClose(Config.BS_CREATE_GROUP, AppGroupsManager.Category.TAB)
-                },
+                onClick = { onClose(Presentation.PAGE, GroupKind.MANUAL) },
                 index = 1,
-                groupSize = 2
+                groupSize = 3
+            )
+        }
+        item {
+            CategoryTabItem(
+                titleId = R.string.app_categorization_folders,
+                summaryId = R.string.pref_appcategorization_folders_summary,
+                iconId = R.drawable.ic_folder_outline,
+                onClick = { onClose(Presentation.CARD, GroupKind.MANUAL) },
+                index = 2,
+                groupSize = 3
             )
             Spacer(modifier = Modifier.height(16.dp))
         }
@@ -96,7 +102,5 @@ fun SelectTabBottomSheet(
 @Composable
 @Preview
 fun SelectTabBottomSheetPreview() {
-    SelectTabBottomSheet(
-        onClose = ({ _, _ -> })
-    )
+    SelectTabBottomSheet(onClose = { _, _ -> })
 }

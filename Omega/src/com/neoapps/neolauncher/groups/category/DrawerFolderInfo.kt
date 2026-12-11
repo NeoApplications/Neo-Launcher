@@ -18,49 +18,56 @@
 
 package com.neoapps.neolauncher.groups.category
 
+import android.content.Context
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.Launcher
+import com.android.launcher3.R
 import com.android.launcher3.allapps.AllAppsStore
+import com.android.launcher3.allapps.AlphabeticalAppsList
 import com.android.launcher3.model.ModelWriter
 import com.android.launcher3.model.data.FolderInfo
 import com.neoapps.neolauncher.compose.components.ComposeBottomSheet
+import com.neoapps.neolauncher.groups.ShortcutInfoComparator
 import com.neoapps.neolauncher.groups.ui.EditGroupBottomSheet
-import com.neoapps.neolauncher.preferences.NeoPrefs
 import com.neoapps.neolauncher.util.prefs
 
-class DrawerFolderInfo(private val drawerFolder: DrawerFolders.Folder) : FolderInfo() {
-
-    private var changed = false
+class DrawerFolderInfo(
+    private val group: DrawerGroup,
+    apps: AlphabeticalAppsList,
+    private val context: Context,
+) : FolderInfo() {
     lateinit var appsStore: AllAppsStore
+
+    private val comparator = ShortcutInfoComparator(context)
+    private var binding = false
+
+    init {
+        id = group.id.hashCode()
+        binding = true
+        setTitle(group.title ?: context.getString(R.string.default_folder_name), null)
+        binding = false
+        contents = ArrayList()
+        val store = apps.allAppsStore
+        group.members.mapNotNullTo(contents) { key ->
+            (store?.getApp(key) ?: apps.apps.find { it.toComponentKey() == key })
+                ?.makeWorkspaceItem(context)
+        }.sortWith(comparator)
+    }
 
     override fun setTitle(title: CharSequence?, modelWriter: ModelWriter?) {
         super.setTitle(title, modelWriter)
-        changed = true
-        drawerFolder.title = title.toString()
+        val newTitle = title?.toString() ?: return
+        if (binding || newTitle == group.title) return
+        context.prefs.drawerAppGroupsManager.update(group.copy(title = newTitle))
     }
 
-    override fun onIconChanged() {
-        super.onIconChanged()
-        drawerFolder.context.prefs.withChangeCallback {
-            it.reloadGrid()
-        }
-    }
-
-    fun onCloseComplete() {
-        if (changed) {
-            changed = false
-            drawerFolder.context.prefs.drawerFolders.saveToJson()
-        }
-    }
+    fun onCloseComplete() = Unit
 
     fun showEdit(launcher: Launcher) {
-        val prefs = NeoPrefs.getInstance()
         ComposeBottomSheet.show(launcher) {
-            EditGroupBottomSheet(
-                category = prefs.drawerGroupsType!!,
-                group = drawerFolder,
-                onClose = { AbstractFloatingView.closeAllOpenViews(launcher) }
-            )
+            EditGroupBottomSheet(group.id) {
+                AbstractFloatingView.closeAllOpenViews(launcher)
+            }
         }
     }
 }

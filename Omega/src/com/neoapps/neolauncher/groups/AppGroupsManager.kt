@@ -1,6 +1,6 @@
 /*
  * This file is part of Neo Launcher
- * Copyright (c) 2023   Neo Launcher Team
+ * Copyright (c) 2026   Neo Launcher Team
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as
@@ -18,109 +18,255 @@
 
 package com.neoapps.neolauncher.groups
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
+import android.content.Context
+import android.os.Process
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.android.launcher3.R
+import com.android.launcher3.pm.UserCache
+import com.android.launcher3.util.ComponentKey
 import com.android.launcher3.util.Executors.MAIN_EXECUTOR
-import com.neoapps.neolauncher.groups.category.CustomTabs
-import com.neoapps.neolauncher.groups.category.DrawerFolders
-import com.neoapps.neolauncher.groups.category.FlowerpotTabs
-import com.neoapps.neolauncher.preferences.NeoPrefs
+import com.neoapps.neolauncher.flowerpot.Flowerpot
+import com.neoapps.neolauncher.groups.category.CategoryMode
+import com.neoapps.neolauncher.groups.category.DrawerGroup
+import com.neoapps.neolauncher.groups.category.DrawerGroupsSnapshot
+import com.neoapps.neolauncher.groups.category.GroupId
+import com.neoapps.neolauncher.groups.category.GroupKind
+import com.neoapps.neolauncher.groups.category.Presentation
 import com.neoapps.neolauncher.preferences.PrefKey
-import com.neoapps.neolauncher.preferences.StringSelectionPref
-import com.neoapps.neolauncher.util.drawerCategorizationOptions
+import com.neoapps.neolauncher.preferences.StringPref
+import com.neoapps.neolauncher.util.prefs
+import java.util.UUID
 
-typealias CategoryKey = String
+class AppGroupsManager(private val context: Context, dataStore: DataStore<Preferences>) {
+    private var seeding = false
 
-class AppGroupsManager(val prefs: NeoPrefs, val dataStore: DataStore<Preferences>) {
-    var categorizationType = StringSelectionPref(
-        key = PrefKey.DRAWER_CATEGORIZATION_TYPE,
+    private val raw = StringPref(
+        titleId = -1,
+        key = PrefKey.DRAWER_GROUPS,
         dataStore = dataStore,
-        titleId = R.string.pref_appcategorization_style_text,
-        defaultValue = Category.TAB.key,
-        entries = prefs.context.drawerCategorizationOptions,
+        defaultValue = "",
         onChange = {
-            MAIN_EXECUTOR.execute {
-                onPrefsChanged()
+            if (!seeding) MAIN_EXECUTOR.execute {
+                context.prefs.reloadTabs()
             }
-        }
+        },
     )
 
-    val drawerTabs by lazy { CustomTabs(this) }
-    private val flowerpotTabs by lazy { FlowerpotTabs(this) }
-    val drawerFolders by lazy { DrawerFolders(this) }
+    val snapshot: DrawerGroupsSnapshot
+        get() = load()
 
-    fun getCurrentCategory(): Category {
-        return categories.firstOrNull { it.key == categorizationType.getValue() } ?: Category.NONE
+    fun pages(): List<DrawerGroup> =
+        snapshot.groups.filter { it.isPage }.sortedBy { it.order }
+
+    fun cards(): List<DrawerGroup> =
+        snapshot.groups.filter { !it.isPage }.sortedBy { it.order }
+
+    fun cardsOf(pageId: GroupId): List<DrawerGroup> = cards().filter { it.containerId == pageId }
+
+    fun flat(): List<DrawerGroup> = tree().flatMap { (page, cards) -> listOf(page) + cards }
+
+    fun tree(): List<Pair<DrawerGroup, List<DrawerGroup>>> {
+        val snapshot = snapshot
+        val cards = snapshot.groups
+            .filter { !it.isPage }
+            .sortedBy { it.order }
+            .groupBy { it.containerId }
+        return snapshot.groups
+            .filter { it.isPage }
+            .sortedBy { it.order }
+            .map { page -> page to cards[page.id].orEmpty() }
     }
 
-    private fun onPrefsChanged() {
-        prefs.getOnChangeCallback()!!.let {
-            drawerTabs.checkIsEnabled(it)
-            flowerpotTabs.checkIsEnabled(it)
-            drawerFolders.checkIsEnabled(it)
+    fun get(id: GroupId): DrawerGroup? = snapshot.groups.firstOrNull { it.id == id }
+
+    fun sizeOf(group: DrawerGroup): Int = when (group.kind) {
+        GroupKind.FLOWERPOT -> group.potName
+            ?.let { Flowerpot.Source.matches(context, it).size } ?: 0
+
+        else                -> group.members.size
+    }
+
+    fun summary(group: DrawerGroup): String {
+        val size = sizeOf(group)
+        return context.resources.getQuantityString(R.plurals.tab_apps_count, size, size)
+    }
+
+    fun add(group: DrawerGroup) {
+        val groups = snapshot.groups.toMutableList()
+        val order =
+            groups.count { it.isPage == group.isPage && it.containerId == group.containerId }
+        groups.add(group.copy(order = order))
+        save(groups)
+        // A new card is worthless if the mode hides every card.
+        if (group.isCard) setMode(CategoryMode.TABS_AND_FOLDERS)
+    }
+
+    fun update(group: DrawerGroup) {
+        val previous = get(group.id)
+        val reparented = previous != null && !group.isPage &&
+                previous.containerId != group.containerId
+        val target = if (reparented) {
+            group.copy(order = cardsOf(group.containerId.orEmpty()).size)
+        } else {
+            group
+        }
+        save(snapshot.groups.map { if (it.id == target.id) target else it })
+    }
+
+    fun remove(id: GroupId) {
+        save(snapshot.groups.filter { it.id != id && it.containerId != id })
+    }
+
+    fun move(groupId: GroupId, offset: Int) {
+        val group = snapshot.groups.firstOrNull { it.id == groupId } ?: return
+        val siblings = siblingsOf(group) ?: return
+        val from = siblings.indexOfFirst { it.id == groupId }
+        val to = from + offset
+        if (from < 0 || to !in siblings.indices) return
+        val reordered = siblings.toMutableList().apply { add(to, removeAt(from)) }
+        val orders = reordered.withIndex().associate { it.value.id to it.index }
+        val groups = snapshot.groups
+        save(groups.map { sibling ->
+            orders[sibling.id]?.let { sibling.copy(order = it) } ?: sibling
+        })
+    }
+
+    private fun siblingsOf(group: DrawerGroup): List<DrawerGroup>? = when {
+        group.isPage -> pages()
+        group.containerId != null -> cardsOf(group.containerId)
+        else -> cards().filter { it.containerId == null }
+    }
+
+    fun setMode(mode: CategoryMode) {
+        val current = snapshot
+        if (current.categoryMode == mode) return
+        raw.setValue(DrawerGroup.Codec.encode(current.copy(categoryMode = mode), context))
+    }
+
+    /** Assigns [key] to exactly the given groups, keeping at most one card owner per page. */
+    fun setMembership(key: ComponentKey, groupIds: Set<GroupId>) {
+        save(
+            snapshot.groups.map { group ->
+                val wanted = group.id in groupIds
+                if (wanted == group.members.contains(key)) {
+                    group
+                } else {
+                    group.copy(members = if (wanted) group.members + key else group.members - key)
+                }
+            }
+        )
+    }
+
+    fun newPage(
+        kind: GroupKind = GroupKind.MANUAL,
+        presentation: Presentation = Presentation.PAGE,
+        title: String? = null,
+        potName: String? = null,
+    ) = DrawerGroup(
+        id = UUID.randomUUID().toString(),
+        kind = kind,
+        presentation = presentation,
+        title = title,
+        potName = potName,
+    )
+
+    fun newCard(title: String? = null): DrawerGroup = DrawerGroup(
+        id = UUID.randomUUID().toString(),
+        kind = GroupKind.MANUAL,
+        presentation = Presentation.CARD,
+        title = title,
+        containerId = pages().firstOrNull()?.id,
+    )
+
+    private fun load(): DrawerGroupsSnapshot {
+        val stored = DrawerGroup.Codec.decode(raw.getValue(), context)
+        if (stored.groups.isNotEmpty()) return stored
+
+        val seeded = DrawerGroupsSnapshot(defaultGroups(), CategoryMode.TABS_AND_FOLDERS)
+        seeding = true
+        try {
+            raw.setValue(DrawerGroup.Codec.encode(seeded, context))
+        } finally {
+            seeding = false
+        }
+        return seeded
+    }
+
+    private fun save(groups: List<DrawerGroup>) {
+        val snapshot = DrawerGroupsSnapshot(
+            normalizeOrder(enforceCardOwnership(groups)),
+            snapshot.categoryMode
+        )
+        raw.setValue(DrawerGroup.Codec.encode(snapshot, context))
+    }
+
+    private fun normalizeOrder(groups: List<DrawerGroup>): List<DrawerGroup> {
+        val pageOrder = groups.filter { it.isPage }
+            .sortedBy { it.order }
+            .withIndex()
+            .associate { it.value.id to it.index }
+        val cardOrder = groups.filter { !it.isPage }
+            .sortedBy { it.order }
+            .groupBy { it.containerId }
+            .values
+            .flatMap { siblings -> siblings.withIndex().map { it.value.id to it.index } }
+            .toMap()
+        return groups.map { group ->
+            val order = pageOrder[group.id] ?: cardOrder[group.id] ?: group.order
+            if (order == group.order) group else group.copy(order = order)
         }
     }
 
-    fun getEnabledType(): Category? {
-        return categories.firstOrNull { getModel(it)?.isEnabled ?: false }
-    }
-
-    fun getEnabledModel(): AppGroups<*>? {
-        return categories.map { getModel(it) }.firstOrNull { it?.isEnabled ?: false }
-    }
-
-    fun getModel(type: Category): AppGroups<*>? {
-        return when (type) {
-            Category.FLOWERPOT -> flowerpotTabs
-            Category.TAB -> drawerTabs
-            Category.FOLDER -> drawerFolders
-            Category.NONE -> null
-            else -> null
+    private fun enforceCardOwnership(groups: List<DrawerGroup>): List<DrawerGroup> {
+        val claimed = HashMap<GroupId, MutableSet<ComponentKey>>()
+        val clean = groups.filter { !it.isPage }.sortedBy { it.order }.associate { card ->
+            val page = claimed.getOrPut(card.containerId.orEmpty()) { HashSet() }
+            card.id to card.copy(members = card.members.filterTo(HashSet()) { page.add(it) })
         }
+        return groups.map { clean[it.id] ?: it }
     }
 
-
-    private val categories =
-        listOf(Category.FLOWERPOT, Category.TAB, Category.FOLDER, Category.NONE)
-
-    class Category(
-        @StringRes val titleId: Int,
-        @StringRes val summaryId: Int = -1,
-        @DrawableRes val iconId: Int = -1,
-        val key: CategoryKey,
-        val type: Int = -1,
-    ) {
-        companion object {
-            val NONE = Category(
-                titleId = R.string.none,
-                key = "pref_drawer_no_categorization",
-                type = 0
+    private fun defaultGroups(): List<DrawerGroup> {
+        val groups = ArrayList<DrawerGroup>()
+        groups.add(
+            DrawerGroup(
+                id = MAIN_PAGE_ID,
+                kind = GroupKind.MAIN,
+                presentation = Presentation.PAGE,
+                order = 0,
             )
-            val TAB = Category(
-                titleId = R.string.app_categorization_tabs,
-                summaryId = R.string.pref_appcategorization_tabs_summary,
-                iconId = R.drawable.ic_category,
-                key = "pref_drawer_tabs",
-                type = 2
+        )
+        groups.add(
+            DrawerGroup(
+                id = "profile:personal",
+                kind = GroupKind.PROFILE,
+                presentation = Presentation.PAGE,
+                title = context.getString(R.string.all_apps_personal_tab),
+                user = Process.myUserHandle(),
+                order = 1,
             )
-            val FOLDER = Category(
-                titleId = R.string.app_categorization_folders,
-                summaryId = R.string.pref_appcategorization_folders_summary,
-                iconId = R.drawable.ic_folder_outline,
-                key = "pref_drawer_folders",
-                type = 1
-            )
-            val FLOWERPOT = Category(
-                titleId = R.string.pref_appcategorization_flowerpot_title,
-                summaryId = R.string.pref_appcategorization_flowerpot_summary,
-                iconId = R.drawable.ic_category,
-                key = "pref_drawer_flowerpot",
-                type = 4
-            )
-        }
+        )
+        UserCache.INSTANCE.get(context).userProfiles
+            .filter { it != Process.myUserHandle() }
+            .forEachIndexed { index, user ->
+                groups.add(
+                    DrawerGroup(
+                        id = "profile:${
+                            UserCache.INSTANCE.get(context).getSerialNumberForUser(user)
+                        }",
+                        kind = GroupKind.PROFILE,
+                        presentation = Presentation.PAGE,
+                        title = context.getString(R.string.all_apps_work_tab),
+                        user = user,
+                        order = 2 + index,
+                    )
+                )
+            }
+        return groups
     }
 
+    companion object {
+        const val MAIN_PAGE_ID = "main"
+    }
 }

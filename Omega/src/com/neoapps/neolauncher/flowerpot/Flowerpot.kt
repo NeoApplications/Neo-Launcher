@@ -20,6 +20,7 @@ package com.neoapps.neolauncher.flowerpot
 import android.content.Context
 import android.util.Log
 import com.android.launcher3.R
+import com.android.launcher3.util.ComponentKey
 import com.neoapps.neolauncher.flowerpot.parser.FlowerpotReader
 import com.neoapps.neolauncher.flowerpot.rules.Rule
 import com.neoapps.neolauncher.util.SingletonHolder
@@ -175,5 +176,19 @@ class Flowerpot(
                 return super.getInstance(arg)
             }
         }
+    }
+
+    object Source {
+
+        const val DEFAULT_POT = "PERSONALIZATION"
+
+        fun pots(context: Context): Collection<Flowerpot> =
+            Manager.getInstance(context).getAllPots()
+
+        fun displayName(context: Context, potName: String): String =
+            Manager.getInstance(context).getPot(potName)?.displayName ?: potName
+
+        fun matches(context: Context, potName: String): Set<ComponentKey> =
+            Manager.getInstance(context).getPot(potName, true)?.apps?.matches.orEmpty()
     }
 }

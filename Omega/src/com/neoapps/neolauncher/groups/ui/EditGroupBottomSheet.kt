@@ -19,16 +19,20 @@
 package com.neoapps.neolauncher.groups.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
@@ -49,79 +53,83 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.android.launcher3.R
 import com.android.launcher3.util.ComponentKey
 import com.neoapps.neolauncher.compose.components.BaseDialog
 import com.neoapps.neolauncher.compose.components.DialogNegativeButton
 import com.neoapps.neolauncher.compose.components.DialogPositiveButton
+import com.neoapps.neolauncher.compose.components.ListItemWithRadioButton
 import com.neoapps.neolauncher.compose.components.preferences.BasePreference
+import com.neoapps.neolauncher.compose.pages.AppSelectionPage
 import com.neoapps.neolauncher.compose.pages.ColorSelectionDialog
 import com.neoapps.neolauncher.flowerpot.Flowerpot
-import com.neoapps.neolauncher.groups.AppGroups
 import com.neoapps.neolauncher.groups.AppGroupsManager
-import com.neoapps.neolauncher.groups.category.DrawerFolders
-import com.neoapps.neolauncher.groups.category.DrawerTabs
-import com.neoapps.neolauncher.groups.category.FlowerpotTabs.Companion.KEY_FLOWERPOT
-import com.neoapps.neolauncher.groups.category.FlowerpotTabs.Companion.TYPE_FLOWERPOT
+import com.neoapps.neolauncher.groups.category.DrawerGroup
+import com.neoapps.neolauncher.groups.category.GroupId
+import com.neoapps.neolauncher.groups.category.GroupKind
+import com.neoapps.neolauncher.groups.category.Presentation
 import com.neoapps.neolauncher.preferences.NeoPrefs
 import com.neoapps.neolauncher.theme.AccentColorOption
-import com.neoapps.neolauncher.util.Config
-import com.neoapps.neolauncher.util.prefs
+import com.neoapps.neolauncher.theme.GroupItemShape
 
 @Composable
 fun EditGroupBottomSheet(
-    category: AppGroupsManager.Category,
-    group: AppGroups.Group,
-    onClose: (Int) -> Unit,
+    groupId: GroupId? = null,
+    presentation: Presentation = Presentation.PAGE,
+    kind: GroupKind = GroupKind.MANUAL,
+    onClose: () -> Unit,
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val prefs = NeoPrefs.getInstance()
-    val flowerpotManager = Flowerpot.Manager.getInstance(context)
-    val config = group.customizations
+    val store = prefs.drawerAppGroupsManager
     val keyboardController = LocalSoftwareKeyboardController.current
     val openDialog = remember { mutableStateOf(false) }
+    val confirmDelete = remember { mutableStateOf(false) }
+    val group = remember(groupId) {
+        groupId?.let { store.get(it) } ?: when (presentation) {
+            Presentation.CARD -> store.newCard()
+            Presentation.PAGE -> store.newPage(
+                kind = kind,
+                potName = if (kind == GroupKind.FLOWERPOT) Flowerpot.Source.DEFAULT_POT else null,
+            )
+        }
+    }
+    val isNew = groupId == null
 
-    var title by remember { mutableStateOf(group.title) }
+    var title by remember { mutableStateOf(group.title.orEmpty()) }
+    var isHidden by remember { mutableStateOf(group.hideMembers) }
+    var potName by remember { mutableStateOf(group.potName.orEmpty()) }
+    var color by remember {
+        mutableStateOf(
+            AccentColorOption.CustomColor(
+                group.color ?: prefs.profileNeoTheme.getValue().getColor()
+            ).toString()
+        )
+    }
+    val selectedApps = remember { mutableStateListOf(*group.members.toTypedArray()) }
+    val pages = remember(groupId) { store.pages() }
+    var containerId by remember { mutableStateOf(group.containerId) }
+    val tabPicker = remember { mutableStateOf(false) }
 
     var cornerRadius = 16.dp
     if (prefs.profileWindowCornerRadius.getValue() > -1) {
         cornerRadius = prefs.profileWindowCornerRadius.getValue().dp
     }
 
-    var isHidden by remember {
-        mutableStateOf(
-            (config[AppGroups.KEY_HIDE_FROM_ALL_APPS] as? AppGroups.BooleanCustomization)?.value != false
-        )
-    }
-
     val colorPicker = remember { mutableStateOf(false) }
-    var selectedCategory by remember {
-        mutableStateOf(
-            (config[KEY_FLOWERPOT] as? AppGroups.StringCustomization)?.value
-                ?: AppGroups.KEY_FLOWERPOT_DEFAULT
-        )
-    }
-    val allAppsTab = "profile{\"matchesAll\":true}}"
-
-    val apps: Array<ComponentKey> = if (group.type == allAppsTab) {
-        prefs.drawerHiddenAppSet.getValue().map { ComponentKey.fromString(it)!! }.toTypedArray()
-    } else {
-        (config[AppGroups.KEY_ITEMS] as? AppGroups.ComponentsCustomization)?.value?.toTypedArray()
-            ?: emptyArray()
-    }
-
-    val selectedApps = remember { mutableStateListOf(*apps) }
-    var color by remember {
-        mutableStateOf(
-            (config[AppGroups.KEY_COLOR] as? AppGroups.StringCustomization)?.value
-                ?: context.prefs.profileNeoTheme.getValue().getColor().toHexString()
-        )
-    }
+    val summary = res.getQuantityString(
+        R.plurals.tab_apps_count,
+        selectedApps.size,
+        selectedApps.size
+    )
 
     LazyColumn(
         modifier = Modifier
@@ -158,14 +166,46 @@ fun EditGroupBottomSheet(
                 isError = title.isEmpty()
             )
         }
-        val summary = context.resources.getQuantityString(
-            R.plurals.tab_apps_count,
-            selectedApps.size,
-            selectedApps.size
-        )
         item {
-            when (group.type) {
-                allAppsTab -> {
+            when (group.kind) {
+                GroupKind.FLOWERPOT -> {
+                    BasePreference(
+                        titleId = R.string.pref_appcategorization_flowerpot_title,
+                        summary = Flowerpot.Source.displayName(context, potName),
+                        startWidget = {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_category),
+                                contentDescription = null,
+                            )
+                        },
+                        endWidget = {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_arrow_right_page),
+                                contentDescription = null,
+                            )
+                        },
+                        index = 0,
+                        groupSize = 2
+                    ) { openDialog.value = true }
+
+                    if (openDialog.value) {
+                        BaseDialog(openDialogCustom = openDialog) {
+                            Card(
+                                shape = MaterialTheme.shapes.extraLarge,
+                                modifier = Modifier.padding(8.dp),
+                                elevation = CardDefaults.elevatedCardElevation(8.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+                            ) {
+                                FlowerpotCategoryPage(selectedCategory = potName) {
+                                    potName = it
+                                    openDialog.value = false
+                                }
+                            }
+                        }
+                    }
+                }
+
+                GroupKind.MAIN      -> {
                     BasePreference(
                         titleId = R.string.title__drawer_hide_apps,
                         summary = summary,
@@ -194,15 +234,9 @@ fun EditGroupBottomSheet(
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
                             ) {
                                 GroupAppSelection(
-                                    selectedApps = selectedApps.map { it.toString() }.toSet(),
+                                    selectedApps = prefs.drawerHiddenAppSet.getValue(),
                                 ) {
-                                    val componentsSet =
-                                        it.mapNotNull { ck -> ComponentKey.fromString(ck) }
-                                            .toMutableSet()
-                                    selectedApps.clear()
-                                    selectedApps.addAll(componentsSet)
-                                    prefs.drawerHiddenAppSet.setValue(selectedApps.map { key -> key.toString() }
-                                        .toSet())
+                                    prefs.drawerHiddenAppSet.setValue(it)
                                     openDialog.value = false
                                 }
                             }
@@ -210,47 +244,7 @@ fun EditGroupBottomSheet(
                     }
                 }
 
-                TYPE_FLOWERPOT -> {
-                    BasePreference(
-                        titleId = R.string.pref_appcategorization_flowerpot_title,
-                        summary = flowerpotManager.getAllPots()
-                            .find { it.name == selectedCategory }?.displayName ?: selectedCategory,
-                        startWidget = {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_category),
-                                contentDescription = null,
-                            )
-                        },
-                        endWidget = {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_arrow_right_page),
-                                contentDescription = null,
-                            )
-                        },
-                        index = 0,
-                        groupSize = 2
-                    ) { openDialog.value = true }
-
-                    if (openDialog.value) {
-                        BaseDialog(openDialogCustom = openDialog) {
-                            Card(
-                                shape = MaterialTheme.shapes.extraLarge,
-                                modifier = Modifier.padding(8.dp),
-                                elevation = CardDefaults.elevatedCardElevation(8.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
-                            ) {
-                                FlowerpotCategoryPage(selectedCategory = selectedCategory) {
-                                selectedCategory = it
-                                (config[KEY_FLOWERPOT] as? AppGroups.StringCustomization)?.value =
-                                    it
-                                openDialog.value = false
-                            }
-                            }
-                        }
-                    }
-                }
-
-                DrawerTabs.TYPE_CUSTOM, DrawerFolders.TYPE_CUSTOM -> {
+                GroupKind.MANUAL    -> {
                     BasePreference(
                         titleId = R.string.tab_manage_apps,
                         summary = summary,
@@ -269,9 +263,51 @@ fun EditGroupBottomSheet(
                         index = 0,
                         groupSize = 3
                     ) { openDialog.value = true }
+                    if (group.isCard) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        BasePreference(
+                            titleId = R.string.tab_show_on,
+                            summary = pages.firstOrNull { it.id == containerId }?.title
+                                ?: stringResource(id = R.string.apps_label),
+                            startWidget = {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_folder_outline),
+                                    contentDescription = null,
+                                )
+                            },
+                            endWidget = {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_arrow_right_page),
+                                    contentDescription = null,
+                                )
+                            },
+                            index = 1,
+                            groupSize = 3
+                        ) { tabPicker.value = true }
+
+                        if (tabPicker.value) {
+                            BaseDialog(openDialogCustom = tabPicker) {
+                                Card(
+                                    shape = MaterialTheme.shapes.extraLarge,
+                                    modifier = Modifier.padding(8.dp),
+                                    elevation = CardDefaults.elevatedCardElevation(8.dp),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+                                ) {
+                                    PageSelection(
+                                        pages = pages,
+                                        store = store,
+                                        selectedId = containerId,
+                                    ) {
+                                        containerId = it
+                                        tabPicker.value = false
+                                    }
+                                }
+                            }
+                        }
+                    }
                     Spacer(modifier = Modifier.height(4.dp))
                     BasePreference(
-                        titleId = R.string.tab_hide_from_main,
+                        titleId = if (group.isCard) R.string.tab_hide_from_tab else R.string.tab_hide_from_main,
                         startWidget = {
                             Icon(
                                 painter = painterResource(id = R.drawable.tab_hide_from_main),
@@ -289,7 +325,7 @@ fun EditGroupBottomSheet(
                             )
                         },
                         onClick = { isHidden = !isHidden },
-                        index = 1,
+                        index = if (group.isCard) 2 else 1,
                         groupSize = 3
                     )
 
@@ -302,23 +338,21 @@ fun EditGroupBottomSheet(
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
                             ) {
                                 GroupAppSelection(
-                                    selectedApps = selectedApps.map { it.toString() }
-                                        .toSet(),
+                                    selectedApps = selectedApps.map { it.toString() }.toSet(),
                                 ) {
-                                    val componentsSet =
-                                        it.mapNotNull { ck -> ComponentKey.fromString(ck) }
-                                            .toMutableSet()
+                                    val components =
+                                        it.mapNotNull { key -> ComponentKey.fromString(key) }
                                     selectedApps.clear()
-                                    selectedApps.addAll(componentsSet)
-                                    (config[AppGroups.KEY_ITEMS] as? AppGroups.ComponentsCustomization)?.value =
-                                        componentsSet
+                                    selectedApps.addAll(components)
                                 }
                             }
                         }
                     }
                 }
+
+                GroupKind.PROFILE   -> Unit
             }
-            if (group.type != DrawerFolders.TYPE_CUSTOM) {
+            if (group.isPage && group.kind != GroupKind.MAIN && group.kind != GroupKind.PROFILE) {
                 Spacer(modifier = Modifier.height(4.dp))
                 BasePreference(
                     titleId = R.string.tab_color,
@@ -364,51 +398,156 @@ fun EditGroupBottomSheet(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (!isNew && group.kind == GroupKind.MANUAL) {
+                    DialogNegativeButton(
+                        cornerRadius = cornerRadius,
+                        textId = R.string.delete,
+                        onClick = { confirmDelete.value = true }
+                    )
+                }
+                Spacer(Modifier.weight(1f))
                 DialogNegativeButton(
                     cornerRadius = cornerRadius,
-                    onClick = { onClose(Config.BS_SELECT_TAB_TYPE) }
+                    onClick = onClose
                 )
                 DialogPositiveButton(
                     cornerRadius = cornerRadius,
                     textId = R.string.tab_bottom_sheet_save,
                     onClick = {
-                        (config[AppGroups.KEY_TITLE] as? AppGroups.StringCustomization)?.value =
-                            title
-                        if (group.type == TYPE_FLOWERPOT) {
-                            (config[KEY_FLOWERPOT] as? AppGroups.StringCustomization)?.value =
-                                selectedCategory
-                        } else {
-                            (config[AppGroups.KEY_HIDE_FROM_ALL_APPS] as? AppGroups.BooleanCustomization)?.value =
-                                isHidden
-                            (config[AppGroups.KEY_ITEMS] as? AppGroups.ComponentsCustomization)?.value =
-                                selectedApps.toMutableSet()
-                        }
-                        if (category != AppGroupsManager.Category.FOLDER) {
-                            (config[AppGroups.KEY_COLOR] as? AppGroups.StringCustomization)?.value =
-                                color
-                        }
-                        group.customizations.applyFrom(config)
-
-                        when (category) {
-                            AppGroupsManager.Category.FOLDER -> {
-                                prefs.drawerFolders.saveToJson()
-                            }
-
-                            AppGroupsManager.Category.TAB,
-                            AppGroupsManager.Category.FLOWERPOT,
-                                                             -> {
-                                prefs.drawerTabs.saveToJson()
-                                prefs.reloadTabs()
-                            }
-
-                            else                             -> {}
-                        }
-                        onClose(Config.BS_SELECT_TAB_TYPE)
+                        val updated = group.copy(
+                            title = title,
+                            color = AccentColorOption.fromString(color).accentColor,
+                            potName = if (group.kind == GroupKind.FLOWERPOT) potName else group.potName,
+                            members = if (group.kind == GroupKind.MANUAL) selectedApps.toSet()
+                            else group.members,
+                            hideMembers = if (group.kind == GroupKind.MANUAL) isHidden
+                            else group.hideMembers,
+                            containerId = if (group.isCard) containerId else group.containerId,
+                        )
+                        if (isNew) store.add(updated) else store.update(updated)
+                        onClose()
                     }
+                )
+            }
+            if (confirmDelete.value) {
+                BaseDialog(openDialogCustom = confirmDelete) {
+                    DeleteGroupConfirmDialog(
+                        name = title,
+                        isCard = group.isCard,
+                        cornerRadius = cornerRadius,
+                        onDismiss = { confirmDelete.value = false },
+                        onConfirm = {
+                            confirmDelete.value = false
+                            store.remove(group.id)
+                            onClose()
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeleteGroupConfirmDialog(
+    name: String,
+    isCard: Boolean,
+    cornerRadius: Dp,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    val fallbackName = stringResource(
+        id = if (isCard) R.string.app_categorization_folders else R.string.apps_label
+    )
+    Card(
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier.padding(8.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 16.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = stringResource(
+                    id = R.string.tab_delete_confirm_title,
+                    name.ifBlank { fallbackName }
+                ),
+                style = MaterialTheme.typography.titleLarge
+            )
+            Text(
+                text = stringResource(
+                    id = if (isCard) R.string.tab_delete_confirm_card
+                    else R.string.tab_delete_confirm_page
+                ),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                DialogNegativeButton(
+                    cornerRadius = cornerRadius,
+                    onClick = onDismiss
+                )
+                DialogPositiveButton(
+                    cornerRadius = cornerRadius,
+                    textId = R.string.delete,
+                    onClick = onConfirm
                 )
             }
         }
     }
+}
+
+@Composable
+private fun PageSelection(
+    pages: List<DrawerGroup>,
+    store: AppGroupsManager,
+    selectedId: GroupId?,
+    onSelect: (GroupId) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier
+            .padding(vertical = 8.dp)
+            .heightIn(max = 420.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        contentPadding = PaddingValues(horizontal = 8.dp),
+    ) {
+        itemsIndexed(pages, key = { _, page -> page.id }) { index, page ->
+            ListItemWithRadioButton(
+                title = page.title ?: stringResource(id = R.string.apps_label),
+                summary = store.summary(page),
+                selected = page.id == selectedId,
+                shape = GroupItemShape(index, pages.lastIndex),
+                onClick = { onSelect(page.id) },
+            )
+        }
+    }
+}
+
+@Composable
+fun GroupAppSelection(
+    selectedApps: Set<String>,
+    onSave: (Set<String>) -> Unit,
+) {
+    var selected: Set<String> by remember {
+        mutableStateOf(selectedApps)
+    }
+    val pageTitle = stringResource(id = R.string.selected_apps, selected.size)
+    AppSelectionPage(
+        pageTitle = pageTitle,
+        selectedApps = selected,
+        pluralTitleId = R.string.selected_apps,
+        onSave = {
+            selected = it
+            onSave(it)
+        }
+    )
 }

@@ -19,10 +19,11 @@
 package com.neoapps.neolauncher.allapps
 
 import android.content.Context
+import com.android.launcher3.R
 import com.android.launcher3.model.data.ItemInfo
-import com.android.launcher3.util.ComponentKey
-import com.neoapps.neolauncher.groups.category.DrawerTabs
-import com.neoapps.neolauncher.groups.category.FlowerpotTabs
+import com.neoapps.neolauncher.groups.category.DrawerContent
+import com.neoapps.neolauncher.groups.category.DrawerGroup
+import com.neoapps.neolauncher.groups.category.DrawerPage
 import com.neoapps.neolauncher.util.prefs
 import java.util.function.Predicate
 
@@ -30,6 +31,9 @@ class AllAppsTabs(private val context: Context) : Iterable<AllAppsTabs.Tab> {
 
     val tabs = ArrayList<Tab>()
     val count get() = tabs.size
+
+    var content = DrawerContent()
+        private set
 
     var hasWorkApps = false
         set(value) {
@@ -39,47 +43,21 @@ class AllAppsTabs(private val context: Context) : Iterable<AllAppsTabs.Tab> {
             }
         }
 
-    private val addedApps = ArrayList<ComponentKey>()
-
     init {
         reloadTabs()
     }
 
     fun reloadTabs() {
-        addedApps.clear()
         tabs.clear()
-        context.prefs.drawerEnabledGroupsModel.getGroups().mapNotNullTo(tabs) {
-            when (it) {
-                is DrawerTabs.ProfileTab -> {
-                    if (hasWorkApps != it.profile.matchesAll) {
-                        ProfileTab(createMatcher(addedApps, it.profile.matcher), it)
-                    } else null
-                }
-
-                is DrawerTabs.CustomTab -> {
-                    if (it.hideFromAllApps.value()) {
-                        addedApps.addAll(it.contents.value())
-                    }
-                    Tab(it.title, it.filter.matcher, drawerTab = it)
-                }
-
-                is FlowerpotTabs.FlowerpotTab if it.getMatches().isNotEmpty() -> {
-                    addedApps.addAll(it.getMatches())
-                    Tab(it.title, it.getFilter(context).matcher, drawerTab = it)
-                }
-
-                else -> null
-            }
-        }
-    }
-
-    private fun createMatcher(
-        components: List<ComponentKey>,
-        base: Predicate<ItemInfo>? = null,
-    ): Predicate<ItemInfo> {
-        return Predicate<ItemInfo> { info ->
-            if (base?.test(info) == false) return@Predicate false
-            return@Predicate !components.contains(ComponentKey(info.targetComponent, info.user))
+        content = context.prefs.resolveDrawerContent(hasWorkApps)
+        content.pages.mapTo(tabs) { page ->
+            Tab(
+                name = page.title ?: context.getString(R.string.apps_label),
+                matcher = page.matcher,
+                isWork = page.isWork,
+                group = page.group,
+                page = page,
+            )
         }
     }
 
@@ -89,13 +67,11 @@ class AllAppsTabs(private val context: Context) : Iterable<AllAppsTabs.Tab> {
 
     operator fun get(index: Int) = tabs[index]
 
-    class ProfileTab(matcher: Predicate<ItemInfo>, drawerTab: DrawerTabs.ProfileTab) :
-        Tab(drawerTab.title, matcher, drawerTab.profile.isWork, drawerTab)
-
     open class Tab(
         val name: String,
-        val matcher: Predicate<ItemInfo>,
+        val matcher: Predicate<ItemInfo>?,
         val isWork: Boolean = false,
-        val drawerTab: DrawerTabs.Tab,
+        val group: DrawerGroup? = null,
+        val page: DrawerPage? = null,
     )
 }
