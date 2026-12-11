@@ -29,14 +29,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.Button
+import androidx.compose.material3.BottomAppBarDefaults
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -51,12 +54,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
 import com.android.launcher3.R
 import com.neoapps.neolauncher.compose.components.ColorItem
 import com.neoapps.neolauncher.compose.components.DialogNegativeButton
+import com.neoapps.neolauncher.compose.components.DialogPositiveButton
 import com.neoapps.neolauncher.compose.components.HorizontalPagerPage
 import com.neoapps.neolauncher.compose.components.ListItemWithRadioButton
 import com.neoapps.neolauncher.compose.components.TabItem
@@ -127,37 +130,64 @@ fun ColorSelectionPage(prefKey: Preferences.Key<String>) {
     ViewWithActionBar(
         title = stringResource(pref.titleId),
         bottomBar = {
-            BottomAppBar(
+            ButtonGroup(
                 modifier = Modifier
-                    .fillMaxWidth(),
-                containerColor = MaterialTheme.colorScheme.background
+                    .fillMaxWidth()
+                    .windowInsetsPadding(BottomAppBarDefaults.windowInsets)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                overflowIndicator = { menuState ->
+                    ButtonGroupDefaults.OverflowIndicator(menuState)
+                },
             ) {
-                DialogNegativeButton(
-                    onClick = {
-                        coroutineScope.launch {
-                            paneNavigator.navigateBack(BackNavigationBehavior.PopLatest)
-
-                        }
+                val onCancel: () -> Unit = {
+                    coroutineScope.launch {
+                        paneNavigator.navigateBack(BackNavigationBehavior.PopLatest)
+                    }
+                }
+                val onApply: () -> Unit = {
+                    pref.setValue(currentAccentColor.value)
+                    coroutineScope.launch {
+                        paneNavigator.navigateBack(BackNavigationBehavior.PopLatest)
+                    }
+                }
+                customItem(
+                    buttonGroupContent = {
+                        DialogNegativeButton(
+                            modifier = Modifier
+                                .weight(1f),
+                            onClick = onCancel
+                        )
+                    },
+                    menuContent = { menuState ->
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(android.R.string.cancel)) },
+                            onClick = {
+                                menuState.dismiss()
+                                onCancel()
+                            },
+                        )
                     }
                 )
-                Button(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp)
-                        .height(48.dp)
-                        .fillMaxWidth(),
-                    onClick = {
-                        pref.setValue(currentAccentColor.value)
-                        coroutineScope.launch {
-                            paneNavigator.navigateBack(BackNavigationBehavior.PopLatest)
-                        }
+                customItem(
+                    buttonGroupContent = {
+                        DialogPositiveButton(
+                            modifier = Modifier
+                                .weight(1f),
+                            textId = R.string.button_apply,
+                            onClick = onApply
+                        )
+                    },
+                    menuContent = { menuState ->
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(id = R.string.button_apply)) },
+                            onClick = {
+                                menuState.dismiss()
+                                onApply()
+                            },
+                        )
                     }
-                ) {
-                    Text(
-                        text = stringResource(id = R.string.button_apply),
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+                )
             }
         }
     ) { paddingValues ->

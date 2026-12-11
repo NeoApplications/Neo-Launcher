@@ -21,25 +21,25 @@ package com.neoapps.neolauncher.compose.pages
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.android.launcher3.R
 import com.neoapps.neolauncher.compose.components.DialogNegativeButton
+import com.neoapps.neolauncher.compose.components.DialogPositiveButton
 import com.neoapps.neolauncher.compose.components.HorizontalPagerPage
 import com.neoapps.neolauncher.compose.components.TabItem
 import com.neoapps.neolauncher.compose.components.ViewWithActionBar
@@ -99,30 +99,54 @@ fun ColorSelectionDialog(
         contentWindowInsets = WindowInsets(0.dp),
         topBarWindowInsets = WindowInsets(0.dp),
         bottomBar = {
-            BottomAppBar(
+            ButtonGroup(
                 modifier = Modifier
-                    .fillMaxWidth(),
-                containerColor = MaterialTheme.colorScheme.background,
-                windowInsets = WindowInsets(0.dp),
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                overflowIndicator = { menuState ->
+                    ButtonGroupDefaults.OverflowIndicator(menuState)
+                },
             ) {
-                DialogNegativeButton(
-                    onClick = {
-                        onCancel(currentColor.value)
+                customItem(
+                    buttonGroupContent = {
+                        DialogNegativeButton(
+                            modifier = Modifier
+                                .weight(1f),
+                            onClick = {
+                                onCancel(currentColor.value)
+                            }
+                        )
+                    },
+                    menuContent = { menuState ->
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(android.R.string.cancel)) },
+                            onClick = {
+                                menuState.dismiss()
+                                onCancel(currentColor.value)
+                            },
+                        )
                     }
                 )
-                Button(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp)
-                        .height(48.dp)
-                        .fillMaxWidth(),
-                    onClick = { onSave(currentColor.value) }
-                ) {
-                    Text(
-                        text = stringResource(id = R.string.button_apply),
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+                customItem(
+                    buttonGroupContent = {
+                        DialogPositiveButton(
+                            modifier = Modifier
+                                .weight(1f),
+                            textId = R.string.button_apply,
+                            onClick = { onSave(currentColor.value) }
+                        )
+                    },
+                    menuContent = { menuState ->
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(id = R.string.button_apply)) },
+                            onClick = {
+                                menuState.dismiss()
+                                onSave(currentColor.value)
+                            },
+                        )
+                    }
+                )
             }
         }
     ) { paddingValues ->
