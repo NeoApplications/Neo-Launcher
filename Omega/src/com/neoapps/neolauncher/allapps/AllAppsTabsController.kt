@@ -8,11 +8,16 @@ import com.android.launcher3.allapps.ActivityAllAppsContainerView.AdapterHolder.
 import com.android.launcher3.allapps.ActivityAllAppsContainerView.AdapterHolder.WORK
 import com.android.launcher3.allapps.AllAppsPagedView
 import com.android.launcher3.allapps.AllAppsStore
+import com.android.launcher3.allapps.AlphabeticalAppsList
+import com.neoapps.neolauncher.groups.category.DrawerFolderInfo
+import com.neoapps.neolauncher.groups.category.DrawerPage
 import com.neoapps.neolauncher.preferences.LAYOUT_TABS
 import com.neoapps.neolauncher.preferences.NeoPrefs
 import com.neoapps.neolauncher.util.forEachChildIndexed
 
 typealias AdapterHolders = List<ActivityAllAppsContainerView<*>.AdapterHolder>
+
+private const val TAG = "NeoDrawer"
 
 class AllAppsTabsController<T : BaseActivity>(
     val tabs: AllAppsTabs,
@@ -20,7 +25,8 @@ class AllAppsTabsController<T : BaseActivity>(
 ) {
     val tabsCount get() = tabs.count
     val prefs = NeoPrefs.getInstance()
-    val shouldShowTabs get() = tabsCount > 1 && prefs.drawerLayout.getValue() == LAYOUT_TABS
+    val shouldShowTabs
+        get() = tabs.content.showTabStrip && prefs.drawerLayout.getValue() == LAYOUT_TABS
 
     private var holders = mutableListOf<ActivityAllAppsContainerView<*>.AdapterHolder>()
 
@@ -29,10 +35,10 @@ class AllAppsTabsController<T : BaseActivity>(
 
     fun createHolders(): AdapterHolders {
         holders.clear()
-        tabs.forEachIndexed { index, tab ->
+        tabs.forEach { tab ->
             val type = if (tab.isWork) WORK else MAIN
             val holder = container.createHolder(type)
-            holder.mAppsList.allowFolders = (index == 0)
+            holder.applyPage(tab.page)
             holder.mPadding.bottom = bottomPadding
             holder.mPadding.left = horizontalPadding
             holder.mPadding.right = horizontalPadding
@@ -56,7 +62,6 @@ class AllAppsTabsController<T : BaseActivity>(
     fun setup(pagedView: AllAppsPagedView) {
         tabs.forEachIndexed { index, tab ->
             holders[index].setIsWork(tab.isWork)
-            holders[index].mAppsList.allowFolders = (index == 0)
             holders[index].setup(pagedView.getChildAt(index), tab.matcher)
         }
     }
@@ -83,4 +88,17 @@ class AllAppsTabsController<T : BaseActivity>(
             it.applyPadding()
         }
     }
+
+    private fun ActivityAllAppsContainerView<*>.AdapterHolder.applyPage(page: DrawerPage?) {
+        val folders = getFolderInfos(mAppsList, page)
+        mAppsList.setFolderInfos(folders)
+        mAppsList.setExcludedComponents(page?.excluded.orEmpty())
+    }
+
+    private fun getFolderInfos(
+        apps: AlphabeticalAppsList,
+        page: DrawerPage?,
+    ): List<DrawerFolderInfo> = page?.cards.orEmpty()
+        .filter { it.members.isNotEmpty() }
+        .map { DrawerFolderInfo(it, apps, container.context) }
 }

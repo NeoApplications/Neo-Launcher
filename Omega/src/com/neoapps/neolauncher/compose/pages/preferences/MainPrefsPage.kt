@@ -245,7 +245,6 @@ fun MainPrefsPage() {
 
                         is NavRoute.Drawer.BG -> ColorSelectionPage(PrefKey.DRAWER_BG_COLOR)
                         is NavRoute.Drawer.Categorize -> AppCategoriesPage()
-                        is NavRoute.Drawer.Folders -> DrawerFolderPage()
                         is NavRoute.Drawer.HiddenApps -> HiddenAppsPage()
                         is NavRoute.Drawer.ProtectedApps -> ProtectedAppsPage()
                         is NavRoute.Drawer.ProtectedAppsView -> ProtectedAppsView()

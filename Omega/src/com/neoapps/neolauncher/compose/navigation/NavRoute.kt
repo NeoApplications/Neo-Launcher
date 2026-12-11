@@ -18,6 +18,7 @@ open class NavRoute : Parcelable {
         @Serializable
         class AccentColor : Profile()
     }
+
     @Serializable
     open class Desktop : NavRoute() {
     }
@@ -52,9 +53,6 @@ open class NavRoute : Parcelable {
         class Categorize : Drawer()
 
         @Serializable
-        class Folders : Drawer()
-
-        @Serializable
         class BG : Drawer()
     }
 
@@ -80,7 +78,7 @@ open class NavRoute : Parcelable {
     }
 
     @Serializable
-    open class Backup : NavRoute(){
+    open class Backup : NavRoute() {
         @Serializable
         class Create : Backup()
 
@@ -103,6 +101,7 @@ open class NavRoute : Parcelable {
 
         @Serializable
         class Acknowledgement : About()
+
         @Serializable
         class Changelog : About()
     }

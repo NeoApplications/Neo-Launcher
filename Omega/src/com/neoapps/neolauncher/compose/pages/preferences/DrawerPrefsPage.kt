@@ -48,7 +48,6 @@ import com.neoapps.neolauncher.preferences.GridSize
 import com.neoapps.neolauncher.preferences.IntSelectionPref
 import com.neoapps.neolauncher.preferences.IntentLauncherPref
 import com.neoapps.neolauncher.preferences.LAYOUT_CATEGORIES
-import com.neoapps.neolauncher.preferences.LAYOUT_TABS
 import com.neoapps.neolauncher.preferences.StringMultiSelectionPref
 import com.neoapps.neolauncher.preferences.StringSelectionPref
 import com.neoapps.neolauncher.util.prefs
@@ -83,15 +82,9 @@ fun DrawerPrefsPage() {
                 } else {
                     null
                 },
-                if (prefs.drawerLayout.getValue() == LAYOUT_TABS) {
-                    prefs.drawerTabManager
-                } else {
-                    null
-                },
+                prefs.drawerTabManager,
                 /*
-                prefs.drawerAppGroups,
                 prefs.drawerCellHeightMultiplier,*/
-                prefs.drawerFolderManager,
                 prefs.drawerSaveScrollPosition,
                 prefs.drawerBottomSearchBar,
                 prefs.drawerHideScrollbar

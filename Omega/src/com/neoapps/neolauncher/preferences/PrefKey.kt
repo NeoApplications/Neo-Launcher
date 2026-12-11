@@ -115,9 +115,6 @@ object PrefKey {
     val DRAWER_BG_OPACITY = floatPreferencesKey("drawer_custom_background_opacity")
     val DRAWER_GROUPS = stringPreferencesKey("drawer_groups")
     val DRAWER_CATEGORIZATION = stringPreferencesKey("drawer_categorization")
-    val DRAWER_FOLDERS = stringPreferencesKey("drawer_folders")
-    val DRAWER_ENABLE_FOLDERS = booleanPreferencesKey("drawer_enable_folders")
-    val DRAWER_CATEGORIZATION_TYPE = stringPreferencesKey("drawer_categorization_type")
     val DRAWER_LAYOUT = intPreferencesKey("drawer_layout")
     val DRAWER_LAYOUT_CATEGORIES = stringSetPreferencesKey("drawer_layout_categories")
 

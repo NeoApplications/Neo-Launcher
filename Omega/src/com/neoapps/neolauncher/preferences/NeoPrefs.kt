@@ -21,11 +21,9 @@ package com.neoapps.neolauncher.preferences
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import androidx.core.graphics.ColorUtils
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
@@ -70,7 +68,6 @@ import com.neoapps.neolauncher.smartspace.Temperature
 import com.neoapps.neolauncher.smartspace.provider.BatteryStatusProvider
 import com.neoapps.neolauncher.smartspace.provider.NowPlayingProvider
 import com.neoapps.neolauncher.smartspace.weather.GoogleWeatherProvider
-import com.neoapps.neolauncher.theme.AccentColorOption
 import com.neoapps.neolauncher.theme.NeoTheme
 import com.neoapps.neolauncher.util.Config
 import com.neoapps.neolauncher.util.CustomPreferencesMigration
@@ -937,22 +934,6 @@ class NeoPrefs private constructor(val context: Context) {
         navRoute = NavRoute.Drawer.Categorize(),
     )
 
-    val drawerEnableFolders = BooleanPref(
-        dataStore = dataStore,
-        key = PrefKey.DRAWER_ENABLE_FOLDERS,
-        titleId = R.string.title_enable_folders,
-        defaultValue = false
-    )
-
-    var drawerFolderManager = TwoStatePref(
-        dataStore = dataStore,
-        key1 = PrefKey.DRAWER_ENABLE_FOLDERS,
-        defaultValue1 = true,
-        titleId = R.string.title_enable_folders,
-        summaryId = R.string.summary_manage_folders,
-        navRoute = NavRoute.Drawer.Folders()
-    )
-
     // Notifications & Widgets/Smartspace
     val notificationDots = IntentLauncherPref(
         dataStore = dataStore,
@@ -1460,6 +1441,7 @@ class NeoPrefs private constructor(val context: Context) {
         CustomAdaptiveIconDrawable.sMaskId = shape.getHashString()
         CustomAdaptiveIconDrawable.sMask = shape.getMaskPath()
     }
+
     fun beginBlockingEdit() {
         blockingEditing = true
     }
@@ -1473,6 +1455,7 @@ class NeoPrefs private constructor(val context: Context) {
         body(this)
         endBlockingEdit()
     }
+
     companion object {
         val prefsModule = module {
             single { NeoPrefs(get()) }

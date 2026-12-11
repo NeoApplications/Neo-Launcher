@@ -70,6 +70,7 @@ import com.neoapps.neolauncher.compose.components.ComposeSwitchView
 import com.neoapps.neolauncher.compose.components.preferences.PreferenceItem
 import com.neoapps.neolauncher.compose.navigation.Routes
 import com.neoapps.neolauncher.data.IconOverrideRepository
+import com.neoapps.neolauncher.groups.category.GroupKind
 import com.neoapps.neolauncher.groups.ui.AppTabDialog
 import com.neoapps.neolauncher.preferences.NeoPrefs
 import com.neoapps.neolauncher.preferences.PreferenceActivity
@@ -232,11 +233,13 @@ fun CustomizeIconView(
         ) {
             if (!componentKey.componentName.equals("com.neoapps.neolauncher.folder")) {
                 val stringKey = componentKey.toString()
+                val hasCustomGroups = prefs.drawerAppGroupsManager.pages()
+                    .any { it.kind == GroupKind.MANUAL }
                 ComposeSwitchView(
                     title = stringResource(R.string.hide_app),
                     isChecked = hiddenApps.value.contains(stringKey),
                     index = 0,
-                    lastIndex = if (hasOverride || prefs.drawerTabs.isEnabled) 1 else 0,
+                    lastIndex = if (hasOverride || hasCustomGroups) 1 else 0,
                     onChange = { newValue ->
                         val newSet = hiddenApps.value.toMutableSet()
                         if (newValue) newSet.add(stringKey) else newSet.remove(stringKey)
@@ -250,7 +253,7 @@ fun CustomizeIconView(
                     PreferenceItem(
                         title = stringResource(R.string.reset_custom_icon),
                         index = 1,
-                        lastIndex = if (prefs.drawerTabs.isEnabled) 2 else 1,
+                        lastIndex = if (hasCustomGroups) 2 else 1,
                         modifier = Modifier.clickable {
                             scope.launch {
                                 repo.deleteOverride(componentKey)
@@ -259,7 +262,7 @@ fun CustomizeIconView(
                     )
                 }
 
-                if (prefs.drawerTabs.isEnabled) {
+                if (hasCustomGroups) {
                     val openDialogCustom = remember { mutableStateOf(false) }
                     PreferenceItem(
                         title = stringResource(R.string.app_categorization_tabs),
