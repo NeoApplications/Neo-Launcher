@@ -104,12 +104,12 @@ class NeoPrefs private constructor(val context: Context) {
     val changePoker = _changePoker.asSharedFlow()
 
     // TODO add more differentiate callbacks
-    val recreate = { onChangeCallback?.recreate() }
+    val recreate = { MainScope().launch { onChangeCallback?.recreate() } }
     val restart = { onChangeCallback?.restart() }
     val reloadModel = { onChangeCallback!!.reloadModel() }
     val reloadGrid = { onChangeCallback?.reloadGrid() }
     val reloadAll = { reloadModel(); reloadGrid() }
-    val reloadTabs = { onChangeCallback?.reloadTabs() }
+    val reloadTabs = { MainScope().launch { onChangeCallback?.reloadTabs() } }
 
     inline fun withChangeCallback(
         crossinline callback: (PreferencesChangeCallback) -> Unit,
@@ -139,7 +139,7 @@ class NeoPrefs private constructor(val context: Context) {
         titleId = R.string.title__general_theme,
         defaultValue = if (minSDK(Build.VERSION_CODES.S)) NeoTheme.DynamicSystem
         else NeoTheme.SystemBlack,
-        onChange = { MainScope().launch { recreate() } },
+        onChange = { recreate() },
     )
 
     var profileIconShape = NavigationPref(

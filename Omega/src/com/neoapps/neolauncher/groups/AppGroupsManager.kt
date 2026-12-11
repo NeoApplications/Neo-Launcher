@@ -25,7 +25,6 @@ import androidx.datastore.preferences.core.Preferences
 import com.android.launcher3.R
 import com.android.launcher3.pm.UserCache
 import com.android.launcher3.util.ComponentKey
-import com.android.launcher3.util.Executors.MAIN_EXECUTOR
 import com.neoapps.neolauncher.flowerpot.Flowerpot
 import com.neoapps.neolauncher.groups.category.CategoryMode
 import com.neoapps.neolauncher.groups.category.DrawerGroup
@@ -47,9 +46,7 @@ class AppGroupsManager(private val context: Context, dataStore: DataStore<Prefer
         dataStore = dataStore,
         defaultValue = "",
         onChange = {
-            if (!seeding) MAIN_EXECUTOR.execute {
-                context.prefs.reloadTabs()
-            }
+            if (!seeding) context.prefs.reloadTabs()
         },
     )
 
