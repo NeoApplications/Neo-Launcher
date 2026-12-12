@@ -62,6 +62,7 @@ fun DockPrefsPage() {
             *listOfNotNull(
                 prefs.dockEnabled,
                 prefs.dockGridSize,
+                prefs.dockNumRows,
                 prefs.dockCustomBackground,
                 if (prefs.dockCustomBackground.getValue()) {
                     prefs.dockBackgroundColor

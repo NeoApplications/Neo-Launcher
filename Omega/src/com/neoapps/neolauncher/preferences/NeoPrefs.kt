@@ -664,14 +664,15 @@ class NeoPrefs private constructor(val context: Context) {
         steps = 13,
         onChange = { reloadGrid() },
     )
+
     val dockNumRows = IntPref(
         dataStore = dataStore,
         key = PrefKey.DOCK_ROWS,
-        titleId = R.string.num_hotseat_icons_pref_title,
-        defaultValue = 2,
-        minValue = 2,
+        titleId = R.string.title__drawer_rows,
+        defaultValue = 1,
+        minValue = 1,
         maxValue = 3,
-        steps = 3,
+        steps = 1,
         onChange = { reloadGrid() },
     )
 

@@ -22,8 +22,10 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
+import android.widget.FrameLayout
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withTranslation
 import androidx.lifecycle.lifecycleScope
@@ -50,6 +52,7 @@ open class CustomHotseat @JvmOverloads constructor(
 
     private var backgroundEnable = false
     private var hotseatEnabled = prefs.dockEnabled.getValue()
+    private var numDockRows = prefs.dockNumRows.getValue()
     private var radius = context.resources.getDimension(R.dimen.enforced_rounded_corner_max_radius)
     private var defaultRadius = radius
 
@@ -88,6 +91,7 @@ open class CustomHotseat @JvmOverloads constructor(
             field = value
             setBgColor()
         }
+
     init {
         if (hotseatEnabled) {
             super.setVisibility(VISIBLE)
@@ -99,11 +103,13 @@ open class CustomHotseat @JvmOverloads constructor(
             prefs.dockCustomBackground.flow(),
             prefs.dockBackgroundColor.flow(),
             prefs.dockEnabled.flow(),
+            prefs.dockNumRows.flow(),
             prefs.profileWindowCornerRadius.flow()
-        ) { customBackground, color, show, dockRadius ->
+        ) { customBackground, color, show, dockRows, dockRadius ->
             backgroundEnable = customBackground
             backgroundColor = AccentColorOption.fromString(color).accentColor
             hotseatEnabled = show
+            numDockRows = dockRows
             radius = dpToPx(if (dockRadius > -1) dockRadius else defaultRadius)
             if (hotseatEnabled) {
                 super.setVisibility(VISIBLE)
@@ -111,6 +117,8 @@ open class CustomHotseat @JvmOverloads constructor(
                 super.setVisibility(GONE)
             }
             reload()
+            applyDockHeight()
+            requestLayout()
         }.launchIn(launcher.lifecycleScope)
     }
 
@@ -127,6 +135,41 @@ open class CustomHotseat @JvmOverloads constructor(
         if (hotseatEnabled) {
             super.setVisibility(visibility)
         }
+    }
+
+    override fun setInsets(insets: Rect) {
+        super.setInsets(insets)
+        applyDockHeight()
+    }
+
+    override fun resetLayout(hasVerticalHotseat: Boolean) {
+        super.resetLayout(hasVerticalHotseat)
+        if (!hasVerticalHotseat && numDockRows > 1) {
+            val dp = launcher.deviceProfile
+            setGridSize(dp.numShownHotseatIcons, numDockRows)
+        }
+        applyDockHeight()
+    }
+
+    override fun getCellXFromOrder(rank: Int): Int {
+        return if (useMultiRowGrid()) rank % getCountX() else super.getCellXFromOrder(rank)
+    }
+
+    override fun getCellYFromOrder(rank: Int): Int {
+        return if (useMultiRowGrid()) rank / getCountX() else super.getCellYFromOrder(rank)
+    }
+
+    private fun useMultiRowGrid(): Boolean =
+        !launcher.deviceProfile.isVerticalBarLayout && numDockRows > 1
+
+    private fun applyDockHeight() {
+        if (launcher.deviceProfile.isVerticalBarLayout) return
+        val targetRows = if (numDockRows > 1) numDockRows else 1
+        val dp = launcher.deviceProfile
+        val lp = layoutParams as? FrameLayout.LayoutParams ?: return
+        lp.height =
+            if (targetRows == 1) dp.hotseatBarSizePx else dp.hotseatCellHeightPx * targetRows
+        setLayoutParams(lp)
     }
 
     override fun draw(canvas: Canvas) {
@@ -165,6 +208,7 @@ open class CustomHotseat @JvmOverloads constructor(
         paint.color = bgColor
         invalidate()
     }
+
     override fun setAlpha(alpha: Float) {
         shortcutsAndWidgets.alpha = alpha
     }

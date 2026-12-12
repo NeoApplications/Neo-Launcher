@@ -22,7 +22,7 @@ class DeviceProfileOverrides(context: Context) {
             .map { option ->
                 val gridInfo = DBGridInfo(
                     numHotseatIcons = option.numHotseatIcons,
-                    numHotseatRows = 1, //option.numHotseatRows TODO Fix
+                    numHotseatRows = prefs.dockNumRows.getValue(), // was hardcoded to 1
                     numRows = option.numRows,
                     numColumns = option.numColumns
                 )
