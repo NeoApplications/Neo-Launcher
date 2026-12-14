@@ -44,6 +44,7 @@
     <uses-permission
         android:name="android.permission.WRITE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
+
     <application
         android:name="com.neoapps.neolauncher.NeoApp"
         android:backupAgent="com.android.launcher3.LauncherBackupAgent"
@@ -173,5 +174,16 @@
                 android:resource="@xml/smartspace_appwidget_info" />
         </receiver>
 
+        <receiver
+            android:name="com.neoapps.neolauncher.widget.search.SearchGlanceReceiver"
+            android:exported="true"
+            android:label="@string/search_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/search_glance_widget_info" />
+        </receiver>
     </application>
 </manifest>

@@ -742,4 +742,5 @@
     <string name="search_provider_search_url">Search URL</string>
     <string name="search_provider_suggestion_url">Suggestion URL</string>
     <string name="search_provider_url_hint">Use %s in place of the search term</string>
+    <string name="search_widget_label">Search widget</string>
 </resources>

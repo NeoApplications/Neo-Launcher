@@ -26,6 +26,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
+import androidx.work.Configuration as WorkConfiguration
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.Utilities
 import com.neoapps.neolauncher.data.reposModule
@@ -40,7 +41,7 @@ import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.GlobalContext.startKoin
 import java.io.File
 
-class NeoApp : Application() {
+class NeoApp : Application(), WorkConfiguration.Provider {
     val activityHandler = ActivityHandler()
     var accessibilityService: OmegaAccessibilityService? = null
 
@@ -48,6 +49,9 @@ class NeoApp : Application() {
         super.onCreate()
         instance = this
     }
+
+    override val workManagerConfiguration: WorkConfiguration
+        get() = WorkConfiguration.Builder().build()
 
     override fun attachBaseContext(base: Context?) {
         super.attachBaseContext(base)
