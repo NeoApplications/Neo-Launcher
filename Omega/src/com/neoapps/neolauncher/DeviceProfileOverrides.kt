@@ -90,6 +90,7 @@ class DeviceProfileOverrides(context: Context) {
         val numDesktopRows: Int,
         val numDesktopColumns: Int,
         val numHotseatIcons: Int,
+        val numHotseatRows: Int,
     ) {
         constructor(
             prefs: NeoPrefs,
@@ -119,6 +120,7 @@ class DeviceProfileOverrides(context: Context) {
             numDesktopRows = prefs.desktopGridRows.get(defaultGrid),
             numDesktopColumns = prefs.desktopGridColumns.get(defaultGrid),
             numHotseatIcons = prefs.dockNumIcons.get(defaultGrid),
+            numHotseatRows = prefs.dockNumRows.getValue(),
         )
 
         fun applyUi(idp: InvariantDeviceProfile) {
@@ -128,15 +130,16 @@ class DeviceProfileOverrides(context: Context) {
             idp.numSearchContainerColumns = numDesktopColumns
 
             idp.numShownHotseatIcons = numHotseatIcons
+            idp.numHotseatRows = numHotseatRows
             idp.numDatabaseHotseatIcons =
                 if (idp.deviceType == InvariantDeviceProfile.TYPE_MULTI_DISPLAY) {
-                    numHotseatIcons * 2
+                    numHotseatIcons * numHotseatRows * 2
                 } else {
-                    numHotseatIcons
+                    numHotseatIcons * numHotseatRows
                 }
 
             // Set dbFile to match custom grid dimensions
-            idp.dbFile = "launcher_${numDesktopRows}_${numDesktopColumns}_${numHotseatIcons}.db"
+            idp.dbFile = "launcher_${numDesktopRows}_${numDesktopColumns}_${numHotseatRows}_${numHotseatIcons}.db"
 
             idp.numAllAppsColumns = numAllAppsColumns
             idp.numDatabaseAllAppsColumns = numAllAppsColumns

@@ -54,7 +54,7 @@ open class CustomHotseat @JvmOverloads constructor(
 
     private var backgroundEnable = false
     private var hotseatEnabled = prefs.dockEnabled.getValue()
-    private var numDockRows = prefs.dockNumRows.getValue()
+    private var numDockRows = launcher.deviceProfile.inv.numHotseatRows.coerceAtLeast(1)
     private var searchDockEnabled = prefs.dockSearchBarEnabled.getValue()
     private var currentTotalRows = 1
     private var dockSearchBar: DockSearchBar? = null

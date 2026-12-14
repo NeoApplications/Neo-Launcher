@@ -139,6 +139,7 @@ public class DeviceProfile {
     // Hotseat
     private final HotseatProfile hotseatProfile;
     public int numShownHotseatIcons;
+    public int numHotseatRows;
     public int hotseatCellHeightPx;
     private int mHotseatColumnSpan;
     private int mHotseatWidthPx; // not used in vertical bar layout
@@ -324,6 +325,7 @@ public class DeviceProfile {
                 .createDropTargetProfile(res, shouldApplyWidePortraitDimens);
 
         numShownHotseatIcons = displayOptionSpec.numShownHotseatIcons;
+        numHotseatRows = displayOptionSpec.numHotseatRows;
         mHotseatColumnSpan = inv.numColumns;
 
         numShownAllAppsColumns = displayOptionSpec.numAllAppsColumns;

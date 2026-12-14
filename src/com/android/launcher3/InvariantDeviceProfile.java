@@ -198,6 +198,7 @@ public class InvariantDeviceProfile {
      * Number of icons inside the hotseat area.
      */
     public int numShownHotseatIcons;
+    public int numHotseatRows = 1;
     public int numShownHotseatIconsOriginal;
 
     /**
@@ -1067,6 +1068,7 @@ public class InvariantDeviceProfile {
     public static final class DisplayOptionSpec {
         public final int typeIndex;
         public final int numShownHotseatIcons;
+        public final int numHotseatRows;
         public final int numAllAppsColumns;
         @XmlRes
         public final int hotseatSpecsId;
@@ -1085,6 +1087,7 @@ public class InvariantDeviceProfile {
         DisplayOptionSpec(DisplayOption displayOption, boolean isLandscape) {
             typeIndex = isLandscape ? INDEX_LANDSCAPE : INDEX_DEFAULT;
             numShownHotseatIcons = displayOption.grid.numHotseatIcons;
+            numHotseatRows = 1;
             numAllAppsColumns = displayOption.grid.numAllAppsColumns;
             hotseatSpecsId = displayOption.grid.mHotseatSpecsId;
             workspaceCellSpecsId = displayOption.grid.mWorkspaceCellSpecsId;
@@ -1111,6 +1114,7 @@ public class InvariantDeviceProfile {
             }
             numShownHotseatIcons =
                     isTwoPanels ? inv.numDatabaseHotseatIcons : inv.numShownHotseatIcons;
+            numHotseatRows = inv.numHotseatRows;
             numAllAppsColumns = isTwoPanels ? inv.numDatabaseAllAppsColumns : inv.numAllAppsColumns;
             hotseatSpecsId = isTwoPanels ? inv.hotseatSpecsTwoPanelId : inv.hotseatSpecsId;
             workspaceCellSpecsId = isTwoPanels ? inv.workspaceCellSpecsTwoPanelId
