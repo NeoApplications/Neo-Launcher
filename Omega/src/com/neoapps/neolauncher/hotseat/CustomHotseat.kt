@@ -31,15 +31,17 @@ import androidx.core.graphics.withTranslation
 import androidx.lifecycle.lifecycleScope
 import com.android.launcher3.Hotseat
 import com.android.launcher3.R
+import com.android.launcher3.celllayout.CellLayoutLayoutParams
 import com.android.launcher3.icons.GraphicsUtils.setColorAlphaBound
 import com.android.launcher3.icons.ShadowGenerator
 import com.neoapps.neolauncher.NeoLauncher
+import com.neoapps.neolauncher.allapps.search.DockSearchBar
 import com.neoapps.neolauncher.graphics.NinePatchDrawHelper
 import com.neoapps.neolauncher.preferences.NeoPrefs
 import com.neoapps.neolauncher.theme.AccentColorOption
+import com.neoapps.neolauncher.util.combine
 import com.neoapps.neolauncher.util.dpToPx
 import com.neoapps.neolauncher.util.runOnMainThread
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlin.math.roundToInt
 
@@ -53,6 +55,9 @@ open class CustomHotseat @JvmOverloads constructor(
     private var backgroundEnable = false
     private var hotseatEnabled = prefs.dockEnabled.getValue()
     private var numDockRows = prefs.dockNumRows.getValue()
+    private var searchDockEnabled = prefs.dockSearchBarEnabled.getValue()
+    private var currentTotalRows = 1
+    private var dockSearchBar: DockSearchBar? = null
     private var radius = context.resources.getDimension(R.dimen.enforced_rounded_corner_max_radius)
     private var defaultRadius = radius
 
@@ -104,12 +109,14 @@ open class CustomHotseat @JvmOverloads constructor(
             prefs.dockBackgroundColor.flow(),
             prefs.dockEnabled.flow(),
             prefs.dockNumRows.flow(),
-            prefs.profileWindowCornerRadius.flow()
-        ) { customBackground, color, show, dockRows, dockRadius ->
+            prefs.profileWindowCornerRadius.flow(),
+            prefs.dockSearchBarEnabled.flow(),
+        ) { customBackground, color, show, dockRows, dockRadius, dockSearch ->
             backgroundEnable = customBackground
             backgroundColor = AccentColorOption.fromString(color).accentColor
             hotseatEnabled = show
             numDockRows = dockRows
+            searchDockEnabled = dockSearch
             radius = dpToPx(if (dockRadius > -1) dockRadius else defaultRadius)
             if (hotseatEnabled) {
                 super.setVisibility(VISIBLE)
@@ -117,6 +124,7 @@ open class CustomHotseat @JvmOverloads constructor(
                 super.setVisibility(GONE)
             }
             reload()
+            reconfigureSearchDockRow()
             applyDockHeight()
             requestLayout()
         }.launchIn(launcher.lifecycleScope)
@@ -144,19 +152,54 @@ open class CustomHotseat @JvmOverloads constructor(
 
     override fun resetLayout(hasVerticalHotseat: Boolean) {
         super.resetLayout(hasVerticalHotseat)
-        if (!hasVerticalHotseat && numDockRows > 1) {
+        dockSearchBar = null
+        if (!hasVerticalHotseat) {
             val dp = launcher.deviceProfile
-            setGridSize(dp.numShownHotseatIcons, numDockRows)
+            val totalRows = numDockRows + (if (searchDockEnabled) 1 else 0)
+            setGridSize(dp.numShownHotseatIcons, totalRows)
+            currentTotalRows = totalRows
+            updateSearchDockView()
+            applyDockHeight()
+        } else {
+            applyDockHeight()
         }
+    }
+
+    private fun reconfigureSearchDockRow() {
+        if (launcher.deviceProfile.isVerticalBarLayout) return
+        val dp = launcher.deviceProfile
+        val totalRows = numDockRows + (if (searchDockEnabled) 1 else 0)
+        if (totalRows != currentTotalRows) {
+            setGridSize(dp.numShownHotseatIcons, totalRows)
+            currentTotalRows = totalRows
+        }
+        updateSearchDockView()
         applyDockHeight()
+        requestLayout()
+    }
+
+    private fun updateSearchDockView() {
+        val shortcuts = shortcutsAndWidgets
+        dockSearchBar?.let { shortcuts.removeView(it) }
+        dockSearchBar = null
+        if (!searchDockEnabled) return
+        val dp = launcher.deviceProfile
+        val bar = DockSearchBar(context) {
+            launcher.toggleAllApps(true)
+        }
+        bar.layoutParams = CellLayoutLayoutParams(
+            0, numDockRows, dp.numShownHotseatIcons, 1
+        ).apply { canReorder = false }
+        shortcuts.addView(bar)
+        dockSearchBar = bar
     }
 
     override fun getCellXFromOrder(rank: Int): Int {
-        return if (useMultiRowGrid()) rank % getCountX() else super.getCellXFromOrder(rank)
+        return if (useMultiRowGrid()) rank % countX else super.getCellXFromOrder(rank)
     }
 
     override fun getCellYFromOrder(rank: Int): Int {
-        return if (useMultiRowGrid()) rank / getCountX() else super.getCellYFromOrder(rank)
+        return if (useMultiRowGrid()) rank / countX else super.getCellYFromOrder(rank)
     }
 
     private fun useMultiRowGrid(): Boolean =
@@ -164,11 +207,11 @@ open class CustomHotseat @JvmOverloads constructor(
 
     private fun applyDockHeight() {
         if (launcher.deviceProfile.isVerticalBarLayout) return
-        val targetRows = if (numDockRows > 1) numDockRows else 1
+        val targetRows = numDockRows + (if (searchDockEnabled) 1 else 0)
         val dp = launcher.deviceProfile
         val lp = layoutParams as? FrameLayout.LayoutParams ?: return
-        lp.height =
-            if (targetRows == 1) dp.hotseatBarSizePx else dp.hotseatCellHeightPx * targetRows
+        lp.height = dp.hotseatBarSizePx + if (targetRows == 1) 0
+        else (dp.hotseatCellHeightPx - 1) * targetRows
         setLayoutParams(lp)
     }
 

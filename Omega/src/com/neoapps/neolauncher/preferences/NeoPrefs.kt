@@ -676,6 +676,15 @@ class NeoPrefs private constructor(val context: Context) {
         onChange = { reloadGrid() },
     )
 
+    val dockSearchBarEnabled = BooleanPref(
+        dataStore = dataStore,
+        key = PrefKey.SEARCH_DOCK_ENABLED,
+        titleId = R.string.title__search_dock_enabled,
+        summaryId = R.string.summary__search_dock_enabled,
+        defaultValue = false,
+        onChange = { reloadGrid() },
+    )
+
     // Drawer
     var drawerSortMode = IntSelectionPref(
         dataStore = dataStore,
@@ -1134,13 +1143,6 @@ class NeoPrefs private constructor(val context: Context) {
         titleId = R.string.title_all_apps_search,
         defaultValue = true,
         onChange = { recreate() }
-    )
-
-    val searchDockEnabled = BooleanPref(
-        dataStore = dataStore,
-        key = PrefKey.SEARCH_DOCK_ENABLED,
-        titleId = R.string.title_all_apps_search,
-        defaultValue = false,
     )
 
     var searchProvidersEdit = NavigationPref(
