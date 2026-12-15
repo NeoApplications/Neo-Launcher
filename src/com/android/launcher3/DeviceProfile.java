@@ -514,6 +514,16 @@ public class DeviceProfile {
                 /*hotseatBarSizePx*/hotseatBarSizePx
         );
 
+        int targetRows = inv.numHotseatRows;
+        if (NeoPrefs.getInstance().getDockSearchBarEnabled().getValue()) {
+            targetRows += 1;
+        }
+        int extraDockBottomPx = (targetRows - 1) * hotseatCellHeightPx;
+        if (extraDockBottomPx > 0) {
+            Rect workspacePadding = mWorkspaceProfile.getWorkspacePadding();
+            workspacePadding.bottom = workspacePadding.bottom + extraDockBottomPx;
+        }
+
         updateIconSize(mWorkspaceProfile.getScale(), context);
 
         mBottomSheetProfile = BottomSheetProfile.Factory.createBottomSheetProfile(

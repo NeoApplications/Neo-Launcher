@@ -210,8 +210,7 @@ open class CustomHotseat @JvmOverloads constructor(
         val targetRows = numDockRows + (if (searchDockEnabled) 1 else 0)
         val dp = launcher.deviceProfile
         val lp = layoutParams as? FrameLayout.LayoutParams ?: return
-        lp.height = dp.hotseatBarSizePx + if (targetRows == 1) 0
-        else (dp.hotseatCellHeightPx - 1) * targetRows
+        lp.height = dp.hotseatBarSizePx + (dp.hotseatCellHeightPx * (targetRows - 1))
         setLayoutParams(lp)
     }
 

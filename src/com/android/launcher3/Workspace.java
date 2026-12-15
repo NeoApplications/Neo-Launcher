@@ -415,7 +415,11 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         } else {
             lp.leftMargin = lp.rightMargin = 0;
             lp.gravity = Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM;
-            lp.bottomMargin = grid.hotseatBarSizePx;
+            int targetRows = grid.inv.numHotseatRows;
+            if (NeoPrefs.getInstance().getDockSearchBarEnabled().getValue()) {
+                targetRows += 1;
+            }
+            lp.bottomMargin = grid.hotseatBarSizePx + (targetRows - 1) * grid.hotseatCellHeightPx;
         }
         pageIndicatorContainer.setLayoutParams(lp);
     }
