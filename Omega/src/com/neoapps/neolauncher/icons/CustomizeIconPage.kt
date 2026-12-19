@@ -257,7 +257,7 @@ fun CustomizeIconView(
                         title = stringResource(R.string.reset_custom_icon),
                         index = nextIndex++,
                         lastIndex = lastIndex,
-                        modifier = Modifier.clickable {
+                        onClick = {
                             scope.launch {
                                 repo.deleteOverride(componentKey)
                             }
@@ -271,7 +271,7 @@ fun CustomizeIconView(
                         title = stringResource(R.string.app_categorization_tabs),
                         index = nextIndex++,
                         lastIndex = lastIndex,
-                        modifier = Modifier.clickable {
+                        onClick = {
                             openDialogCustom.value = true
                         }
                     )
