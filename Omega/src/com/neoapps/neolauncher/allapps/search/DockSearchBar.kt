@@ -42,7 +42,7 @@ class DockSearchBar(
             val searchProviders by spController.searchProvidersState.collectAsState()
             val searchProvider =
                 remember { derivedStateOf { searchProviders[searchProviderSelector] } }
-            val searchIcon = rememberAsyncImagePainter(searchProvider.value.iconId)
+            val searchIcon = rememberAsyncImagePainter(searchProvider.value.displayIconId)
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Card(

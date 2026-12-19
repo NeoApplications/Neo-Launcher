@@ -171,7 +171,7 @@ fun SearchProvidersPage() {
                         title = item.name,
                         startIcon = {
                             AsyncImage(
-                                model = item.iconId,
+                                model = item.displayIconId,
                                 contentDescription = item.name,
                                 modifier = Modifier.size(30.dp)
                             )
@@ -215,7 +215,7 @@ fun SearchProvidersPage() {
                     title = item.name,
                     startIcon = {
                         AsyncImage(
-                            model = item.iconId,
+                            model = item.displayIconId,
                             contentDescription = item.name,
                             modifier = Modifier.size(30.dp)
                         )

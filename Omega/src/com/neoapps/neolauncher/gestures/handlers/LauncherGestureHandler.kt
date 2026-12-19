@@ -330,7 +330,7 @@ class StartGlobalSearchGestureHandler(context: Context, config: JSONObject?) :
     override val icon: Drawable? by lazy {
         AppCompatResources.getDrawable(
             context,
-            searchProvider.iconId
+            searchProvider.displayIconId
         )
     }
     override val requiresForeground = false

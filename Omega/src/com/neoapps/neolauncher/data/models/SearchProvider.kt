@@ -25,6 +25,9 @@ data class SearchProvider(
     val order: Int,
 ) {
 
+    val displayIconId: Int
+        get() = defaultProviders.firstOrNull { it.name == name }?.iconId ?: iconId
+
     fun getSuggestions(query: String): ArrayList<String> {
         val client = OkHttpClient()
         if (suggestionUrl == null) return arrayListOf()

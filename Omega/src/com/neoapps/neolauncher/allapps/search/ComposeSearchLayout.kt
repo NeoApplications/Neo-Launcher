@@ -120,7 +120,7 @@ open class ComposeSearchLayout(context: Context, attrs: AttributeSet? = null) :
             val searchProviders by spController.searchProvidersState.collectAsState()
             val searchProvider =
                 remember { derivedStateOf { searchProviders[searchProviderSelector] } }
-            val searchIcon = rememberAsyncImagePainter(searchProvider.value.iconId)
+            val searchIcon = rememberAsyncImagePainter(searchProvider.value.displayIconId)
             /*val micIcon = rememberDrawablePainter(
                 drawable = if (searchProvider.supportsAssistant) searchProvider.assistantIcon
                 else searchProvider.voiceIcon
