@@ -648,9 +648,15 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
             } else if (mInfo.isCoverMode()) {
                 WorkspaceItemInfo coverInfo = mInfo.getCoverInfo();
                 if (coverInfo != null) {
-                    mFolderName.setTag(coverInfo);
-                    mFolderName.applyIcon(coverInfo);
-                    applyCoverDotState(coverInfo, false);
+                    Drawable coverIcon = mFolderName.getIcon();
+                    if (coverIcon != null) {
+                        coverIcon.setVisible(true, false);
+                        int iconSize = mActivity.getDeviceProfile().getWorkspaceIconProfile().getIconSizePx();
+                        int left = (getWidth() - iconSize) / 2;
+                        int top = getPaddingTop();
+                        coverIcon.setBounds(left, top, left + iconSize, top + iconSize);
+                        coverIcon.draw(canvas);
+                    }
                 }
             }
             mBackground.setStartOpacity(0f);
@@ -826,6 +832,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                 if (coverInfo != null) {
                     mFolderName.setTag(coverInfo);
                     mFolderName.applyIcon(coverInfo);
+                    mFolderName.setCompoundDrawables(null, null, null, null);
                     applyCoverDotState(coverInfo, false);
                 }
             }

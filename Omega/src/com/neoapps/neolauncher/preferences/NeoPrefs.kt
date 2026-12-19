@@ -177,7 +177,7 @@ class NeoPrefs private constructor(val context: Context) {
         titleId = R.string.title_themed_icons,
         dataStore = dataStore,
         key = PrefKey.PROFILE_THEMED_ICONS,
-        defaultValue = Utilities.ATLEAST_T,
+        defaultValue = false,
         onChange = {
             legacyPrefs.savePreference(KEY_THEMED_ICONS, it)
             ThemeManager.INSTANCE.get(context).isMonoThemeEnabled = it
