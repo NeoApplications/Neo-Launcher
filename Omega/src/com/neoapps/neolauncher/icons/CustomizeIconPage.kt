@@ -235,11 +235,14 @@ fun CustomizeIconView(
                 val stringKey = componentKey.toString()
                 val hasCustomGroups = prefs.drawerAppGroupsManager.pages()
                     .any { it.kind == GroupKind.MANUAL }
+                val lastIndex = listOf(true, hasOverride, hasCustomGroups).count { it } - 1
+                var nextIndex = 0
+
                 ComposeSwitchView(
                     title = stringResource(R.string.hide_app),
                     isChecked = hiddenApps.value.contains(stringKey),
-                    index = 0,
-                    lastIndex = if (hasOverride || hasCustomGroups) 1 else 0,
+                    index = nextIndex++,
+                    lastIndex = lastIndex,
                     onChange = { newValue ->
                         val newSet = hiddenApps.value.toMutableSet()
                         if (newValue) newSet.add(stringKey) else newSet.remove(stringKey)
@@ -252,8 +255,8 @@ fun CustomizeIconView(
                 if (hasOverride) {
                     PreferenceItem(
                         title = stringResource(R.string.reset_custom_icon),
-                        index = 1,
-                        lastIndex = if (hasCustomGroups) 2 else 1,
+                        index = nextIndex++,
+                        lastIndex = lastIndex,
                         modifier = Modifier.clickable {
                             scope.launch {
                                 repo.deleteOverride(componentKey)
@@ -266,8 +269,8 @@ fun CustomizeIconView(
                     val openDialogCustom = remember { mutableStateOf(false) }
                     PreferenceItem(
                         title = stringResource(R.string.app_categorization_tabs),
-                        index = 2,
-                        lastIndex = 2,
+                        index = nextIndex++,
+                        lastIndex = lastIndex,
                         modifier = Modifier.clickable {
                             openDialogCustom.value = true
                         }

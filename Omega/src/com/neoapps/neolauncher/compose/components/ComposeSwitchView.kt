@@ -59,7 +59,7 @@ fun ComposeSwitchView(
     ListItem(
         modifier = modifier
             .fillMaxWidth(),
-        shapes = ListItemDefaults.shapes(GroupItemShape(index, lastIndex - 1)),
+        shapes = ListItemDefaults.shapes(GroupItemShape(index, lastIndex)),
         enabled = isEnabled,
         onClick = {
             check(!checked)
