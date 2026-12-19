@@ -103,7 +103,7 @@ fun SearchProviderDialogUI(
                 supportingText = { Text(text = stringResource(id = R.string.search_provider_url_hint)) },
                 colors = OutlinedTextFieldDefaults.colors(
                     errorBorderColor = MaterialTheme.colorScheme.errorContainer,
-                    errorSupportingTextColor = MaterialTheme.colorScheme.errorContainer,
+                    errorSupportingTextColor = MaterialTheme.colorScheme.onErrorContainer,
                 ),
                 isError = !searchUrlValidity.value,
                 modifier = Modifier.fillMaxWidth()
@@ -115,7 +115,7 @@ fun SearchProviderDialogUI(
                 supportingText = { Text(text = stringResource(id = R.string.search_provider_url_hint)) },
                 colors = OutlinedTextFieldDefaults.colors(
                     errorBorderColor = MaterialTheme.colorScheme.errorContainer,
-                    errorSupportingTextColor = MaterialTheme.colorScheme.errorContainer,
+                    errorSupportingTextColor = MaterialTheme.colorScheme.onErrorContainer,
                 ),
                 isError = !suggestionUrlValidity.value,
                 modifier = Modifier.fillMaxWidth()
