@@ -72,6 +72,7 @@ import com.neoapps.neolauncher.compose.pages.ColorSelectionDialog
 import com.neoapps.neolauncher.flowerpot.Flowerpot
 import com.neoapps.neolauncher.groups.AppGroupsManager
 import com.neoapps.neolauncher.groups.category.DrawerGroup
+import com.neoapps.neolauncher.groups.category.ExclusionScope
 import com.neoapps.neolauncher.groups.category.GroupId
 import com.neoapps.neolauncher.groups.category.GroupKind
 import com.neoapps.neolauncher.groups.category.Presentation
@@ -425,6 +426,11 @@ fun EditGroupBottomSheet(
                             else group.members,
                             hideMembers = if (group.kind == GroupKind.MANUAL) isHidden
                             else group.hideMembers,
+                            exclusionScope = if (group.kind == GroupKind.MANUAL && group.isPage) {
+                                if (isHidden) ExclusionScope.GLOBAL else ExclusionScope.PAGE
+                            } else {
+                                group.exclusionScope
+                            },
                             containerId = if (group.isCard) containerId else group.containerId,
                         )
                         if (isNew) store.add(updated) else store.update(updated)
