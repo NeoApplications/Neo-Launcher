@@ -31,7 +31,6 @@ allprojects {
             defaultConfig {
                 minSdk = 26
                 targetSdk = 37
-                multiDexEnabled = true
                 vectorDrawables.useSupportLibrary = true
             }
             compileOptions {
@@ -45,7 +44,6 @@ allprojects {
 
             defaultConfig {
                 minSdk = 26
-                multiDexEnabled = true
                 vectorDrawables.useSupportLibrary = true
             }
             compileOptions {
