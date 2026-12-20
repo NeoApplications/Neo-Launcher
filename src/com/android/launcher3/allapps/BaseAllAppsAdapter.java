@@ -31,7 +31,6 @@ import android.view.View.OnFocusChangeListener;
 import android.view.View.OnLongClickListener;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
@@ -46,6 +45,7 @@ import com.android.launcher3.folder.FolderIcon;
 import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.popup.PopupContainerWithArrow;
 import com.android.launcher3.views.ActivityContext;
+import com.neoapps.neolauncher.allapps.search.SearchSuggestionView;
 import com.neoapps.neolauncher.data.models.SearchProvider;
 import com.neoapps.neolauncher.groups.DrawerFolderItem;
 import com.neoapps.neolauncher.groups.category.DrawerFolderInfo;
@@ -118,6 +118,8 @@ public abstract class BaseAllAppsAdapter
         public SectionDecorationInfo decorationInfo = null;
         public DrawerFolderItem folderItem = null;
         public String suggestion;
+        public int suggestionIndex;
+        public int suggestionLastIndex;
         public String sectionHeader;
 
         public AdapterItem(int viewType) {
@@ -139,9 +141,10 @@ public abstract class BaseAllAppsAdapter
             return item;
         }
 
-        public static AdapterItem asSearchSuggestion(int pos, String suggestion) {
+        public static AdapterItem asSearchSuggestion(int pos, int lastIndex, String suggestion) {
             AdapterItem item = new AdapterItem(VIEW_TYPE_SEARCH_SUGGESTION);
-            item.rowIndex = pos;
+            item.suggestionIndex = pos;
+            item.suggestionLastIndex = lastIndex;
             item.suggestion = suggestion;
             return item;
         }
@@ -191,7 +194,9 @@ public abstract class BaseAllAppsAdapter
                 return folderItem.getInfo().id == other.folderItem.getInfo().id;
             }
             if (viewType == VIEW_TYPE_SEARCH_SUGGESTION) {
-                return java.util.Objects.equals(suggestion, other.suggestion);
+                return java.util.Objects.equals(suggestion, other.suggestion)
+                        && suggestionIndex == other.suggestionIndex
+                        && suggestionLastIndex == other.suggestionLastIndex;
             }
             if (viewType == VIEW_TYPE_SECTION_HEADER) {
                 return java.util.Objects.equals(sectionHeader, other.sectionHeader);
@@ -211,7 +216,9 @@ public abstract class BaseAllAppsAdapter
                 return folderItem == other.folderItem;
             }
             if (viewType == VIEW_TYPE_SEARCH_SUGGESTION) {
-                return java.util.Objects.equals(suggestion, other.suggestion);
+                return java.util.Objects.equals(suggestion, other.suggestion)
+                        && suggestionIndex == other.suggestionIndex
+                        && suggestionLastIndex == other.suggestionLastIndex;
             }
             if (viewType == VIEW_TYPE_SECTION_HEADER) {
                 return java.util.Objects.equals(sectionHeader, other.sectionHeader);
@@ -309,7 +316,7 @@ public abstract class BaseAllAppsAdapter
                 return new ViewHolder(mLayoutInflater.inflate(R.layout.all_apps_empty_search,
                         parent, false));
             case VIEW_TYPE_SEARCH_SUGGESTION:
-                return new ViewHolder(mLayoutInflater.inflate(R.layout.all_apps_search_suggestion, parent, false));
+                return new ViewHolder(new SearchSuggestionView(mActivityContext.asContext()));
 
             case VIEW_TYPE_SECTION_HEADER:
                 return new ViewHolder(mLayoutInflater.inflate(R.layout.all_apps_search_section, parent, false));
@@ -401,17 +408,17 @@ public abstract class BaseAllAppsAdapter
                 container.addView(folderIcon);
                 break;
             case VIEW_TYPE_SEARCH_SUGGESTION:
-                ViewGroup searchItem = (ViewGroup) holder.itemView;
-                TextView textView = searchItem.findViewById(R.id.suggestion);
-                String suggestion = mApps.getAdapterItems().get(position).suggestion;
-                textView.setText(suggestion);
-
+                AdapterItem item = mApps.getAdapterItems().get(position);
+                SearchSuggestionView searchItem = (SearchSuggestionView) holder.itemView;
+                String suggestion = item.suggestion;
                 SearchProvider provider = getSearchProvider();
-                ((ImageView) searchItem.findViewById(android.R.id.icon)).setImageResource(provider.getDisplayIconId());
-                searchItem.setOnClickListener(v -> {
-                    provider.openResults(mActivityContext.asContext(), suggestion);
-
-                });
+                searchItem.bind(
+                        suggestion != null ? suggestion : "",
+                        item.suggestionIndex,
+                        item.suggestionLastIndex,
+                        provider.getDisplayIconId(),
+                        () -> provider.openResults(mActivityContext.asContext(), suggestion)
+                );
                 break;
 
             case VIEW_TYPE_SECTION_HEADER:

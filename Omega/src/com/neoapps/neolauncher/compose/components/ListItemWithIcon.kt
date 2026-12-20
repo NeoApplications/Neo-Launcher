@@ -53,7 +53,7 @@ import com.neoapps.neolauncher.theme.GroupItemShape
 fun ListItemWithIcon(
     modifier: Modifier = Modifier,
     title: String,
-    summary: String = "",
+    summary: String? = null,
     icon: (@Composable () -> Unit)? = null,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.contentColorFor(containerColor),
@@ -63,6 +63,16 @@ fun ListItemWithIcon(
     onLongClick: () -> Unit = { },
     onClick: () -> Unit = { },
 ) {
+    val supporting: (@Composable () -> Unit)? =
+        if (!summary.isNullOrBlank()) {
+            {
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        } else null
+
     ListItem(
         modifier = modifier,
         leadingContent = startIcon,
@@ -76,14 +86,7 @@ fun ListItemWithIcon(
                 style = MaterialTheme.typography.titleMedium
             )
         },
-        supportingContent = {
-            if (summary.isNotEmpty()) {
-                Text(
-                    text = summary,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        },
+        supportingContent = supporting,
         trailingContent = icon,
         colors = ListItemDefaults.colors(
             containerColor = containerColor,

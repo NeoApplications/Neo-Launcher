@@ -354,8 +354,10 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
             if (hasSuggestions()) {
                 mAdapterItems.add(AdapterItem.asAllAppsDivider(position++));
                 mAdapterItems.add(AdapterItem.asSectionHeader(position++, mActivityContext.asContext().getString(R.string.section_web)));
+                int index = 0;
+                int lastIndex = mSearchSuggestions.size() - 1;
                 for (String suggestion : mSearchSuggestions) {
-                    mAdapterItems.add(AdapterItem.asSearchSuggestion(position++, suggestion));
+                    mAdapterItems.add(AdapterItem.asSearchSuggestion(index++, lastIndex, suggestion));
                 }
             }
         } else {
