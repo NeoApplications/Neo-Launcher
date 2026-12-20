@@ -197,6 +197,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     private AllAppsTransitionController mAllAppsTransitionController;
     private final AllAppsTabsController<BaseActivity> tabController;
     private final NeoPrefs prefs;
+    private List<String> mSearchSuggestions;
 
     public ActivityAllAppsContainerView(Context context) {
         this(context, null);
@@ -396,6 +397,33 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         }
     }
 
+    public boolean setSearchSuggestions(List<String> suggestions) {
+        boolean changed = getSearchResultList().setSearchSuggestions(suggestions);
+        if (mSearchRecyclerView != null && mSearchRecyclerView.mApps != null) {
+            changed |= mSearchRecyclerView.mApps.setSearchSuggestions(suggestions);
+        }
+        if (!java.util.Objects.equals(mSearchSuggestions, suggestions)) {
+            mSearchSuggestions = suggestions;
+            changed = true;
+        }
+        return changed;
+    }
+
+    public void setLastSearchQuery(String query) {
+        if (mUsingTabs) {
+            mIsSearching = true;
+            rebindAdapters(false); // hide tabs
+        }
+        mHeader.setFloatingRowsCollapsed(true);
+    }
+
+    public void onSearchResultsChanged() {
+        for (ActivityAllAppsContainerView<?>.AdapterHolder adapterHolder : mAH) {
+            if (adapterHolder.mRecyclerView != null) {
+                adapterHolder.mRecyclerView.onSearchResultsChanged();
+            }
+        }
+    }
     /**
      * Sets results list for search.
      *

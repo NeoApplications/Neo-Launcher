@@ -61,6 +61,7 @@ fun SearchPrefsPage() {
     val searchPrefs = listOf(
         prefs.searchDrawerEnabled,
         prefs.searchFuzzy,
+        prefs.searchGlobal,
         prefs.searchProvidersEdit,
         prefs.searchHiddenApps
     )

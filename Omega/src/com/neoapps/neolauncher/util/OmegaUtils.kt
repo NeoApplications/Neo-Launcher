@@ -269,6 +269,28 @@ fun getAllAppsScrimColor(context: Context): Int {
     return ColorUtils.setAlphaComponent(scrimColor, alpha)
 }
 
+
+fun openURLinBrowser(context: Context, url: String?) {
+    openURLinBrowser(context, url, null, null)
+}
+
+fun openURLinBrowser(context: Context, url: String?, sourceBounds: Rect?, options: Bundle?) {
+    try {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        if (context !is AppCompatActivity) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        intent.sourceBounds = sourceBounds
+        if (options == null) {
+            context.startActivity(intent)
+        } else {
+            context.startActivity(intent, options)
+        }
+    } catch (exc: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.error_no_browser, Toast.LENGTH_SHORT).show()
+    }
+}
+
 fun overrideAllAppsTextColor(textView: TextView) {
     val context = textView.context
     val opacity = context.prefs.drawerBackgroundOpacity.getValue()

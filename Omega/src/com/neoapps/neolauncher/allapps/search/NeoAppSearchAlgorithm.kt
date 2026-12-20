@@ -16,6 +16,14 @@ import com.neoapps.neolauncher.launcher
 import com.neoapps.neolauncher.preferences.NeoPrefs
 import com.neoapps.neolauncher.search.SearchProviderController
 import com.neoapps.neolauncher.util.prefs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import me.xdrop.fuzzywuzzy.FuzzySearch
 import me.xdrop.fuzzywuzzy.algorithms.WeightedRatio
 import java.util.Locale
@@ -25,6 +33,11 @@ class NeoAppSearchAlgorithm(val context: Context, addNoResultsMessage: Boolean) 
 
     private val prefs = context.prefs
     private var searchHiddenAppsEnable = false
+    private val searchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var suggestionJob: Job? = null
+
+    @Volatile
+    private var currentQuery: String? = null
 
     init {
         prefs.searchHiddenApps.flow().asLiveData().observeForever {
@@ -34,25 +47,52 @@ class NeoAppSearchAlgorithm(val context: Context, addNoResultsMessage: Boolean) 
 
     override fun destroy() {
         super.destroy()
+        searchScope.cancel()
         prefs.searchHiddenApps.flow().asLiveData().removeObserver {
             searchHiddenAppsEnable = false
         }
     }
 
+    override fun cancel(interruptActiveRequests: Boolean) {
+        super.cancel(interruptActiveRequests)
+        suggestionJob?.cancel()
+        if (interruptActiveRequests) {
+            currentQuery = null
+        }
+    }
+
     override fun doSearch(query: String, callback: SearchCallback<AdapterItem>?) {
         Log.d("NeoAppSearchAlgorithm", "doSearch: $query")
-        Launcher.getLauncher(context).model.enqueueModelUpdateTask { taskController: ModelTaskController?, dataModel: BgDataModel?, apps: AllAppsList? ->
+        currentQuery = query
+        suggestionJob?.cancel()
+        val searchGlobal = prefs.searchGlobal.getValue()
+
+        Launcher.getLauncher(context).model.enqueueModelUpdateTask { _: ModelTaskController?, _: BgDataModel?, apps: AllAppsList? ->
             val result = getSearchResult(apps!!.data, query)
-            var suggestions: ArrayList<String> = arrayListOf()
             if (mAddNoResultsMessage && result.isEmpty()) {
                 result.add(getEmptyMessageAdapterItem(query))
             }
-            mResultHandler.post(Runnable { callback!!.onSearchResult(query, result, suggestions) })
-            if (callback!!.showWebResults()) {
-                suggestions = getSuggestions(query)
-                callback.setShowWebResults(false)
+            mResultHandler.post {
+                if (currentQuery == query) {
+                    val initialSuggestions = if (searchGlobal) null else arrayListOf<String>()
+                    callback?.onSearchResult(query, result, initialSuggestions)
+                }
             }
-            mResultHandler.post(Runnable { callback.onSearchResult(query, result, suggestions) })
+        }
+
+        if (searchGlobal) {
+            suggestionJob = searchScope.launch {
+                delay(80)
+                val suggestions = fetchSuggestions(query)
+                if (isActive && currentQuery == query) {
+                    mResultHandler.post {
+                        if (currentQuery == query) {
+                            callback?.setShowWebResults(true)
+                            callback?.onSearchResult(query, null, suggestions)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -128,14 +168,16 @@ class NeoAppSearchAlgorithm(val context: Context, addNoResultsMessage: Boolean) 
         return result
     }
 
-    private fun getSuggestions(query: String): ArrayList<String> {
+    private suspend fun fetchSuggestions(query: String): ArrayList<String> {
         if (!NeoPrefs.getInstance().searchGlobal.getValue()) {
             return arrayListOf()
         }
         val provider = SearchProviderController
             .getInstance(context).activeSearchProvider
         return if (!provider.suggestionUrl.isNullOrEmpty()) {
-            provider.getSuggestions(query)
-        } else arrayListOf()
+            provider.fetchSuggestions(query)
+        } else {
+            arrayListOf()
+        }
     }
 }

@@ -122,6 +122,7 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
     private final NeoPrefs prefs;
     private List<DrawerFolderInfo> mFolderInfos = java.util.Collections.emptyList();
     private Set<ComponentKey> mExcludedComponents = java.util.Collections.emptySet();
+    private List<String> mSearchSuggestions;
 
     public void setFolderInfos(@Nullable List<DrawerFolderInfo> folderInfos) {
         List<DrawerFolderInfo> infos = folderInfos == null
@@ -241,6 +242,13 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
     }
 
     /**
+     * Returns whether there are suggestions.
+     */
+    public boolean hasSuggestions() {
+        return mSearchSuggestions != null && !mSearchSuggestions.isEmpty();
+    }
+
+    /**
      * Sets results list for search
      */
     public boolean setSearchResults(ArrayList<AdapterItem> results) {
@@ -254,6 +262,17 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
         updateAdapterItems();
         return true;
     }
+
+
+    public boolean setSearchSuggestions(List<String> suggestions) {
+        if (!Objects.equals(mSearchSuggestions, suggestions)) {
+            mSearchSuggestions = suggestions;
+            updateAdapterItems();
+            return true;
+        }
+        return false;
+    }
+
 
     /**
      * Updates internals when the set of apps are updated.
@@ -326,13 +345,20 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
         Log.d(TAG, "Clearing FastScrollerSections.");
         mAdapterItems.clear();
         mAccessibilityResultsCount = 0;
+        int position = 0;
 
         // Recreate the filtered and sectioned apps (for convenience for the grid layout) from the
         // ordered set of sections
         if (hasSearchResults()) {
             mAdapterItems.addAll(mSearchResults);
+            if (hasSuggestions()) {
+                mAdapterItems.add(AdapterItem.asAllAppsDivider(position++));
+                mAdapterItems.add(AdapterItem.asSectionHeader(position++, mActivityContext.asContext().getString(R.string.section_web)));
+                for (String suggestion : mSearchSuggestions) {
+                    mAdapterItems.add(AdapterItem.asSearchSuggestion(position++, suggestion));
+                }
+            }
         } else {
-            int position = 0;
             boolean addApps = true;
             if (mWorkProviderManager != null) {
                 position += mWorkProviderManager.addWorkItems(mAdapterItems);

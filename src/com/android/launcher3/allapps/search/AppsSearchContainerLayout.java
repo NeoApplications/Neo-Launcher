@@ -173,6 +173,24 @@ public class AppsSearchContainerLayout extends ExtendedEditText
     }
 
     @Override
+    public void onSearchResult(String query, ArrayList<AdapterItem> items, ArrayList<String> suggestions) {
+        if (items != null) {
+            mAppsView.setSearchResults(items);
+        }
+        if (suggestions != null) {
+            mAppsView.setSearchSuggestions(suggestions);
+        }
+        if (items != null || suggestions != null) {
+            notifyResultChanged();
+            mAppsView.setLastSearchQuery(query);
+        }
+    }
+
+    private void notifyResultChanged() {
+        mAppsView.onSearchResultsChanged();
+    }
+
+    @Override
     public void clearSearchResult() {
         // Clear the search query
         mSearchQueryBuilder.clear();

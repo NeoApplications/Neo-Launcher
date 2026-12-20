@@ -1,16 +1,25 @@
 package com.neoapps.neolauncher.data.models
 
 import android.content.Context
+import android.net.Uri
 import android.util.Log
 import androidx.annotation.DrawableRes
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.android.launcher3.R
+import com.neoapps.neolauncher.util.openURLinBrowser
 import com.neoapps.neolauncher.util.toArrayList
+import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import org.json.JSONArray
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
 
 @Entity
 data class SearchProvider(
@@ -28,31 +37,70 @@ data class SearchProvider(
     val displayIconId: Int
         get() = defaultProviders.firstOrNull { it.name == name }?.iconId ?: iconId
 
-    fun getSuggestions(query: String): ArrayList<String> {
-        val client = OkHttpClient()
-        if (suggestionUrl == null) return arrayListOf()
-        if (query.isEmpty()) return arrayListOf()
-        val request = Request.Builder()
-            .url(suggestionUrl.format(query))
-            .build()
-        try {
-            val response = client.newCall(request).execute()
-            val result = JSONArray(response.body.string())
-                .getJSONArray(1)
-                .toArrayList<String>()
-                .take(MAX_SUGGESTIONS)
-            response.close()
-            Log.d("WebSearchProvider", "Websearch Query: $query")
-            return result as ArrayList
-        } catch (ex: Exception) {
-            Log.e("WebSearchProvider", ex.message ?: "", ex)
+    open fun openResults(context: Context, query: String) {
+        if (searchUrl.isNotEmpty()) {
+            openURLinBrowser(context, searchUrl.format(Uri.encode(query)))
         }
+    }
 
-        return arrayListOf()
+    suspend fun fetchSuggestions(query: String): ArrayList<String> {
+        val request = getSuggestionsRequest(query) ?: return arrayListOf()
+        return suspendCancellableCoroutine { continuation ->
+            val call = httpClient.newCall(request)
+            continuation.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : Callback {
+                override fun onFailure(call: Call, e: IOException) {
+                    if (!call.isCanceled()) {
+                        Log.e("WebSearchProvider", e.message ?: "", e)
+                    }
+                    if (continuation.isActive) {
+                        continuation.resume(arrayListOf())
+                    }
+                }
+
+                override fun onResponse(call: Call, response: Response) {
+                    response.use {
+                        val result = try {
+                            parseSuggestions(it, query)
+                        } catch (ex: Exception) {
+                            Log.e("WebSearchProvider", ex.message ?: "", ex)
+                            arrayListOf()
+                        }
+                        if (continuation.isActive) {
+                            continuation.resume(result)
+                        }
+                    }
+                }
+            })
+        }
+    }
+
+    private fun getSuggestionsRequest(query: String): Request? {
+        if (suggestionUrl.isNullOrEmpty() || query.isEmpty()) return null
+        return Request.Builder()
+            .url(suggestionUrl.format(Uri.encode(query)))
+            .build()
+    }
+
+    private fun parseSuggestions(response: Response, query: String): ArrayList<String> {
+        val body = response.body.string()
+        val result = JSONArray(body)
+            .getJSONArray(1)
+            .toArrayList<String>()
+            .take(MAX_SUGGESTIONS)
+        Log.d("WebSearchProvider", "Websearch Query: $query")
+        return result as ArrayList
     }
 
     companion object {
         const val MAX_SUGGESTIONS = 5
+
+        private val httpClient: OkHttpClient by lazy {
+            OkHttpClient.Builder()
+                .connectTimeout(3, TimeUnit.SECONDS)
+                .readTimeout(3, TimeUnit.SECONDS)
+                .build()
+        }
 
         fun offlineSearchProvider(context: Context) = SearchProvider(
             id = 1,

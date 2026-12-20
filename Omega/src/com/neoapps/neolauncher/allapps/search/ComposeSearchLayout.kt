@@ -293,11 +293,16 @@ open class ComposeSearchLayout(context: Context, attrs: AttributeSet? = null) :
     ) {
         if (items != null) {
             mAppsView?.setSearchResults(items)
+            mAppsView?.onSearchResultsChanged()
+        }
+        if (suggestion != null) {
+            mAppsView?.setSearchSuggestions(suggestion)
         }
     }
 
     override fun clearSearchResult() {
         mAppsView?.setSearchResults(null)
+        mAppsView?.setSearchSuggestions(null)
         query.value = ""
         mAppsView?.onClearSearchResult()
     }

@@ -50,20 +50,16 @@ public interface SearchCallback<T> {
     default void onSearchResult(String query, ArrayList<T> items, ArrayList<String> suggestions) {
     }
 
-    ;
-
     /**
      * Called when the search results should be cleared.
      */
     void clearSearchResult();
 
     default boolean showWebResults() {
-        return false;
+        return true;
     }
 
     default void setShowWebResults(boolean showWebResults) {
     }
-
-    ;
 }
 

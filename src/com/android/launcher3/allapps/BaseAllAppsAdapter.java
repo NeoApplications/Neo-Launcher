@@ -31,6 +31,7 @@ import android.view.View.OnFocusChangeListener;
 import android.view.View.OnLongClickListener;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
@@ -45,8 +46,10 @@ import com.android.launcher3.folder.FolderIcon;
 import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.popup.PopupContainerWithArrow;
 import com.android.launcher3.views.ActivityContext;
+import com.neoapps.neolauncher.data.models.SearchProvider;
 import com.neoapps.neolauncher.groups.DrawerFolderItem;
 import com.neoapps.neolauncher.groups.category.DrawerFolderInfo;
+import com.neoapps.neolauncher.search.SearchProviderController;
 
 /**
  * Adapter for all the apps.
@@ -70,6 +73,8 @@ public abstract class BaseAllAppsAdapter
     public static final int VIEW_TYPE_BOTTOM_VIEW_TO_SCROLL_TO = 1 << 8;
     public static final int VIEW_TYPE_PRIVATE_SPACE_APP_ICON = 1 << 9;
     public static final int VIEW_TYPE_FOLDER = 1 << 10;
+    public static final int VIEW_TYPE_SECTION_HEADER = 1 << 11;
+    public static final int VIEW_TYPE_SEARCH_SUGGESTION = 1 << 12;
 
     // Common view type masks
     public static final int VIEW_TYPE_MASK_DIVIDER = VIEW_TYPE_ALL_APPS_DIVIDER;
@@ -112,6 +117,9 @@ public abstract class BaseAllAppsAdapter
         // Private App Decorator
         public SectionDecorationInfo decorationInfo = null;
         public DrawerFolderItem folderItem = null;
+        public String suggestion;
+        public String sectionHeader;
+
         public AdapterItem(int viewType) {
             this.viewType = viewType;
         }
@@ -131,6 +139,28 @@ public abstract class BaseAllAppsAdapter
             return item;
         }
 
+        public static AdapterItem asSearchSuggestion(int pos, String suggestion) {
+            AdapterItem item = new AdapterItem(VIEW_TYPE_SEARCH_SUGGESTION);
+            item.rowIndex = pos;
+            item.suggestion = suggestion;
+            return item;
+        }
+
+        public static AdapterItem asSectionHeader(int pos, String sectionHeader) {
+            AdapterItem item = new AdapterItem(VIEW_TYPE_SECTION_HEADER);
+            item.rowIndex = pos;
+            item.sectionHeader = sectionHeader;
+            return item;
+        }
+
+        /**
+         * Factory method for a dividerView in AllAppsSearch
+         */
+        public static AdapterItem asAllAppsDivider(int pos) {
+            AdapterItem item = new AdapterItem(VIEW_TYPE_ALL_APPS_DIVIDER);
+            item.rowIndex = pos;
+            return item;
+        }
         public static AdapterItem asAppWithDecorationInfo(AppInfo appInfo,
                                                           SectionDecorationInfo decorationInfo, boolean isPrivateSpaceApp) {
             AdapterItem item = new AdapterItem(isPrivateSpaceApp ? VIEW_TYPE_PRIVATE_SPACE_APP_ICON
@@ -160,6 +190,12 @@ public abstract class BaseAllAppsAdapter
             if (folderItem != null && other.folderItem != null) {
                 return folderItem.getInfo().id == other.folderItem.getInfo().id;
             }
+            if (viewType == VIEW_TYPE_SEARCH_SUGGESTION) {
+                return java.util.Objects.equals(suggestion, other.suggestion);
+            }
+            if (viewType == VIEW_TYPE_SECTION_HEADER) {
+                return java.util.Objects.equals(sectionHeader, other.sectionHeader);
+            }
             return itemInfo == null && other.itemInfo == null && folderItem == null && other.folderItem == null;
         }
 
@@ -173,6 +209,12 @@ public abstract class BaseAllAppsAdapter
             }
             if (folderItem != null && other.folderItem != null) {
                 return folderItem == other.folderItem;
+            }
+            if (viewType == VIEW_TYPE_SEARCH_SUGGESTION) {
+                return java.util.Objects.equals(suggestion, other.suggestion);
+            }
+            if (viewType == VIEW_TYPE_SECTION_HEADER) {
+                return java.util.Objects.equals(sectionHeader, other.sectionHeader);
             }
             return itemInfo == null && other.itemInfo == null && folderItem == null && other.folderItem == null;
         }
@@ -266,6 +308,11 @@ public abstract class BaseAllAppsAdapter
             case VIEW_TYPE_EMPTY_SEARCH:
                 return new ViewHolder(mLayoutInflater.inflate(R.layout.all_apps_empty_search,
                         parent, false));
+            case VIEW_TYPE_SEARCH_SUGGESTION:
+                return new ViewHolder(mLayoutInflater.inflate(R.layout.all_apps_search_suggestion, parent, false));
+
+            case VIEW_TYPE_SECTION_HEADER:
+                return new ViewHolder(mLayoutInflater.inflate(R.layout.all_apps_search_section, parent, false));
             case VIEW_TYPE_ALL_APPS_DIVIDER, VIEW_TYPE_PRIVATE_SPACE_SYS_APPS_DIVIDER:
                 return new ViewHolder(mLayoutInflater.inflate(
                         R.layout.private_space_divider, parent, false));
@@ -353,6 +400,28 @@ public abstract class BaseAllAppsAdapter
                 container.removeAllViews();
                 container.addView(folderIcon);
                 break;
+            case VIEW_TYPE_SEARCH_SUGGESTION:
+                ViewGroup searchItem = (ViewGroup) holder.itemView;
+                TextView textView = searchItem.findViewById(R.id.suggestion);
+                String suggestion = mApps.getAdapterItems().get(position).suggestion;
+                textView.setText(suggestion);
+
+                SearchProvider provider = getSearchProvider();
+                ((ImageView) searchItem.findViewById(android.R.id.icon)).setImageResource(provider.getDisplayIconId());
+                searchItem.setOnClickListener(v -> {
+                    provider.openResults(mActivityContext.asContext(), suggestion);
+
+                });
+                break;
+
+            case VIEW_TYPE_SECTION_HEADER:
+                container = (ViewGroup) holder.itemView;
+                TextView sectionTitle = container.findViewById(R.id.section_header);
+                String title = mApps.getAdapterItems().get(position).sectionHeader;
+                sectionTitle.setText(title);
+
+                break;
+
             case VIEW_TYPE_PRIVATE_SPACE_HEADER:
                 RelativeLayout psHeaderLayout = holder.itemView.findViewById(
                         R.id.ps_header_layout);
@@ -424,4 +493,7 @@ public abstract class BaseAllAppsAdapter
         return (viewType & viewTypeMask) != 0;
     }
 
+    private SearchProvider getSearchProvider() {
+        return SearchProviderController.Companion.getInstance(mActivityContext.asContext()).getActiveSearchProvider();
+    }
 }
