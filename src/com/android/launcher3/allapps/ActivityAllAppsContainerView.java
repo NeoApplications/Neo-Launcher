@@ -374,7 +374,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         rebindAdapters(mUsingTabs);
         View categoriesBar = findViewById(R.id.categories_bar);
         if (categoriesBar != null) {
-            categoriesBar.setVisibility(prefs.getDrawerLayout().getValue() == LAYOUT_CATEGORIES ? INVISIBLE : GONE);
+            categoriesBar.setVisibility(prefs.getDrawerLayout().getValue() == LAYOUT_CATEGORIES ? VISIBLE : GONE);
         }
     }
 
