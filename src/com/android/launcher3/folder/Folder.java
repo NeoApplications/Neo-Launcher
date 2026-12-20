@@ -138,7 +138,7 @@ import java.util.stream.Stream;
 public class Folder extends AbstractFloatingView implements ClipPathView, DragSource,
         View.OnLongClickListener, DropTarget, TextView.OnEditorActionListener,
         View.OnFocusChangeListener, DragListener, ExtendedEditText.OnBackKeyListener,
-        LauncherBindableItemsContainer {
+        LauncherBindableItemsContainer, KeyboardInsetAnimationCallback.KeyboardInsetListener {
     private static final String TAG = "Launcher.Folder";
     private static final boolean DEBUG = false;
 
@@ -576,6 +576,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         showLabelSuggestions();
         mFolderName.setHint("");
         mIsEditingName = true;
+        requestApplyInsets();
     }
 
     @Override
@@ -625,18 +626,32 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     public WindowInsets onApplyWindowInsets(WindowInsets windowInsets) {
         this.setTranslationY(0);
 
-        if (windowInsets.isVisible(WindowInsets.Type.ime())) {
+        if (!prefs.getDesktopFolderFullScreen().getValue()) {
             Insets keyboardInsets = windowInsets.getInsets(WindowInsets.Type.ime());
-            int folderHeightFromBottom = getHeightFromBottom();
+            if (windowInsets.isVisible(WindowInsets.Type.ime()) || keyboardInsets.bottom > 0) {
+                int folderHeightFromBottom = getHeightFromBottom();
 
-            if (keyboardInsets.bottom > folderHeightFromBottom) {
-                // Translate this folder above the keyboard, then add the folder name's padding
-                this.setTranslationY(folderHeightFromBottom - keyboardInsets.bottom
-                        - mFolderName.getPaddingBottom());
+                if (keyboardInsets.bottom > folderHeightFromBottom) {
+                    // Translate this folder above the keyboard, then add the folder name's padding
+                    this.setTranslationY(folderHeightFromBottom - keyboardInsets.bottom
+                            - mFolderName.getPaddingBottom());
+                }
             }
         }
 
         return windowInsets;
+    }
+
+    @Override
+    public void onTranslationStart() {
+    }
+
+    @Override
+    public void onTranslationEnd() {
+        WindowInsets rootInsets = getRootWindowInsets();
+        if (rootInsets != null) {
+            onApplyWindowInsets(rootInsets);
+        }
     }
 
     public FolderIcon getFolderIcon() {
@@ -655,6 +670,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         requestFocus();
         super.onAttachedToWindow();
         mFolderName.addOnFocusChangeListener(this);
+        requestApplyInsets();
     }
 
     @Override
@@ -2253,8 +2269,10 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     /** Returns the height of the current folder's bottom edge from the bottom of the screen. */
     private int getHeightFromBottom() {
         BaseDragLayer.LayoutParams layoutParams = (BaseDragLayer.LayoutParams) getLayoutParams();
-        int folderBottomPx = layoutParams.y + layoutParams.height;
-        int windowBottomPx = mActivityContext.getDeviceProfile().getDeviceProperties().getHeightPx();
+        int folderBottomPx = getHeight() > 0 ? getBottom() : (layoutParams.y + layoutParams.height);
+        int windowBottomPx = (getParent() instanceof View parent && parent.getHeight() > 0)
+                ? parent.getHeight()
+                : mActivityContext.getDeviceProfile().getDeviceProperties().getHeightPx();
 
         return windowBottomPx - folderBottomPx;
     }
