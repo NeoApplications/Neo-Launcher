@@ -43,10 +43,10 @@ import com.neoapps.neolauncher.wallpaper.WallpaperManagerCompat
 
 @Composable
 fun OmegaAppTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    val darkTheme = context.isDarkTheme
     val neoTheme by context.prefs.profileNeoTheme.getState()
 
     val staticColorScheme = rememberDynamicColorScheme(
