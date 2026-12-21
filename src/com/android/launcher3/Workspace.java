@@ -2090,6 +2090,16 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             if (btv.isDisplaySearchResult()) {
                 dragOptions.preDragEndScale = (float) mAllAppsIconSize / btv.getIconSize();
             }
+        } else if (Flags.homeScreenEditImprovements() && child instanceof FolderIcon folderIcon
+                && !dragOptions.isAccessibleDrag
+                && folderIcon.mInfo.isCoverMode()
+                && folderIcon.getCoverInfo() != null
+                && folderIcon.getFolderName().getTag() instanceof ItemInfo) {
+            Popup popup = mLauncher.getPopupControllerForAppIcons()
+                    .show(folderIcon.getFolderName());
+            if (popup != null) {
+                dragOptions.preDragCondition = popup.createPreDragCondition();
+            }
         } else if (Flags.homeScreenEditImprovements() && child instanceof Poppable
                 && !dragOptions.isAccessibleDrag) {
             Popup popup = mLauncher.getPopupControllerForHomeScreenItems()

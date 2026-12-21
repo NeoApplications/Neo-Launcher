@@ -632,6 +632,12 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
+        if (mInfo != null && isCustomIcon && mInfo.isCoverMode()) {
+            Drawable[] drawables = mFolderName.getCompoundDrawables();
+            if (drawables != null && drawables.length > 1 && drawables[1] != null) {
+                mFolderName.setCompoundDrawables(null, null, null, null);
+            }
+        }
         super.dispatchDraw(canvas);
 
         if (!mBackgroundIsVisible) return;
