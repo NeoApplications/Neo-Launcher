@@ -115,6 +115,8 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
 
     private final GradientDrawable mRoundedTop;
     private final GradientDrawable mRoundedBottom;
+    private final GradientDrawable mRoundedMiddle;
+    private final GradientDrawable mRoundedAlone;
 
     private RunnableList mOnCloseCallbacks = new RunnableList();
 
@@ -161,6 +163,15 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
         mRoundedBottom.setCornerRadii(new float[]{smallerRadius, smallerRadius, smallerRadius,
                 smallerRadius, mOutlineRadius, mOutlineRadius, mOutlineRadius, mOutlineRadius});
 
+        mRoundedMiddle = new GradientDrawable();
+        mRoundedMiddle.setColor(popupPrimaryColor);
+        mRoundedMiddle.setCornerRadii(new float[]{smallerRadius, smallerRadius, smallerRadius,
+                smallerRadius, smallerRadius, smallerRadius, smallerRadius, smallerRadius});
+
+        mRoundedAlone = new GradientDrawable();
+        mRoundedAlone.setColor(popupPrimaryColor);
+        mRoundedAlone.setCornerRadii(new float[]{mOutlineRadius, mOutlineRadius, mOutlineRadius,
+                mOutlineRadius, mOutlineRadius, mOutlineRadius, mOutlineRadius, mOutlineRadius});
         mIterateChildrenTag = getContext().getString(R.string.popup_container_iterate_children);
 
         if (mActivityContext.canUseMultipleShadesForPopup()) {
@@ -213,7 +224,14 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
      * Set the margins and radius of backgrounds after views are properly ordered.
      */
     public void assignMarginsAndBackgrounds(ViewGroup viewGroup) {
-        assignMarginsAndBackgrounds(viewGroup, Color.TRANSPARENT);
+        assignMarginsAndBackgrounds(viewGroup, mColors[0]);
+        // last shortcut doesn't need bottom margin
+        final int count = viewGroup.getChildCount() - 1;
+        for (int i = 0; i < count; i++) {
+            // These are shortcuts and not shortcut containers, but they still need bottom margin
+            MarginLayoutParams mlp = (MarginLayoutParams) viewGroup.getChildAt(i).getLayoutParams();
+            mlp.bottomMargin = mChildContainerMargin;
+        }
     }
 
     /**
@@ -236,13 +254,14 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
             }
         }
 
+        int numVisibleChild = 0;
         int numVisibleShortcut = 0;
         View lastView = null;
         AnimatorSet colorAnimator = new AnimatorSet();
         for (int i = 0; i < count; i++) {
             View view = viewGroup.getChildAt(i);
             if (view.getVisibility() == VISIBLE) {
-                if (lastView != null && (isShortcutContainer(lastView))) {
+                if (lastView != null) {
                     MarginLayoutParams mlp = (MarginLayoutParams) lastView.getLayoutParams();
                     mlp.bottomMargin = mChildContainerMargin;
                 }
@@ -250,32 +269,38 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
                 MarginLayoutParams mlp = (MarginLayoutParams) lastView.getLayoutParams();
                 mlp.bottomMargin = 0;
 
-                if (colors != null && isShortcutContainer(view)) {
-                    setChildColor(view, colors[0], colorAnimator);
-                    mArrowColor = colors[0];
+                if (colors != null) {
+                    backgroundColor = colors[numVisibleChild % colors.length];
+
+                    if (isShortcutContainer(view)) {
+                        setChildColor(view, colors[0], colorAnimator);
+                        mArrowColor = colors[0];
+                    }
                 }
 
                 if (view instanceof ViewGroup && isShortcutContainer(view)) {
                     assignMarginsAndBackgrounds((ViewGroup) view, backgroundColor);
+                    numVisibleChild++;
                     continue;
                 }
 
                 if (isShortcutOrWrapper(view)) {
                     if (totalVisibleShortcuts == 1) {
-                        view.setBackgroundResource(R.drawable.single_item_primary);
+                        view.setBackground(mRoundedMiddle.getConstantState().newDrawable());
                     } else if (totalVisibleShortcuts > 1) {
                         if (numVisibleShortcut == 0) {
                             view.setBackground(mRoundedTop.getConstantState().newDrawable());
                         } else if (numVisibleShortcut == (totalVisibleShortcuts - 1)) {
                             view.setBackground(mRoundedBottom.getConstantState().newDrawable());
                         } else {
-                            view.setBackgroundResource(R.drawable.middle_item_primary);
+                            view.setBackground(mRoundedMiddle.getConstantState().newDrawable());
                         }
                         numVisibleShortcut++;
                     }
                 }
 
                 setChildColor(view, backgroundColor, colorAnimator);
+                numVisibleChild++;
             }
         }
 

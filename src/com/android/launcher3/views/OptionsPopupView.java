@@ -146,18 +146,6 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
         mTargetRect.roundOut(outPos);
     }
 
-    @Override
-    public void assignMarginsAndBackgrounds(ViewGroup viewGroup) {
-        assignMarginsAndBackgrounds(viewGroup, mColors[0]);
-        // last shortcut doesn't need bottom margin
-        final int count = viewGroup.getChildCount() - 1;
-        for (int i = 0; i < count; i++) {
-            // These are shortcuts and not shortcut containers, but they still need bottom margin
-            MarginLayoutParams mlp = (MarginLayoutParams) viewGroup.getChildAt(i).getLayoutParams();
-            mlp.bottomMargin = mChildContainerMargin;
-        }
-    }
-
     public static void showNoReturn(
             ActivityContext activityContext,
             RectF targetRect,
