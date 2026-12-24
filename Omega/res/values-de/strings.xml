@@ -93,7 +93,7 @@
     <string name="tab_type_smart">Automatisch</string>
     <string name="tab_type_custom_desc">Verknüpfungen manuell auswählen.</string>
     <string name="default_folder_name">Neuer Ordner</string>
-    <string name="pref_app_groups_edit_tip">Tippen zum Ändern, ziehen zum Anordnen.</string>
+    <string name="pref_app_groups_edit_tip">Zum Bearbeiten antippen. Mit den Pfeilen neu anordnen; einen Ordner über dessen Bearbeitungsansicht auf einen anderen Tab verschieben.</string>
     <string name="pref_appcategorization_tabs_summary">Durch Wischen zwischen den Gruppen wechseln.</string>
     <string name="app_categorization_tabs">Reiter</string>
     <string name="pref_appcategorization_folders_summary">Antippen, um das Dialogfenster zu öffnen.</string>
@@ -197,8 +197,8 @@
     <string name="personality_provider">Begrüßungen</string>
     <string name="action_open_recents">Letzte Apps anzeigen</string>
     <string name="smartspace_provider_calendar">Kalendertermine</string>
-    <string name="deny">Ablehnen</string>
-    <string name="allow">Erlauben</string>
+    <string name="deny">Nicht zulassen</string>
+    <string name="allow">Zulassen</string>
     <string name="permission_iplocate_twilight_explanation">Zugriff auf den ungefähren Standort erlauben? Dies ermöglicht eine genauere Berechnung des Tageslichts.</string>
     <string name="permission_iplocate">Ungefährer Standort</string>
     <string name="event_provider_missing_notification_dots">Benachrichtigungspunkte aktivieren, um <xliff:g example="My Provider" id="providerName">“%1$s”</xliff:g> zu verwenden.</string>
@@ -470,7 +470,7 @@
     <string name="smartspace_flight_qr_code">QR-Code</string>
     <string name="generic_smartspace_concatenated_desc">%1$s, %2$s</string>
     <string name="accessibility_next_alarm">Nächster Wecker um %s</string>
-    <string name="smartspace_time_follow_system">Nach System richten</string>
+    <string name="smartspace_time_follow_system">Systemeinstellungen folgen</string>
     <string name="smartspace_time_12_hour_format">12-Stunden-Format</string>
     <string name="smartspace_widget_placeholder_date">Fr., 3. Apr.</string>
     <string name="folder_swipe_up">Aktion beim nach oben Wischen</string>
@@ -576,7 +576,7 @@
     <string name="weather_forecast_hourly">Stündliche Vorhersage</string>
     <string name="gesture_pinch_in">Zwei Finger zusammenziehen</string>
     <string name="gesture_pinch_out">Zwei Finger auseinanderziehen</string>
-    <string name="permission_grant">Zulassen</string>
+    <string name="permission_grant">Erteilen</string>
     <string name="permission_wallpaper_title">Zugriff auf Hintergrundbild</string>
     <string name="permission_wallpaper_message">Neo Launcher benötigt Zugriff auf das Hintergrundbild, um Weichzeichnereffekte anzuwenden. Ohne diese Berechtigung wird der verschwommene Hintergrund deaktiviert.</string>
     <string name="title_enable_feed">Nachrichten-Feed aktivieren</string>
@@ -587,4 +587,35 @@
     <string name="backup_manage_storage_permission_summary">Vor dem Erstellen von Sicherungen muss der Zugriff auf alle Dateien erteilt werden. Der Launcher aktualisiert diesen Status automatisch nach der Rückkehr aus den Einstellungen.</string>
     <string name="backup_grant_storage_permission">Speicherzugriff erteilen</string>
     <string name="hotseat_prediction_content_description">Vorgeschlagene App: <xliff:g id="title" example="Chrome">%1$s</xliff:g></string>
+    <string name="title__search_dock_enabled">Suchleiste unter dem Dock</string>
+    <string name="summary__search_dock_enabled">Suchleiste unterhalb der Dock-Symbole anzeigen</string>
+    <string name="app_categorization_mode">Kategorienmodus</string>
+    <string name="app_categorization_tabs_folders">Tabs und Ordner</string>
+    <string name="tab_show_on">Auf Tab anzeigen</string>
+    <string name="tab_hide_from_tab">Auf zugehörigem Tab ausblenden</string>
+    <string name="move_up">Nach oben verschieben</string>
+    <string name="move_down">Nach unten verschieben</string>
+    <string name="tab_delete_confirm_title">„%1$s“ löschen?</string>
+    <string name="tab_delete_confirm_page">Dieser Tab und die darin enthaltenen Ordner werden entfernt. Dieser Vorgang kann nicht rückgängig gemacht werden.</string>
+    <string name="tab_delete_confirm_card">Dieser Ordner wird aus dem Tab entfernt, dem er zugeordnet ist. Dieser Vorgang kann nicht rückgängig gemacht werden.</string>
+    <string name="theme_dynamic">Dynamisches Design</string>
+    <string name="night_mode">Nachtmodus</string>
+    <string name="contrast_level">Kontrast</string>
+    <string name="palette_style">Farbpalette</string>
+    <string name="contrast_default">Vorgabe</string>
+    <string name="contrast_medium">Mittel</string>
+    <string name="contrast_high">Hoch</string>
+    <string name="palette_neutral">Neutral</string>
+    <string name="palette_tonal">Tonal</string>
+    <string name="palette_expressive">Expressiv</string>
+    <string name="seed_color">Ausgangsfarbe</string>
+    <string name="color_green">Grün</string>
+    <string name="color_blue">Blau</string>
+    <string name="color_purple">Lila</string>
+    <string name="color_teal">Türkis</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_red">Rot</string>
+    <string name="color_pink">Rosa</string>
+    <string name="search_widget_label">Such-Widget</string>
+    <string name="title_drawer_bottom_search_bar">Suchleiste unten</string>
 </resources>
