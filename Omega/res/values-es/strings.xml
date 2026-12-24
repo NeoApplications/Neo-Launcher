@@ -543,4 +543,6 @@
     <string name="trust_apps_message">Autenticación requerida para acceder a las apps protegidas</string>
     <string name="title_enable_feed">Habilitar Feed</string>
     <string name="title__about_acknowledgement">Reconocimiento</string>
+    <string name="title_general_folder">Carpeta</string>
+    <string name="default_home_screen">Pantalla de inicio</string>
 </resources>
