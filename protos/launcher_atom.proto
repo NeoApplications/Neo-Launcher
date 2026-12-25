@@ -153,7 +153,7 @@ message TaskBarContainer {
   }
 }
 
-// Next value 54
+// Next value 59
 enum Attribute {
   option allow_alias = true;
 
@@ -208,6 +208,9 @@ enum Attribute {
   ALL_APPS_SEARCH_RESULT_LOCATION = 50;
   ALL_APPS_SEARCH_RESULT_TEXT_HEADER = 51;
   ALL_APPS_SEARCH_RESULT_NO_FULFILLMENT = 52;
+  // Result types from system intelligence
+  ALL_APPS_SEARCH_RESULT_CONTENT_BLOCK = 57;
+  ALL_APPS_SEARCH_RESULT_ACTION_CHIP = 58;
 
   // Result sources
   DATA_SOURCE_APPSEARCH_APP_PREVIEW = 45;
@@ -229,9 +232,13 @@ enum Attribute {
   WEB_SEARCH_RESULT_CALCULATOR = 37;
   WEB_SEARCH_RESULT_URL = 38;
   WEB_SEARCH_RESULT_RICH_ANSWER = 40;
+  WEB_SEARCH_RESULT_AI_MODE = 54;
 
   WIDGETS_BOTTOM_TRAY = 28;
   WIDGETS_TRAY_PREDICTION = 29;
+
+  FILE_SYSTEM_FILE_ITEM = 55;
+  FILE_SYSTEM_FOLDER_ITEM = 56;
 }
 
 // Main app icons

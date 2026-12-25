@@ -2,106 +2,13 @@ package: "com.android.launcher3"
 container: "system_ext"
 
 flag {
-    name: "enable_grid_only_overview"
+    name: "enable_later_is_locked_check"
     namespace: "launcher_overview"
-    description: "Enable a grid-only overview without a focused task."
-    bug: "360204325"
-}
-
-flag {
-    name: "enable_overview_icon_menu"
-    namespace: "launcher_overview"
-    description: "Enable updated overview icon and menu within task."
-    bug: "360205084"
-}
-
-flag {
-    name: "enable_refactor_task_thumbnail"
-    namespace: "launcher_overview"
-    description: "Enables rewritten version of TaskThumbnailViews in Overview"
-    bug: "331753115"
-}
-
-flag {
-    name: "enable_hover_of_child_elements_in_taskview"
-    namespace: "launcher_overview"
-    description: "Enables child elements to receive hover events in TaskView and respond visually to those hover events."
-    bug: "342594235"
+    description: "Checks if users associated with tasks are locked later in the data flow to prevent stale data"
+    bug:  "417220811"
     metadata {
-      purpose: PURPOSE_BUGFIX
+        purpose: PURPOSE_BUGFIX
     }
-}
-
-flag {
-    name: "enable_large_desktop_windowing_tile"
-    namespace: "launcher_overview"
-    description: "Makes the desktop tiles larger and moves them to the front of the list in Overview."
-    bug: "357860832"
-}
-
-flag {
-    name: "enable_overview_command_helper_timeout"
-    namespace: "launcher_overview"
-    description: "Enables OverviewCommandHelper new version with a timeout to prevent the queue to be unresponsive."
-    bug: "351122926"
-    metadata {
-      purpose: PURPOSE_BUGFIX
-    }
-}
-
-flag {
-    name: "enable_desktop_windowing_carousel_detach"
-    namespace: "launcher_overview"
-    description: "Makes the desktop windowing task carousel detaches from fullscreen task carousel during quickswitch."
-    bug: "353947917"
-}
-
-flag {
-    name: "enable_desktop_exploded_view"
-    namespace: "launcher_overview"
-    description: "Enables the non-overlapping layout for desktop windows in Overview mode."
-    bug: "378011776"
-}
-
-flag {
-    name: "enable_use_top_visible_activity_for_exclude_from_recent_task"
-    namespace: "launcher_overview"
-    description: "Enables using the top visible activity for exclude from recent task instead of the activity indicies."
-    bug: "342627272"
-    metadata {
-      purpose: PURPOSE_BUGFIX
-    }
-}
-
-flag {
-    name: "enable_expressive_dismiss_task_motion"
-    namespace: "launcher_overview"
-    description: "Enables expressive motion and animations for dismissing a task in Overview."
-    bug: "381239462"
-}
-
-flag {
-    name: "enable_separate_external_display_tasks"
-    namespace: "launcher_overview"
-    description: "Enables separating external display tasks in Overview."
-    bug: "391311008"
-    metadata {
-      purpose: PURPOSE_BUGFIX
-    }
-}
-
-flag {
-    name: "enable_overview_on_connected_displays"
-    namespace: "launcher_overview"
-    description: "Enable overview on connected displays."
-    bug: "363251602"
-}
-
-flag {
-    name: "enable_overview_background_wallpaper_blur"
-    namespace: "launcher_overview"
-    description: "Enable wallpaper blur in overview."
-    bug: "369975912"
 }
 
 flag {
@@ -112,10 +19,201 @@ flag {
 }
 
 flag {
-    name: "enable_show_enabled_shortcuts_in_accessibility_menu"
+    name: "enable_refactor_task_header_view"
     namespace: "launcher_overview"
-    description: "Enables showing the same shortcuts in the Task menu as well as the accessibility actions menu"
-    bug: "383662632"
+    description: "Enables rewritten Compose version of TaskHeaderView in overview."
+    bug: "511198541"
+}
+
+flag {
+    name: "enable_simultaneous_overview_trigger_on_extended_desktop"
+    namespace: "launcher_overview"
+    description: "Enable Overview to launch and exit simultaneously on default and external displays wherever it was triggered or quit from"
+    bug:  "421128035"
+}
+
+flag {
+    name: "enable_predictive_back_in_overview"
+    namespace: "launcher_overview"
+    description: "Enables predictive back animation in Overview on back navigation"
+    bug: "421292121"
+}
+
+flag {
+    name: "enable_overview_pagination"
+    namespace: "launcher_overview"
+    description: "Allows the user to scroll overview with a mouse click."
+    bug: "443252794"
+}
+
+flag {
+    name: "enable_tasks_drag_and_drop_in_overview"
+    namespace: "launcher_overview"
+    description: "Allows the user to drag and drop tasks between desktops in overview."
+    bug: "434939081"
+}
+
+flag {
+    name: "enable_overview_select_text_view"
+    namespace: "launcher_overview"
+    description: "Creates views for selected texts to enable accessible traversal."
+    bug: "447292419"
+}
+
+flag {
+    name: "enable_recents_window_blur"
+    namespace: "launcher_overview"
+    description: "Enable wallpaper blur for RecentsWindowManager"
+    bug: "402685067"
+}
+
+flag {
+    name: "delay_handoff_recents_targets"
+    namespace: "launcher_overview"
+    description: "Delay handoff of RecentsAnimationTargets to onGestureAnimationEnd"
+    bug: "490109419"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "reject_overview_to_home_gesture"
+    namespace: "launcher_overview"
+    description: "Reject home gesture in desktop mode from Overview."
+    bug: "491395249"
+}
+
+flag {
+    name: "enable_improved_recents_lifecycle"
+    namespace: "launcher_overview"
+    description: "Enable improved recents lifecycle management"
+    bug: "407726038"
+}
+
+flag {
+    name: "update_trackpad_gesture_overview_transition"
+    namespace: "launcher_overview"
+    description: "Updates the transition when entering and exiting overview mode via a 3 finger trackpad gesture."
+    bug: "491397061"
+    metadata {
+      purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "dismiss_widget_picker_as_system_dialog"
+    namespace: "launcher_overview"
+    description: "Dismiss widget picker on close system dialog broadcast"
+    bug: "500144124"
+    metadata {
+      purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "finish_synthetic_transition_in_overview"
+    namespace: "launcher_overview"
+    description: "Finish synthetic transition when reaching Overview."
+    bug: "520407478"
+    metadata {
+      purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "enable_recents_transition_tuning"
+    namespace: "launcher_overview"
+    description: "Tune recents launch animation."
+    bug: "483830628"
+}
+
+flag {
+    name: "enable_home_as_default_desk_for_recents"
+    namespace: "launcher_overview"
+    description: "Treat Home as default desk during Recents transition in desktop mode."
+    bug: "507211943"
+    metadata {
+      purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+  name: "enhance_overview_scroll_animation_for_handheld"
+  namespace: "launcher_overview"
+  description: "Enhances overview scroll animation for handheld, introduced dynamic card scaling, app label visible only on highlighted taskview and snap spring animation"
+  bug: "521222376"
+}
+
+flag {
+    name: "skip_recents_reset_for_state_animation_cancel"
+    namespace: "launcher_overview"
+    description: "Skip RecentesView.reset() when state animation is canceled."
+    bug: "534204808"
+    metadata {
+      purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "enable_enforce_main_thread_recents"
+    namespace: "launcher_overview"
+    description: "Enforces main-thread creation and resolution of RecentsWindowManager and WindowContext"
+    bug: "528383288"
+    metadata {
+      purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "enable_desktop_four_finger_quick_switch"
+    namespace: "launcher_overview"
+    description: "Enables 4-finger quick switch gesture on desktop touchpad."
+    bug: "538469191"
+}
+
+flag {
+    name: "reparent_overview_overlay_on_home_task_overlay"
+    namespace: "launcher_overview"
+    description: "Reparent OverviewOverlayContaienr on HomeTaskOverlay"
+    bug: "538140791"
+    metadata {
+      purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "enable_workspace_animation_for_overview_transition_from_desk"
+    namespace: "launcher_overview"
+    description: "Enables workspace animation during Overview transitions when starting from desk."
+    bug: "498604149"
+    metadata {
+      purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "use_taskbar_ui_state_for_task_dimension"
+    namespace: "launcher_overview"
+    description: "Use TaskbarUiState to calculate Overview task dimension"
+    bug: "532280202"
+}
+
+flag {
+    name: "block_trackpad_interruption_to_overview"
+    namespace: "launcher_overview"
+    description: "Block new gestures from interrupting an ongoing trackpad transition to Overview."
+    bug: "527000437"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "allow_floating_tasks_in_recents_window"
+    namespace: "launcher_overview"
+    description: "Allows floating tasks and translucent overlays to remain on top of the RecentsWindow without closing it."
+    bug: "529849329"
     metadata {
         purpose: PURPOSE_BUGFIX
     }

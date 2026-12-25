@@ -2,10 +2,38 @@ package: "com.android.launcher3"
 container: "system_ext"
 
 flag {
-    name: "enable_expanding_pause_work_button"
+    name: "enable_widgets_section_in_options_menu"
     namespace: "launcher"
-    description: "Expand and collapse pause work button while scrolling."
-    bug: "270390779"
+    description: "Enable the Widgets section in the options popup menu dialog."
+    bug: "494308318"
+}
+
+flag {
+    name: "enable_options_popup_menu_ui_v2"
+    namespace: "launcher"
+    description: "Enable v2 UI of options popup menu"
+    bug: "494308318"
+}
+
+flag {
+    name: "enable_compose_page_indicator"
+    namespace: "launcher3"
+    description: "Enables the Jetpack Compose version of the workspace page indicator."
+    bug: "513238223"
+}
+
+flag {
+    name: "enable_compose_for_options_popup_menu_dialog"
+    namespace: "launcher"
+    description: "Gate the refactor of OptionsPopupDialog to compose."
+    bug: "494308318"
+}
+
+flag {
+    name: "enable_seamless_widget_transition"
+    namespace: "launcher"
+    description: "Added smooth fade in/out animation for the widgets transition."
+    bug: "509991870"
 }
 
 flag {
@@ -16,20 +44,6 @@ flag {
 }
 
 flag {
-    name: "enable_twoline_toggle"
-    namespace: "launcher"
-    description: "Enables visibility in home settings to see the toggle to turn on/off two lines in all apps."
-    bug: "316027081"
-}
-
-flag {
-    name: "enable_cursor_hover_states"
-    namespace: "launcher"
-    description: "Enables cursor hover states for certain elements."
-    bug: "243191650"
-}
-
-flag {
     name: "enable_responsive_workspace"
     namespace: "launcher"
     description: "Enables new workspace grid calculations method."
@@ -37,24 +51,10 @@ flag {
 }
 
 flag {
-    name: "enable_focus_outline"
-    namespace: "launcher"
-    description: "Enables focus states outline for launcher."
-    bug: "310953377"
-}
-
-flag {
     name: "enable_taskbar_no_recreate"
     namespace: "launcher"
     description: "Enables taskbar with no recreation from lifecycle changes of TaskbarActivityContext."
     bug: "299193589"
-}
-
-flag {
-    name: "enable_home_transition_listener"
-    namespace: "launcher"
-    description: "Enables launcher to listen to all transitions that include home activity"
-    bug: "306053414"
 }
 
 flag {
@@ -72,17 +72,20 @@ flag {
 }
 
 flag {
-    name: "enable_unfolded_two_pane_picker"
-    namespace: "launcher"
-    description: "Enables two pane widget picker for unfolded foldables"
-    bug: "313922374"
+  name: "enable_taskbar_icon_container"
+  namespace: "launcher"
+  description: "Enables code path that uses TaskbarIconsContainer"
+  bug: "437189890"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
 }
 
 flag {
-    name: "enable_tablet_two_pane_picker_v2"
-    namespace: "launcher"
-    description: "Enables full width two pane widget picker for tablets in landscape and portrait"
-    bug: "315055849"
+  name: "enable_taskbar_icon_desktop_clicks"
+  namespace: "lse_desktop_experience"
+  description: "Enables desktop style tasakbar icon clicks, including click-to-minimize and multi-window picking."
+  bug: "433770976"
 }
 
 flag {
@@ -93,53 +96,10 @@ flag {
 }
 
 flag {
-    name: "enable_predictive_back_gesture"
-    namespace: "launcher"
-    description: "Enable predictive back gesture on Launcher (including all apps and widget picker)."
-    bug: "238475505"
-}
-
-flag {
-    name: "enable_shortcut_dont_suggest_app"
-    namespace: "launcher"
-    description: "Enables don't suggest app shortcut for suggested apps"
-    bug: "319250810"
-}
-
-flag {
-    name: "enable_support_for_archiving"
-    namespace: "launcher"
-    description: "Enables support for archived apps in Launcher3, such as empty progress bar etc."
-    bug: "210590852"
-}
-
-flag {
-    name: "enable_private_space_install_shortcut"
-    namespace: "launcher"
-    description: "Enables long-press shortcut to install a copy of an app to Private space"
-    bug: "316118005"
-}
-
-flag {
-    name: "enable_launcher_br_metrics_fixed"
-    namespace: "launcher"
-    description: "Enables logging of Launcher restore metrics to the Backup & Restore team"
-    bug: "307527314"
-    is_fixed_read_only: true
-}
-
-flag {
     name: "enable_reboot_unlock_animation"
     namespace: "launcher"
     description: "Enables unlock animation after device reboot"
     bug: "298231234"
-}
-
-flag {
-    name: "enable_workspace_inflation"
-    namespace: "launcher"
-    description: "Enables asnc inflation of workspace icons"
-    bug: "318539160"
 }
 
 flag {
@@ -150,87 +110,10 @@ flag {
 }
 
 flag {
-    name: "enable_generated_previews"
-    namespace: "launcher"
-    description: "Enables support for RemoteViews previews in the widget picker."
-    bug: "306546610"
-}
-
-flag {
-  name: "enable_categorized_widget_suggestions"
-  namespace: "launcher"
-  description: "Enables widget suggestions in widget picker to be displayed in categories"
-  bug: "318410881"
-}
-
-flag {
   name: "force_monochrome_app_icons"
   namespace: "launcher"
   description: "Enable the ability to generate monochromatic icons, if it is not provided by the app"
   bug: "270396209"
-}
-
-flag {
-  name: "enable_add_app_widget_via_config_activity_v2"
-  namespace: "launcher"
-  description: "When adding app widget through config activity, directly add it to workspace to reduce flicker"
-  bug: "284236964"
-  metadata {
-    purpose: PURPOSE_BUGFIX
-  }
-}
-
-flag {
-    name: "use_activity_overlay"
-    namespace: "launcher"
-    description: "Use an activity for home screen overlay"
-    bug: "273828110"
-}
-
-flag {
-    name: "enable_grid_migration_fix"
-    namespace: "launcher"
-    description: "Keep items in place when migrating to a bigger grid"
-    bug: "325286145"
-    is_fixed_read_only: true
-    metadata {
-      purpose: PURPOSE_BUGFIX
-    }
-}
-
-flag {
-    name: "enable_narrow_grid_restore"
-    namespace: "launcher"
-    description: "Using only the most recent workspace when restoring to avoid confusion."
-    is_fixed_read_only: true
-    bug: "325285743"
-    metadata {
-      purpose: PURPOSE_BUGFIX
-    }
-}
-
-flag {
-    name: "enable_scaling_reveal_home_animation"
-    namespace: "launcher"
-    description: "Enables the Home gesture animation"
-    bug: "308801666"
-}
-
-flag {
-    name: "enable_widget_tap_to_add"
-    namespace: "launcher"
-    description: "Enables an add button in the widget picker"
-    bug: "323886237"
-}
-
-flag {
-  name: "enable_handle_delayed_gesture_callbacks"
-  namespace: "launcher"
-  description: "Enables additional handling for delayed mid-gesture callbacks"
-  bug: "285636175"
-  metadata {
-    purpose: PURPOSE_BUGFIX
-  }
 }
 
 flag {
@@ -241,59 +124,10 @@ flag {
 }
 
 flag {
-    name: "enable_smartspace_as_a_widget"
-    namespace: "launcher"
-    description: "Enables smartspace as a widget"
-    bug: "300140279"
-}
-
-flag {
-    name: "enable_smartspace_removal_toggle"
-    namespace: "launcher"
-    description: "Enables smartspace removal toggle"
-    bug: "303471576"
-}
-
-flag {
-  name: "enable_additional_home_animations"
-  namespace: "launcher"
-  description: "Enables custom home animations for non-running tasks"
-  bug: "237638627"
-  metadata {
-    purpose: PURPOSE_BUGFIX
-  }
-}
-
-flag {
     name: "enabled_folders_in_all_apps"
     namespace: "launcher"
     description: "Enables folders in all apps"
     bug: "341582436"
-}
-
-flag {
-    name: "enable_recents_in_taskbar"
-    namespace: "launcher"
-    description: "Replace hybrid hotseat app predictions with strictly Recent Apps"
-    bug: "315354060"
-}
-
-flag {
-  name: "enable_first_screen_broadcast_archiving_extras"
-  namespace: "launcher"
-  description: "adds Extras to first screen broadcast for archived apps"
-  bug: "322314760"
-  is_fixed_read_only: true
-  metadata {
-    purpose: PURPOSE_BUGFIX
-  }
-}
-
-flag {
-    name: "enable_container_return_animations"
-    namespace: "launcher"
-    description: "Enables the container return animation mirroring launches."
-    bug: "341017746"
 }
 
 flag {
@@ -304,24 +138,28 @@ flag {
 }
 
 flag {
-    name: "all_apps_sheet_for_handheld"
+    name: "all_apps_floating_search_bar"
     namespace: "launcher"
-    description: "All Apps will be presented on a bottom sheet in handheld mode"
-    bug: "374186088"
+    description: "Floating search bar in All Apps (attached to IME)"
+    bug: "498294172"
+}
+
+
+flag {
+    name: "blurred_home_animation"
+    namespace: "launcher"
+    description: "Launcher will be blurred when the user swipes to home."
+    bug: "441691917"
+    metadata {
+      purpose: PURPOSE_BUGFIX
+    }
 }
 
 flag {
-    name: "all_apps_blur"
+    name: "all_apps_surface"
     namespace: "launcher"
-    description: "Content behind the all apps panel in Launcher will be blurred."
-    bug: "400827727"
-}
-
-flag {
-    name: "multiline_search_bar"
-    namespace: "launcher"
-    description: "Search bar can wrap to multi-line"
-    bug: "341795751"
+    description: "All Apps will be drawn on a separate surface to improve performance."
+    bug: "414847564"
 }
 
 flag {
@@ -332,37 +170,10 @@ flag {
 }
 
 flag {
-    name: "navigate_to_child_preference"
-    namespace: "launcher"
-    description: "Settings screen supports navigating to child preference if the key is not on the screen"
-    bug: "293390881"
-}
-
-flag {
-    name: "use_new_icon_for_archived_apps"
-    namespace: "launcher"
-    description: "Archived apps will use new cloud icon in app title instead of overlay"
-    bug: "350758155"
-    metadata {
-      purpose: PURPOSE_BUGFIX
-    }
-}
-
-flag {
     name: "letter_fast_scroller"
     namespace: "launcher"
     description: "Change fast scroller to a lettered list"
     bug: "358673724"
-}
-
-flag {
-    name: "enable_desktop_task_alpha_animation"
-    namespace: "launcher"
-    description: "Enables the animation of the desktop task's background view"
-    bug: "320307666"
-    metadata {
-      purpose: PURPOSE_BUGFIX
-    }
 }
 
 flag {
@@ -376,55 +187,10 @@ flag {
 }
 
 flag {
-    name: "work_scheduler_in_work_profile"
-    namespace: "launcher"
-    description: "Enables work scheduler view above the work pause button in work profile."
-    bug: "361589193"
-}
-
-flag {
-    name: "one_grid_specs"
-    namespace: "launcher"
-    description: "Defines the new specs for grids based on OneGrid"
-    bug: "364711064"
-}
-
-flag {
-    name: "one_grid_mounted_mode"
-    namespace: "launcher"
-    description: "Support a fixed landscape mode for handheld devices"
-    bug: "364711735"
-}
-
-flag {
     name: "one_grid_rotation_handling"
     namespace: "launcher"
     description: "New landscape approach for the workspace using different rows and columns in landscape and portrait"
     bug: "364711814"
-}
-
-flag {
-    name: "grid_migration_refactor"
-    namespace: "launcher"
-    description: "Refactor grid migration such that the code is simpler to understand and update"
-    bug: "358399271"
-}
-
-flag {
-    name: "accessibility_scroll_on_allapps"
-    namespace: "launcher"
-    description: "Scroll to item position if accessibility focused"
-    bug: "265392261"
-    metadata {
-      purpose: PURPOSE_BUGFIX
-    }
-}
-
-flag {
-    name: "enable_dismiss_prediction_undo"
-    namespace: "launcher"
-    description: "Show an 'Undo' snackbar when users dismiss a predicted hotseat item"
-    bug: "270394476"
 }
 
 flag {
@@ -442,20 +208,6 @@ flag {
 }
 
 flag {
-    name: "taskbar_overflow"
-    namespace: "launcher"
-    description: "Show recent apps in the taskbar overflow."
-    bug: "368119679"
-}
-
-flag {
-    name: "enable_active_gesture_proto_log"
-    namespace: "launcher"
-    description: "Enables tracking active gesture logs in ProtoLog"
-    bug: "293182501"
-}
-
-flag {
     name: "enable_recents_window_proto_log"
     namespace: "lse_desktop_experience"
     description: "Enables tracking recents window logs in ProtoLog"
@@ -470,44 +222,10 @@ flag {
 }
 
 flag {
-    name: "coordinate_workspace_scale"
-    namespace: "launcher"
-    description: "Ensure that the workspace and hotseat scale doesn't conflict and transitions smoothly between launching and closing apps"
-    bug: "366403487"
-    metadata {
-      purpose: PURPOSE_BUGFIX
-    }
-}
-
-flag {
-    name: "enable_tiered_widgets_by_default_in_picker"
-    namespace: "launcher"
-    description: "Shows filtered set of widgets by default and an option to show all widgets in the widget picker"
-    bug: "356127021"
-}
-
-flag {
-    name: "show_taskbar_pinning_popup_from_anywhere"
-    namespace: "launcher"
-    description: "Shows the pinning popup view after long-pressing or right-clicking anywhere on the pinned taskbar"
-    bug: "297325541"
-}
-
-flag {
     name: "enable_launcher_overview_in_window"
     namespace: "lse_desktop_experience"
     description: "Enables launcher recents opening inside of a window instead of being hosted in launcher activity."
     bug: "292269949"
-}
-
-flag {
-   name: "use_system_radius_for_app_widgets"
-   namespace: "launcher"
-   description: "Use system radius for enforced widget corners instead of a separate 16.dp value"
-   bug: "373351337"
-   metadata {
-    purpose: PURPOSE_BUGFIX
-  }
 }
 
 flag {
@@ -518,17 +236,13 @@ flag {
 }
 
 flag {
-  name: "msdl_feedback"
-  namespace: "launcher"
-  description: "Enable MSDL feedback for Launcher interactions"
-  bug: "377496684"
-}
-
-flag {
-    name: "enable_pinning_app_with_context_menu"
+    name: "use_multisensory_manager_feedback"
     namespace: "launcher"
-    description: "Add options to pin/unpin to taskbar to app context menus."
-    bug: "375648361"
+    description: "Use the multisensory manager service for launcher multisensory feedback"
+    bug: "522377817"
+    metadata {
+         purpose: PURPOSE_BUGFIX
+    }
 }
 
 flag {
@@ -539,64 +253,6 @@ flag {
 }
 
 flag {
-  name: "predictive_back_to_home_polish"
-  namespace: "launcher"
-  description: "Enables workspace reveal animation for predictive back-to-home"
-  bug: "382453424"
-  metadata {
-    purpose: PURPOSE_BUGFIX
-  }
-}
-
-flag {
-  name: "predictive_back_to_home_blur"
-  namespace: "launcher"
-  description: "Adds blur for predictive back-to-home"
-  bug: "342178850"
-  metadata {
-    purpose: PURPOSE_BUGFIX
-  }
-}
-
-flag {
-  name: "enable_launcher_visual_refresh"
-  namespace: "launcher"
-  description: "Adds refresh for font family, app longpress menu icons, and pagination dots"
-  bug: "395145453"
-}
-
-flag {
-  name: "gsf_res"
-  namespace: "launcher"
-  description: "Adds refresh for font family. Needs to be fixed to be used in resources."
-  bug: "395145453"
-  is_fixed_read_only: true
-  metadata {
-    purpose: PURPOSE_BUGFIX
-  }
-}
-
-flag {
-  name: "restore_archived_shortcuts"
-  namespace: "launcher"
-  description: "Makes sure pre-archived pinned shortcuts also get restored"
-  bug: "375414891"
-  metadata {
-    purpose: PURPOSE_BUGFIX
-  }
-}
-
-flag {
-  name: "restore_archived_app_icons_from_db"
-  namespace: "launcher"
-  description: "Restores pre-archived icons from db when available, mimicing promise icons"
-  bug: "391913214"
-  metadata {
-    purpose: PURPOSE_BUGFIX
-  }
-}
-
-flag {
   name: "enable_mouse_interaction_changes"
   namespace: "launcher"
   description: "Changes mouse interaction behavior"
@@ -604,48 +260,10 @@ flag {
 }
 
 flag {
-  name: "enable_alt_tab_kqs_on_connected_displays"
-  namespace: "lse_desktop_experience"
-  description: "Enable Alt + Tab KQS support on connected displays"
-  bug: "394007677"
-}
-
-flag {
-  name: "expressive_theme_in_taskbar_and_navigation"
-  namespace: "launcher"
-  description: "Enables the expressive theme and GSF font styles for Taskbar and Gesture Navigation"
-  bug: "394613212"
-  metadata {
-    purpose: PURPOSE_BUGFIX
-  }
-}
-
-flag {
   name: "enable_strict_mode"
   namespace: "launcher"
   description: "Enable Strict Mode for the Launcher app"
   bug: "394651876"
-}
-
-flag {
-  name: "extendible_theme_manager"
-  namespace: "launcher"
-  description: "Enables custom theme manager in Launcher"
-  bug: "381897614"
-}
-
-flag {
-  name: "enable_alt_tab_kqs_flatenning"
-  namespace: "lse_desktop_experience"
-  description: "Enable Alt + Tab KQS view to show apps in flattened structure"
-  bug: "382769617"
-}
-
-flag {
-  name: "enable_gesture_nav_on_connected_displays"
-  namespace: "lse_desktop_experience"
-  description: "Enables gesture navigation handling on connected displays"
-  bug: "382130680"
 }
 
 flag {
@@ -666,40 +284,728 @@ flag {
 }
 
 flag {
-  name: "enable_gesture_nav_horizontal_touch_slop"
+  name: "enable_taskbar_ui_thread"
   namespace: "launcher"
-  description: "Enables horizontal touch slop checking in non-vertical fling navigation gestures"
-  bug: "394364217"
+  description: "Enable per-window thread for taskbar"
+  bug: "404636836"
+}
+
+flag {
+  name: "enable_expressive_folder_expansion"
+  namespace: "launcher"
+  description: "Enables expressive folder expansion motion"
+  bug: "387543793"
   metadata {
     purpose: PURPOSE_BUGFIX
   }
 }
 
 flag {
-  name: "sync_app_launch_with_taskbar_stash"
+  name: "enable_folder_refactor"
   namespace: "launcher"
-  description: "Syncs the two animations (app launch, taskbar stash) so they play at the same time."
-  bug: "319162553"
+  description: "Enables significant refactoring for Launcher folders"
+  bug: "387543793"
+}
+
+
+flag {
+    name: "enable_reversible_home_action_corner"
+    namespace: "launcher"
+    description: "Enables home action corner to be reversible"
+    bug: "416664984"
+}
+
+
+flag {
+  name: "enable_taskbar_drag_and_drop"
+  namespace: "launcher"
+  description: "Enable dragging and dropping app icons on the taskbar."
+  bug: "442605300"
+}
+
+flag {
+  name: "enable_taskbar_drag_to_remove"
+  namespace: "launcher"
+  description: "Enable dragging to remove pinned apps on the taskbar."
+  bug: "495823552"
+}
+
+flag {
+    name: "show_files_on_home_screen"
+    namespace: "launcher"
+    description: "Enables file and folder items on the home screen"
+    bug: "375644352"
+}
+
+flag {
+    name: "enable_system_drag"
+    namespace: "launcher"
+    description: "Enables system-level drag-and-drop"
+    bug: "402183121"
+}
+
+flag {
+    name: "enable_system_drag_of_wrapped_item_info"
+    namespace: "launcher"
+    description: "Enables system-level drag-and-drop of wrapped item info"
+    bug: "479852246"
+    metadata {
+      purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "enable_system_drag_to_other_apps"
+    namespace: "launcher"
+    description: "Enables system-level drag-and-drop to other apps"
+    bug: "440196110"
+}
+
+flag {
+  name: "force_monochrome_app_icons_adapt_colors"
+  namespace: "launcher"
+  description: "Adapt colors for monochromatic icons, only valid if force_monochrome_app_icons is enabled"
+  bug: "418850749"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+
+flag {
+    name: "expandable_long_press_menu"
+    namespace: "launcher"
+    description: "Enables expandable long press menu"
+    bug: "444003708"
+}
+
+flag {
+  name: "enable_cursor_driven_workflows"
+  namespace: "launcher"
+  description: "Enables mouse based workflows for interacting with launcher"
+  bug: "455891793"
+}
+
+flag {
+  name: "enable_workspace_selection"
+  namespace: "launcher"
+  description: "Enables item selection workflows in the workspace"
+  bug: "430287769"
+}
+
+flag {
+  name: "enable_workspace_page_animation"
+  namespace: "launcher"
+  description: "Enables new workspace paging animation"
+  bug: "449196548"
+}
+
+flag {
+  name: "blur_on_more_surfaces"
+  namespace: "launcher"
+  description: "Enable blur in more Launcher surfaces"
+  bug: "496223648"
+}
+
+flag {
+  name: "enable_new_touchpad_gestures"
+  namespace: "launcher"
+  description: "Update touchpad gestures to match 26Q2 spec."
+  bug: "460130854"
   metadata {
     purpose: PURPOSE_BUGFIX
   }
 }
 
 flag {
-  name: "remove_apps_refresh_on_right_click"
+  name: "orientation_friendly_desktop_grid_spec"
   namespace: "launcher"
-  description: "Remove predicted apps refresh on right click"
-  bug: "343650193"
+  description: "Uses a desktop grid spec that specifies grid dimensions that look reasonably well when the device is used in portrait mode"
+  bug: "444244391"
+}
+
+flag {
+  name: "enable_app_automation_indicator"
+  namespace: "launcher"
+  description: "Enables indicator for active app automation in Launcher"
+  bug: "440353845"
+}
+
+flag {
+  name: "disable_app_automation_blur"
+  namespace: "launcher"
+  description: "Disables usage of blur effect for rendering automated icons"
+  bug: "440353845"
   metadata {
     purpose: PURPOSE_BUGFIX
   }
 }
 
 flag {
-  name: "enable_taskbar_for_direct_boot"
+    name: "fallback_reveal_animation"
+    namespace: "launcher"
+    description: "Introduces a Launcher reveal animation that runs as a backup when a different process takes care of the overall transition animation."
+    bug: "202516970"
+}
+
+flag {
+    name: "enable_swipe_up_magnetic_detach"
+    namespace: "launcher"
+    description: "Enables the magnetic detach effect to the swipe up from app gestures"
+    bug: "455552698"
+}
+
+flag {
+    name: "gesture_papercuts_part1"
+    namespace: "launcher"
+    description: "Improved all apps education and gestures tuning"
+    bug: "466442529"
+}
+
+flag {
+    name: "gesture_papercuts_part2"
+    namespace: "launcher"
+    description: "Improved gestures tuning: additional improvements"
+    bug: "546547315"
+}
+
+flag {
+  name: "bind_model_using_repository"
   namespace: "launcher"
-  description: "Initializes parts of Taskbar before onUserUnlocked"
-  bug: "324485921"
+  description: "Change model binding to use repositories instead of model callbacks"
+  bug: "455016031"
+}
+
+flag {
+  name: "enable_home_screen_files_trashing"
+  namespace: "launcher"
+  description: "Replaces the 'Delete permanently' action with 'Move to trash' for home screen files"
+  bug: "424466974"
+}
+
+flag {
+  name: "enable_all_apps_edu_for_overswipe"
+  namespace: "launcher"
+  description: "Enables all apps edu when over-swipe on the last workspace page"
+  bug: "441155632"
+}
+
+flag {
+    name: "center_spring_loaded_state_vertically"
+    namespace: "launcher"
+    description: "Vertically centers workspace grid and drop target buttons in spring loaded state"
+    bug: "443995425"
+    metadata {
+      purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+  name: "enable_app_lock_shortcut"
+  namespace: "launcher"
+  description: "Enables App Lock system shortcut in Launcher"
+  bug: "475598044"
+}
+
+flag {
+    name: "enable_restoredbtask_modelwriter_refactor"
+    namespace: "launcher"
+    description: "Enables the refactored RestoreDbTask using ModelWriter."
+    bug: "489010281"
+}
+
+flag {
+  name: "enable_transactional_model_writer"
+  namespace: "launcher"
+  description: "Enables the new transactional model writer for Launcher persistence."
+  bug: "457449059"
+}
+
+flag {
+    name: "enable_file_system_folders_as_drop_targets"
+    namespace: "launcher"
+    description: "Enables file system folders as drop targets for other file system type items"
+    bug: "457783085"
+}
+
+flag {
+    name: "enable_taskbar_a11y_more_options_button"
+    namespace: "launcher"
+    description: "Enables the 'More Options' button for accessibility features in the Taskbar"
+    bug: "440427169"
+}
+
+flag {
+    name: "qsb_animation_minor_fixes"
+    namespace: "launcher"
+    description: "Fixed return animation for QSB. Did some minor tweaks for improving the animation."
+    bug: "453966496"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "widget_return_animation_minor_fixes"
+    namespace: "launcher"
+    description: "Fixed return animation for launcher widgets. Did some minor tweaks for improving the animation."
+    bug: "453966496"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "condo_planner"
+    namespace: "launcher"
+    description: "Enables the condo planner experience."
+    bug: "450695990"
+}
+
+flag {
+    name: "condo_planner_functions"
+    namespace: "launcher"
+    description: "Gates the registration of workspace AppFunctions for the condo planner."
+    bug: "450695990"
+}
+
+flag {
+  name: "double_tap_to_sleep"
+  namespace: "launcher"
+  description: "Enables double tap to sleep gesture on launcher"
+  bug: "394952494"
+}
+
+flag {
+  name: "enable_home_screen_files_renaming"
+  namespace: "launcher"
+  description: "Enables support for renaming home screen files."
+  bug: "450710219"
+}
+
+flag {
+  name: "gesture_nav_touch_input_optimizations"
+  namespace: "launcher"
+  description: "Replaces existing Gesture Nav touch input with new SpyWindow optimizations"
+  bug: "466226558"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+    name: "enable_cue_bar_desktop_form_factor"
+    namespace: "launcher"
+    description: "Enables a desktop specific layout for the cue bar."
+    bug: "481800795"
+}
+
+flag {
+  name: "enable_drag_start_end_multi_dispatch"
+  namespace: "launcher"
+  description: "Enables support for multi-dispatch of drag start/end events."
+  bug: "456191832"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_fixed_qsb_at_bottom"
+  namespace: "launcher"
+  description: "Enables fixed QSB at the bottom of hotseat"
+  bug: "489141317"
+}
+
+flag {
+  name: "translate_imeswitcher_3buttons_with_bubble"
+  namespace: "launcher"
+  description: "Translate the IME Switcher when 3-buttons Navigation with Bubble Icon"
+  bug: "494111189"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_home_screen_files_copy_paste"
+  namespace: "launcher"
+  description: "Enables support for copy/paste of home screen files."
+  bug: "482073141"
+}
+
+flag {
+  name: "enable_collapse_sysui_panels_on_taskbar_click"
+  namespace: "launcher"
+  description: "Collapses system UI panels in response to user actions in taskbar"
+  bug: "492177154"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_collapse_sysui_panels_for_quick_actions"
+  namespace: "launcher"
+  description: "Collapses system UI panels in response to taskbar clicks when quick actions overlay is showing"
+  bug: "521130622"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_recents_window_livetile_fix"
+  namespace: "launcher"
+  description: "Enables moving the RecentsWindowManager to rest state on task moved to front"
+  bug: "493958791"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_swipe_handler_state_manager_transition_handling"
+  namespace: "launcher"
+  description: "Enables checking and handling state transitions based on gesture end targets"
+  bug: "503316270"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_taskbar_remote_apps"
+  namespace: "launcher"
+  description: "Shows the remote apps icon in the taskbar when there is an enabled activity that declares the appropriate intent action."
+  bug: "472554285"
+}
+
+flag {
+  name: "enable_focus_rings"
+  namespace: "launcher"
+  description: "Enables consistent usage of non-highlight focus indicators"
+  bug: "503057428"
+}
+
+flag {
+  name: "enable_autohidden_desktop_taskbar_insets_fix"
+  namespace: "launcher"
+  description: "Reports consistent taskbar insets when desktop taskbar is autohidden."
+  bug: "479400909"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+ }
+
+
+flag {
+  name: "enable_desktop_all_apps_uninstall"
+  namespace: "launcher"
+  description: "Enables the app uninstall option in the all apps context menu on desktop."
+  bug: "355687996"
+}
+
+flag {
+  name: "snackbar_in_compose"
+  namespace: "launcher"
+  description: "Enables rendering the Snackbar using Compose Material3."
+  bug: "485205416"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_desktop_default_widget"
+  namespace: "launcher"
+  description: "Enables inclusion of widgets in the default layout for desktop."
+  bug: "490230517"
+}
+
+flag {
+  name: "large_screen_popup_menu_animation"
+  namespace: "launcher"
+  description: "Skips the popup menu animation for large screen devices."
+  bug: "511295748"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_previously_appeared_task_view_check"
+  namespace: "launcher"
+  description: "Enables using the running task view's task ids to check if a task is being refocused rather than resumed"
+  bug: "485855085"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "injectable_popup_controller"
+  namespace: "launcher"
+  description: "Uses a common, injectable popup controller implementation"
+  bug: "510028415"
+}
+
+flag {
+    name: "force_reload_stale_thumbnails"
+    namespace: "launcher"
+    description: "Enables forcing the system to take fresh snapshots for stale tasks in the multi-instance picker."
+    bug: "507944741"
+    metadata {
+      purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+  name: "enable_home_screen_files_perf_mitigations"
+  namespace: "launcher"
+  description: "Enables performance mitigations within the home screen files feature"
+  bug: "503392324"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_home_task_dismiss_handling"
+  namespace: "launcher"
+  description: "Enables handling the home task dismiss animation to return the correct destination page and adjust the task gap"
+  bug: "292269949"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_recents_empty_message_fade_anim"
+  namespace: "launcher"
+  description: "Enables animating the fallback recent view's empty recents list message alpha"
+  bug: "438279907"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "hide_back_button_settings"
+  namespace: "launcher"
+  description: "Hide back button in Launcher settings when it is task root."
+  bug: "519263130"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_blur_for_compose_menus"
+  namespace: "launcher"
+  description: "Enables blur for compose menus"
+  bug: "445515910"
+}
+
+flag {
+  name: "enable_home_screen_files_file_operation_service_proxy"
+  namespace: "launcher"
+  description: "Enables the file operation service proxy that powers home screen files CUJs like copy/paste."
+  bug: "482073141"
+}
+
+flag {
+  name: "defer_loading_all_apps_icons"
+  namespace: "launcher"
+  description: "Defer's loading all apps icons until all apps is opened"
+  bug: "491535158"
+}
+
+flag {
+  name: "enable_papercut_hit_context_menu_changes"
+  namespace: "launcher"
+  description: "Enable Android large screen papercut hit context menu changes."
+  bug: "514553939"
+}
+
+flag {
+    name: "fix_notification_shade_integration"
+    namespace: "launcher"
+    description: "Dismiss notification shade when launching All Apps."
+    bug: "519299846"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "enable_bubble_bar_in_app_display_progress_fix"
+    namespace: "multitasking"
+    description: "Exclude IME progress from Bubble Bar in-app display progress aggregator and fix state propagation to prevent Bubble Bar from getting stuck."
+    bug: "520188542"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+  name: "redirect_appwidget_pick_intent_to_quickstep_launcher"
+  namespace: "launcher"
+  description: "Redirects the APPWIDGET_PICK intent to Quickstep Launcher."
+  bug: "527767748"
+  is_fixed_read_only: true
+}
+
+flag {
+  name: "enable_keyboard_quick_switch_thumbnail_loading_fix"
+  namespace: "launcher"
+  description: "Offloads takeTaskThumbnail() to a background thread to prevent janking the Launcher Main UI Thread."
+  bug: "532726997"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "use_launcher_input_token_in_recents_window"
+  namespace: "launcher"
+  description: "Enables using the Launcher Root View's Input Transfer Token in the recents window"
+  bug: "438610161"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_desktop_work_profile_education_card"
+  namespace: "launcher"
+  description: "Enable showing desktop specific work profile education card."
+  bug: "537619650"
+}
+flag {
+  name: "enable_recents_window_visible_state"
+  namespace: "launcher"
+  description: "Enables using RecentsState WINDOW_VISIBLE when we need to make the window root view visible, without showing the recents view"
+  bug: "535402537"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_individual_hw_layers_on_swipe"
+  namespace: "launcher"
+  description: "Gates the performance experiment that disables full-page hardware layer caching and moves it to individual shortcuts and widgets during swipes."
+  bug: "539409226"
+}
+
+flag {
+  name: "enable_taskbar_dropped_pinned_apps_in_recents"
+  namespace: "launcher"
+  description: "Includes hotseat icons truncated from hotseat in taskbar recents."
+  bug: "544461356"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "show_task_description_icon_in_taskbar"
+  namespace: "launcher"
+  description: "Enables showing task description icon in taskbar."
+  bug: "463448974"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_taskbar_transition_manager"
+  namespace: "launcher"
+  description: "Enables TransitionManager instead of LayoutTransition for taskbar icon animations."
+  bug: "347281365"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "use_search_role_for_ose"
+  namespace: "launcher"
+  description: "Use role manager API instead of secure settings for managing on-device search engine"
+  bug: "485781043"
+}
+
+flag {
+  name: "blurred_ose_widget_background"
+  namespace: "launcher"
+  description: "Allow on-device search engine widget to have blurred background"
+  bug: "531891260"
+}
+
+flag {
+  name: "condo_planner_just_overview"
+  namespace: "launcher"
+  description: "Enable condo planner but only show the workspace overview, hiding creation flows."
+  bug: "538239305"
+}
+
+flag {
+  name: "multigrid_workspace_model"
+  namespace: "launcher"
+  description: "Change workspace grid size in response to device orientation change for desktop devices."
+  bug: "550423268"
+}
+
+flag {
+  name: "flexible_desktop_workspace_spec"
+  namespace: "launcher"
+  description: "Programmatically calculate workspace grid layout from display size, and update grid dimensions when home moves to external display"
+  bug: "550422887"
+}
+
+flag {
+  name: "enable_restore_wait_for_widget_id_remapping"
+  namespace: "launcher"
+  description: "Enables a post-restore waiting window for widget id remapping to arrive."
+  bug: "431948786"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "system_consume_long_press_nav"
+  namespace: "launcher"
+  description: "Consume long press touches on the navigation gesture bar and reinject quick taps to the underlying app"
+  bug: "548709706"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "enable_recents_view_reset_state_handling"
+  namespace: "launcher"
+  description: "Conditionalluy resets the RecentsView state when the RecentsState moves from visible to invisible"
+  bug: "548442256"
+  metadata {
+    purpose: PURPOSE_BUGFIX
+  }
+}
+
+flag {
+  name: "widget_config_then_add"
+  namespace: "launcher"
+  description: "Enables the configurational widgets to start the configuration activity before adding pending widget placeholder to the workspace."
+  bug: "516996066"
+}
+
+flag {
+  name: "enable_close_system_windows_on_show_taskbar_all_apps"
+  namespace: "launcher"
+  description: "Enables closing of system windows when showing taskbar all apps"
+  bug: "540977738"
   metadata {
     purpose: PURPOSE_BUGFIX
   }
