@@ -251,7 +251,7 @@ public class LauncherProvider extends ContentProvider {
                 LauncherModel model = LauncherAppState.getInstance(getContext()).getModel();
                 int count = task.applyAsInt(model.getModelDbController());
                 if (count > 0) {
-                    MAIN_EXECUTOR.submit(model::forceReload);
+                    MAIN_EXECUTOR.submit(() -> model.forceReload("executeControllerTask"));
                 }
                 return count;
             }).get();

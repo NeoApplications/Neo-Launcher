@@ -1885,7 +1885,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
             updateTextViewFocus();
         }
 
-        mActivityContext.getModelWriter().notifyItemModified(mInfo);
+        mActivityContext.getModelWriter().updateItemInDatabase(mInfo);
         mFolderIcon.onItemsChanged(animate);
     }
 
@@ -1893,7 +1893,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     public void removeFolderContent(boolean animate, ItemInfo... items) {
         List<ItemInfo> itemArray = Arrays.asList(items);
         if (mInfo.getContents().removeAll(itemArray)) {
-            mActivityContext.getModelWriter().notifyItemModified(mInfo);
+            mActivityContext.getModelWriter().updateItemInDatabase(mInfo);
         }
 
         if (!mSuppressContentUpdate) {

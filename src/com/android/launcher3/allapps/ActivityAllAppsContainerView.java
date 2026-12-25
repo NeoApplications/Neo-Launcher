@@ -326,13 +326,15 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         if (Flags.allAppsBlur()) {
             int layerFg = getContext().getColor(R.color.blur_shade_panel_fg);
             int layerBg = getContext().getColor(R.color.blur_shade_panel_bg);
-            mBottomSheetBackgroundColorOverBlur = ColorUtils.compositeColors(layerFg, layerBg);
-            mBottomSheetBackgroundColorBlurFallback = getContext().getColor(
-                    Utilities.isDarkTheme(getContext()) ? android.R.color.system_accent2_800
-                            : android.R.color.system_accent2_200);
+            int surfaceColor = Themes.getAttrColor(getContext(), R.attr.allAppsScrimColor);
+            mBottomSheetBackgroundColorOverBlur = ColorUtils.compositeColors(
+                    ColorUtils.setAlphaComponent(surfaceColor, Color.alpha(layerFg)), layerBg);
+            mBottomSheetBackgroundColorBlurFallback = Themes.getAttrColor(
+                    getContext(), R.attr.allAppsScrimColor);
         }
 
-        mBottomSheetBackgroundColorLegacy = getContext().getColor(R.color.materialColorSurfaceDim);
+        mBottomSheetBackgroundColorLegacy = Themes.getAttrColor(
+                getContext(), R.attr.allAppsScrimColor);
 
         updateBackgroundVisibility(mActivityContext.getDeviceProfile());
         mSearchUiManager.initializeSearch(this);

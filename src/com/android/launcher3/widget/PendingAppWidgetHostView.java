@@ -254,9 +254,9 @@ public class PendingAppWidgetHostView extends LauncherAppWidgetHostView
             return;
         }
         if (mActivityContext instanceof Launcher launcher) {
-            // Remove and rebind the current widget (which was inflated in the wrong
-            // orientation), but don't delete it from the database
-            launcher.removeItem(this, info, false  /* deleteFromDb */,
+            launcher.getActivityComponent().getItemDeleteHandler().removeItem(
+                    info,
+                    false  /* deleteFromDb */,
                     "widget removed because of configuration change");
             launcher.bindAppWidget(info);
         }

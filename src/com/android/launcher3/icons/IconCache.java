@@ -70,7 +70,9 @@ import com.android.launcher3.util.ApplicationInfoWrapper;
 import com.android.launcher3.util.CancellableTask;
 import com.android.launcher3.util.ComponentKey;
 import com.android.launcher3.util.DaggerSingletonTracker;
+import com.android.launcher3.util.Executors;
 import com.android.launcher3.util.InstantAppResolver;
+import com.android.launcher3.util.LooperExecutor;
 import com.android.launcher3.util.PackageUserKey;
 import com.android.launcher3.widget.WidgetSections;
 import com.android.launcher3.widget.WidgetSections.WidgetSection;
@@ -81,6 +83,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -221,6 +224,21 @@ public class IconCache extends BaseIconCache {
     @AnyThread
     public CancellableTask updateIconInBackground(final ItemInfoUpdateReceiver caller,
                                                   final ItemInfoWithIcon info, final CacheLookupFlag lookupFlag) {
+        return updateIconInBackground(MAIN_EXECUTOR, caller, info, lookupFlag);
+    }
+
+    /**
+     * Fetches high-res icon for the provided ItemInfo and updates the caller when done.
+     *
+     * @return a request ID that can be used to cancel the request.
+     */
+    @AnyThread
+    public CancellableTask updateIconInBackground(
+            Executor uiExecutor,
+            ItemInfoUpdateReceiver caller,
+            ItemInfoWithIcon info,
+            CacheLookupFlag lookupFlag
+    ) {
         Supplier<ItemInfoWithIcon> task;
         if (info instanceof AppInfo || info instanceof WorkspaceItemInfo) {
             task = () -> {
@@ -238,10 +256,11 @@ public class IconCache extends BaseIconCache {
             return mCancelledTask;
         }
 
+
         Runnable endRunnable;
         if (Looper.myLooper() == Looper.getMainLooper()) {
             if (mPendingIconRequestCount <= 0) {
-                MODEL_EXECUTOR.elevatePriority(CALLER_ICON_CACHE);
+                Executors.MODEL_EXECUTOR.elevatePriority(LooperExecutor.CALLER_ICON_CACHE);
             }
             mPendingIconRequestCount++;
             endRunnable = this::onIconRequestEnd;
@@ -249,8 +268,9 @@ public class IconCache extends BaseIconCache {
             endRunnable = () -> { };
         }
 
+
         CancellableTask<ItemInfoWithIcon> request = new CancellableTask<>(
-                task, MAIN_EXECUTOR, caller::reapplyItemInfo, endRunnable);
+                task, uiExecutor, caller::reapplyItemInfo, endRunnable);
         Utilities.postAsyncCallback(workerHandler, request);
         return request;
     }
@@ -382,7 +402,7 @@ public class IconCache extends BaseIconCache {
             if (sis.isEmpty()) {
                 return;
             }
-            ShortcutInfo si = sis.getFirst();
+            ShortcutInfo si = sis.get(0);
             getShortcutIcon(info, si,
                     new ApplicationInfoWrapper(context, si.getPackage(), si.getUserHandle()),
                     lookupFlag);

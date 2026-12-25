@@ -17,7 +17,6 @@ package com.android.launcher3.model.tasks
 
 import android.content.pm.ShortcutInfo
 import android.os.UserHandle
-import com.android.launcher3.Flags
 import com.android.launcher3.LauncherModel.ModelUpdateTask
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_DEEP_SHORTCUT
 import com.android.launcher3.model.AllAppsList
@@ -63,10 +62,7 @@ class ShortcutsChangedTask(
             val infoWrapper = ApplicationInfoWrapper(context, packageName, user)
             if (shortcuts.isEmpty()) {
                 // Verify that the app is indeed installed.
-                if (
-                    (!infoWrapper.isInstalled() && !infoWrapper.isArchived()) ||
-                    (Flags.restoreArchivedShortcuts() && infoWrapper.isArchived())
-                ) {
+                if (!infoWrapper.isInstalled() || infoWrapper.isArchived()) {
                     // App is not installed or is archived, ignoring package events
                     return
                 }
@@ -88,9 +84,6 @@ class ShortcutsChangedTask(
                         val fullDetails =
                             pinnedShortcuts[shortcutId]
                                 ?: return@updateAndCollectWorkspaceItemInfos false
-
-                        if (!fullDetails.isPinned && !Flags.restoreArchivedShortcuts())
-                            return@updateAndCollectWorkspaceItemInfos false
 
                         nonPinnedIds.remove(shortcutId)
                         it.updateFromDeepShortcutInfo(fullDetails, context)
@@ -115,7 +108,6 @@ class ShortcutsChangedTask(
             dataModel.updateDeepShortcutCounts(shortcuts) {
                 it.componentName.packageName == packageName && it.user == user
             }
-            taskController.bindDeepShortcuts(dataModel)
         }
     }
 }

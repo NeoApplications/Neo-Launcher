@@ -33,11 +33,13 @@ import com.android.launcher3.dagger.LauncherAppSingleton
 import com.android.launcher3.logging.DumpManager
 import com.android.launcher3.logging.DumpManager.LauncherDumpable
 import com.android.launcher3.logging.FileLog
+import com.android.launcher3.model.BgDataModel.ModificationSource.ModelTask
 import com.android.launcher3.model.data.AppInfo
 import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.model.data.LauncherAppWidgetInfo
 import com.android.launcher3.model.data.PredictedContainerInfo
 import com.android.launcher3.model.data.WorkspaceChangeEvent.AddEvent
+import com.android.launcher3.model.data.WorkspaceChangeEvent.FullRefresh
 import com.android.launcher3.model.data.WorkspaceChangeEvent.RemoveEvent
 import com.android.launcher3.model.data.WorkspaceChangeEvent.UpdateEvent
 import com.android.launcher3.model.data.WorkspaceData
@@ -53,6 +55,7 @@ import com.android.launcher3.util.Executors
 import com.android.launcher3.util.IntSparseArrayMap
 import com.android.launcher3.util.ItemInfoMatcher
 import com.android.launcher3.util.PackageUserKey
+import com.android.launcher3.views.ActivityContext
 import com.android.launcher3.widget.model.WidgetsListBaseEntry
 import java.io.PrintWriter
 import java.util.Collections
@@ -136,65 +139,41 @@ constructor(
     }
 
     @Synchronized
-    fun removeItem(context: Context, vararg items: ItemInfo) {
-        removeItem(context, listOf(*items))
-    }
-
-    @Synchronized
-    @JvmOverloads
-    fun removeItem(context: Context, items: Collection<ItemInfo>, owner: Any? = null) {
-        if (BuildConfig.IS_STUDIO_BUILD) {
-            items
-                .asSequence()
-                .filter { it.itemType == ITEM_TYPE_FOLDER || it.itemType == ITEM_TYPE_APP_PAIR }
-                .forEach { item: ItemInfo ->
-
-                    // We are deleting a collection which still contains items that think they are
-                    // contained by that collection.
-                    itemsIdMap
-                        .filter { it.container == item.id && !items.contains(it) }
-                        .forEach { info: ItemInfo ->
-                            Log.e(
-                                TAG,
-                                "deleting a collection ($item) which still contains item ($info)",
-                            )
-                        }
-                }
-        }
-
+    fun removeItems(context: Context, items: List<ItemInfo>, owner: ModificationSource) {
         mutableWorkspaceData.modifyItems { items.forEach { remove(it.id) } }
 
-        if (Flags.modelRepository()) {
-            repo
-                .get()
-                .dispatchWorkspaceDataChange(
-                    mutableWorkspaceData.copy(),
-                    RemoveEvent(ItemInfoMatcher.ofItems(items), owner),
-                )
+        repo
+            .get()
+            .dispatchWorkspaceDataChange(
+                mutableWorkspaceData.copy(),
+                RemoveEvent(ItemInfoMatcher.ofItems(items), owner),
+            )
+
+        // TODo if (Flags.enablePendingRestoreShortcutSyncSuppression()) {
+        if (true) {
+            items
+                .asSequence()
+                .filter { it.itemType == ITEM_TYPE_DEEP_SHORTCUT }
+                .map { it.user }
+                .distinct()
+                .forEach { updateShortcutPinnedState(context, it) }
+        } else {
+            val hasShortcuts = items.any { it.itemType == ITEM_TYPE_DEEP_SHORTCUT }
+            if (hasShortcuts && owner is ModificationSource.UISurface) {
+                items
+                    .asSequence()
+                    .map { it.user }
+                    .distinct()
+                    .forEach { updateShortcutPinnedState(context, it) }
+            }
         }
-
-        items
-            .asSequence()
-            .map { it.user }
-            .distinct()
-            .forEach { updateShortcutPinnedState(context, it) }
-    }
-
-    @JvmOverloads
-    fun addItem(context: Context, item: ItemInfo, owner: Any? = null) {
-        addItems(context, listOf(item), owner)
     }
 
     @Synchronized
-    @JvmOverloads
-    fun addItems(context: Context, items: List<ItemInfo>, owner: Any? = null) {
+    fun addItems(context: Context, items: List<ItemInfo>, owner: ModificationSource) {
         mutableWorkspaceData.modifyItems { items.forEach { put(it.id, it) } }
 
-        if (Flags.modelRepository()) {
-            repo
-                .get()
-                .dispatchWorkspaceDataChange(mutableWorkspaceData.copy(), AddEvent(items, owner))
-        }
+        repo.get().dispatchWorkspaceDataChange(mutableWorkspaceData.copy(), AddEvent(items, owner))
         items
             .filter { it.itemType == ITEM_TYPE_DEEP_SHORTCUT }
             .map { it.user }
@@ -203,34 +182,36 @@ constructor(
     }
 
     @Synchronized
-    fun updateAndDispatchItem(item: ItemInfo, owner: Any?) {
+    fun updateAndDispatchItem(item: ItemInfo, owner: ModificationSource) {
         mutableWorkspaceData.modifyItems { put(item.id, item) }
-        if (Flags.modelRepository()) {
-            repo
-                .get()
-                .dispatchWorkspaceDataChange(
-                    mutableWorkspaceData.copy(),
-                    UpdateEvent(listOf(item), owner),
-                )
-        }
+        repo
+            .get()
+            .dispatchWorkspaceDataChange(
+                mutableWorkspaceData.copy(),
+                UpdateEvent(setOf(item), owner),
+            )
     }
 
     @Synchronized
-    fun updateItems(items: List<ItemInfo>, owner: Any?) {
+    fun updateItems(items: List<ItemInfo>, owner: ModificationSource) {
         mutableWorkspaceData.modifyItems {}
-        if (Flags.modelRepository()) {
-            repo
-                .get()
-                .dispatchWorkspaceDataChange(mutableWorkspaceData.copy(), UpdateEvent(items, owner))
-        }
+        repo
+            .get()
+            .dispatchWorkspaceDataChange(
+                mutableWorkspaceData.copy(),
+                UpdateEvent(items.toSet(), owner),
+            )
     }
 
     @Synchronized
     fun dataLoadComplete(allItems: SparseArray<ItemInfo>) {
         mutableWorkspaceData.replaceDataMap(allItems)
-        if (Flags.modelRepository()) {
-            repo.get().dispatchWorkspaceDataChange(mutableWorkspaceData.copy(), null)
-        }
+        dispatchRebind("dataLoadComplete")
+    }
+
+    @Synchronized
+    fun dispatchRebind(reason: String) {
+        repo.get().dispatchWorkspaceDataChange(mutableWorkspaceData.copy(), FullRefresh(reason))
     }
 
     /**
@@ -414,7 +395,7 @@ constructor(
             }
             .apply {
                 // Dispatch an update
-                if (isNotEmpty()) updateItems(this, null)
+                if (isNotEmpty()) updateItems(this, ModelTask)
             }
 
     /** An object containing items corresponding to a fixed container */
@@ -466,6 +447,13 @@ constructor(
         fun bindStringCache(cache: StringCache) {}
 
         fun bindDeepShortcutMap(deepShortcutMap: HashMap<ComponentKey, Int>) {}
+    }
+
+    sealed class ModificationSource {
+
+        data class UISurface(val surface: ActivityContext) : ModificationSource()
+
+        data object ModelTask : ModificationSource()
     }
 
     companion object {

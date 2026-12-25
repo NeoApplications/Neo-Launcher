@@ -548,7 +548,7 @@ public class RestoreDbTask {
         }
 
         logFavoritesTable(controller.getDb(), "launcher db after remap widget ids", null, null);
-        LauncherAppState.INSTANCE.get(context).getModel().reloadIfActive();
+        LauncherAppState.INSTANCE.get(context).getModel().reloadIfActive("restoreAppWidgetIds");
     }
 
     private static void logDatabaseWidgetInfo(ModelDbController controller) {

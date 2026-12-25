@@ -42,6 +42,7 @@ import com.android.launcher3.model.data.ItemInfoWithIcon;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
 import com.android.launcher3.util.TouchController;
 import com.android.launcher3.views.ActivityContext;
+import com.android.launcher3.views.BaseDragLayer;
 
 import java.util.ArrayList;
 import java.util.Optional;
@@ -119,7 +120,7 @@ public abstract class DragController<T extends ActivityContext>
          * @param dragObject The object being dragged
          * @param options Options used to start the drag
          */
-        void onDragStart(DropTarget.DragObject dragObject, DragOptions options);
+        default void onDragStart(DropTarget.DragObject dragObject, DragOptions options) {};
 
         /**
          * The drag has ended

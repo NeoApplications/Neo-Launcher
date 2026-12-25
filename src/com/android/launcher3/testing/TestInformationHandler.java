@@ -221,6 +221,7 @@ public class TestInformationHandler {
                 TestProtocol.sDisableSensorRotation = true;
                 return response;
 
+            // TODO case TestProtocol.REQUEST_IS_DESKTOP:
             case TestProtocol.REQUEST_IS_TABLET:
                 response.putBoolean(TestProtocol.TEST_INFO_RESPONSE_FIELD, mDeviceProfile.getDeviceProperties().isTablet());
                 return response;
@@ -364,7 +365,7 @@ public class TestInformationHandler {
                 return response;
             }
 
-            case TestProtocol.REQUEST_IS_RECENTS_WINDOW_ENABLED: {
+            case TestProtocol.REQUEST_IS_LAUNCHER_RECENTS_SURFACE_ENABLED: {
                 response.putBoolean(TestProtocol.TEST_INFO_RESPONSE_FIELD,
                         enableLauncherOverviewInWindow() || enableFallbackOverviewInWindow());
                 return response;
@@ -435,7 +436,7 @@ public class TestInformationHandler {
                     MODEL_EXECUTOR.execute(() -> {
                         LauncherModel model = LauncherAppState.getInstance(mContext).getModel();
                         model.getModelDbController().createEmptyDB();
-                        MAIN_EXECUTOR.execute(model::forceReload);
+                        MAIN_EXECUTOR.execute(() -> model.forceReload(TestProtocol.REQUEST_REINITIALIZE_DATA));
                     });
                     return response;
                 } finally {
@@ -450,7 +451,7 @@ public class TestInformationHandler {
                         LauncherModel model = LauncherAppState.getInstance(mContext).getModel();
                         model.getModelDbController().createEmptyDB();
                         model.getModelDbController().clearEmptyDbFlag();
-                        MAIN_EXECUTOR.execute(model::forceReload);
+                        MAIN_EXECUTOR.execute(() -> model.forceReload(TestProtocol.REQUEST_CLEAR_DATA));
                     });
                     return response;
                 } finally {

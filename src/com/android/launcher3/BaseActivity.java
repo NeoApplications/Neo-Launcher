@@ -189,6 +189,8 @@ public abstract class BaseActivity extends Activity implements ActivityContext,
     private final RunnableList[] mEventCallbacks =
             {new RunnableList(), new RunnableList(), new RunnableList(), new RunnableList()};
 
+    private final ArrayList<Runnable> mWindowFocusChangedCallbacks = new ArrayList<Runnable>();
+
     private ActionMode mCurrentActionMode;
 
     private ActivityContextComponent mActivityComponent;
@@ -333,6 +335,10 @@ public abstract class BaseActivity extends Activity implements ActivityContext,
         } else {
             removeActivityFlags(ACTIVITY_STATE_WINDOW_FOCUSED);
         }
+
+        for (Runnable callback : mWindowFocusChangedCallbacks) {
+            callback.run();
+        }
     }
 
     protected void registerBackDispatcher() {
@@ -438,6 +444,16 @@ public abstract class BaseActivity extends Activity implements ActivityContext,
     /** Removes a previously added callback */
     public void removeEventCallback(@ActivityEvent int event, Runnable callback) {
         mEventCallbacks[event].remove(callback);
+    }
+
+    /** Adds a callback to run when window focus state changes. */
+    public void addWindowFocusChangedCallback(Runnable callback) {
+        mWindowFocusChangedCallbacks.add(callback);
+    }
+
+    /** Removes a callback previously added using [addWindowFocusChangedCallback]. */
+    public void removeWindowFocusChangedCallback(Runnable callback) {
+        mWindowFocusChangedCallbacks.remove(callback);
     }
 
     protected void dumpMisc(String prefix, PrintWriter writer) {

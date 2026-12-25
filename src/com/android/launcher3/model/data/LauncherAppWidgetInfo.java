@@ -21,9 +21,7 @@ import static com.android.launcher3.LauncherSettings.Favorites.CONTAINER_BOTTOM_
 import static com.android.launcher3.LauncherSettings.Favorites.CONTAINER_PIN_WIDGETS;
 import static com.android.launcher3.LauncherSettings.Favorites.CONTAINER_WIDGETS_PREDICTION;
 import static com.android.launcher3.LauncherSettings.Favorites.CONTAINER_WIDGETS_TRAY;
-import static com.android.launcher3.Utilities.ATLEAST_S;
 
-import android.appwidget.AppWidgetHostView;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -36,7 +34,6 @@ import androidx.annotation.Nullable;
 import com.android.launcher3.LauncherSettings;
 import com.android.launcher3.logger.LauncherAtom;
 import com.android.launcher3.util.ContentWriter;
-import com.android.launcher3.widget.LauncherAppWidgetHostView;
 import com.android.launcher3.widget.LauncherAppWidgetProviderInfo;
 
 /**
@@ -101,6 +98,11 @@ public class LauncherAppWidgetInfo extends ItemInfo {
     public static final int FEATURE_TARGET_CELL_SIZE = 1 << 3;
     public static final int FEATURE_MIN_SIZE = 1 << 4;
     public static final int FEATURE_MAX_SIZE = 1 << 5;
+    /**
+     * @deprecated rounded corners can only be determined during rendering which is not complete at
+     * the time of logging, which ends up providing wrong state
+     */
+    @Deprecated
     public static final int FEATURE_ROUNDED_CORNERS = 1 << 6;
 
     /**
@@ -167,10 +169,10 @@ public class LauncherAppWidgetInfo extends ItemInfo {
         restoreStatus = RESTORE_COMPLETED;
     }
 
-    public LauncherAppWidgetInfo(int appWidgetId, ComponentName providerName,
-            LauncherAppWidgetProviderInfo providerInfo, AppWidgetHostView hostView) {
-        this(appWidgetId, providerName);
-        widgetFeatures = computeWidgetFeatures(providerInfo, hostView);
+    public LauncherAppWidgetInfo(
+            int appWidgetId, @NonNull LauncherAppWidgetProviderInfo providerInfo) {
+        this(appWidgetId, providerInfo.provider);
+        updateWidgetFeatures(providerInfo);
     }
 
     /** Used for testing **/
@@ -186,6 +188,16 @@ public class LauncherAppWidgetInfo extends ItemInfo {
     @Override
     public ComponentName getTargetComponent() {
         return providerName;
+    }
+
+    @Override
+    public void copyFrom(@NonNull ItemInfo info) {
+        super.copyFrom(info);
+        if (info instanceof LauncherAppWidgetInfo) {
+            LauncherAppWidgetInfo launcherAppWidgetInfo = ((LauncherAppWidgetInfo) info);
+            appWidgetId = launcherAppWidgetInfo.appWidgetId;
+            providerName = launcherAppWidgetInfo.providerName;
+        }
     }
 
     @Override
@@ -224,32 +236,33 @@ public class LauncherAppWidgetInfo extends ItemInfo {
         return (options & option) != 0;
     }
 
-    // Edited
-    private static int computeWidgetFeatures(
-            LauncherAppWidgetProviderInfo providerInfo, AppWidgetHostView hostView) {
-        int widgetFeatures = 0;
+    @SuppressWarnings("NewApi")
+    public void updateWidgetFeatures(LauncherAppWidgetProviderInfo providerInfo) {
+        widgetFeatures = 0;
         if (providerInfo.isReconfigurable()) {
             widgetFeatures |= FEATURE_RECONFIGURABLE;
         }
         if (providerInfo.isConfigurationOptional()) {
             widgetFeatures |= FEATURE_OPTIONAL_CONFIGURATION;
         }
-        if (ATLEAST_S && providerInfo.previewLayout != Resources.ID_NULL) {
+        if (providerInfo.previewLayout != Resources.ID_NULL) {
             widgetFeatures |= FEATURE_PREVIEW_LAYOUT;
         }
-        if (ATLEAST_S && providerInfo.targetCellWidth > 0 || providerInfo.targetCellHeight > 0) {
+        if (providerInfo.targetCellWidth > 0 || providerInfo.targetCellHeight > 0) {
             widgetFeatures |= FEATURE_TARGET_CELL_SIZE;
         }
         if (providerInfo.minResizeWidth > 0 || providerInfo.minResizeHeight > 0) {
             widgetFeatures |= FEATURE_MIN_SIZE;
         }
-        if (ATLEAST_S && providerInfo.maxResizeWidth > 0 || providerInfo.maxResizeHeight > 0) {
+        if (providerInfo.maxResizeWidth > 0 || providerInfo.maxResizeHeight > 0) {
             widgetFeatures |= FEATURE_MAX_SIZE;
         }
-        if (hostView instanceof LauncherAppWidgetHostView &&
-                ((LauncherAppWidgetHostView) hostView).hasEnforcedCornerRadius()) {
-            widgetFeatures |= FEATURE_ROUNDED_CORNERS;
-        }
+    }
+
+    /**
+     * Contains a binary representation indicating which widget features are enabled.
+     */
+    public final int getWidgetFeatures() {
         return widgetFeatures;
     }
 

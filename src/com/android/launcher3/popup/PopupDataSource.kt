@@ -22,7 +22,6 @@ import android.util.Log
 import android.view.View
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.AbstractFloatingViewHelper
-import com.android.launcher3.DropTargetHandler
 import com.android.launcher3.Flags
 import com.android.launcher3.LauncherConstants
 import com.android.launcher3.R
@@ -49,20 +48,18 @@ import javax.inject.Inject
 
 @LauncherAppSingleton
 class PopupDataSource @Inject constructor() {
-    // Handles action from tapping remove shortcut.
-    private val handleRemove = { activityContext: ActivityContext, itemInfo: ItemInfo, view: View ->
-        AbstractFloatingView.closeAllOpenViews(activityContext)
-        val dropTargetHandler: DropTargetHandler = activityContext.dropTargetHandler
-        dropTargetHandler.prepareToUndoDelete()
-        dropTargetHandler.onDeleteComplete(itemInfo, view)
-    }
-
     // Popup data for remove shortcut.
     val removePopupData =
         PopupData(
             iconResId = R.drawable.ic_remove_no_shadow,
             labelResId = R.string.remove_drop_target_label,
-            popupAction = handleRemove,
+            popupAction = { activityContext: ActivityContext, itemInfo: ItemInfo, _: View ->
+                AbstractFloatingView.closeAllOpenViews(activityContext)
+                activityContext.activityComponent.itemDeleteHandler.apply  {
+                    prepareToUndoDelete(itemInfo)
+                    completeDelete(itemInfo, "Item removed using popupMenu")
+                }
+            },
             category = PopupCategory.SYSTEM_SHORTCUT_FIXED,
         )
 

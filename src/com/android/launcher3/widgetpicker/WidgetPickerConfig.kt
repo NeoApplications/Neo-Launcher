@@ -16,6 +16,8 @@
 
 package com.android.launcher3.widgetpicker
 
+import android.appwidget.AppWidgetManager
+import android.os.Bundle
 import android.os.UserHandle
 
 /**
@@ -37,6 +39,11 @@ import android.os.UserHandle
  *   swipe up from bottom will scale down the picker sheet and animate close if it detects user is
  *   trying to close the sheet.
  * @param isDesktopFormFactor indicates the whether the picker is presented for desktop.
+ * @param enableCursorDrivenWorkflows indicates whether the picker is customized for desktop cursor
+ *   usage.
+ * @param appWidgetToBind the details of the app widget to bind, passed by the external host.
+ *   If present, represents that a widget needs to be bound.
+ * @param supportsDragAndDrop indicates whether the host supports drag and drop.
  */
 data class WidgetPickerConfig(
     val uiSurface: String = HOMESCREEN_WIDGETS_UI_SURFACE,
@@ -47,6 +54,9 @@ data class WidgetPickerConfig(
     val filteredUsers: List<UserHandle> = listOf(),
     val enableSwipeUpToDismiss: Boolean = false,
     val isDesktopFormFactor: Boolean = false,
+    val enableCursorDrivenWorkflows: Boolean = false,
+    val appWidgetToBind: AppWidgetToBind? = null,
+    val supportsDragAndDrop: Boolean = true,
 ) {
     /**
      * Indicates if the intent request is for picking home screen widgets. If false, implies its for
@@ -64,5 +74,22 @@ data class WidgetPickerConfig(
         const val EXTRA_IS_PENDING_WIDGET_DRAG = "is_pending_widget_drag"
 
         const val HOMESCREEN_WIDGETS_UI_SURFACE = "widgets"
+
+        const val EXTERNAL_WIDGETS_UI_SURFACE = "widgets_external"
+
+        const val LOCKSCREEN_WIDGETS_HUB_UI_SURFACE = "widgets_hub"
     }
 }
+
+/**
+ * Information regarding the app widget that the host application wants to bind.
+ */
+data class AppWidgetToBind(
+    val appWidgetId: Int,
+    /** The bundle of options that should be sent when binding the widget. */
+    val appWidgetOptions: Bundle?
+)
+
+
+
+

@@ -32,7 +32,7 @@ import com.android.launcher3.widget.PendingAppWidgetHostView
 import java.util.function.Predicate
 
 /** Interface representing a container which can bind Launcher items with some utility methods */
-interface LauncherBindableItemsContainer {
+fun interface LauncherBindableItemsContainer {
 
     /**
      * Called to update items in a specific container as a result of
@@ -109,6 +109,22 @@ interface LauncherBindableItemsContainer {
      * will stop the iteration and return that view.
      */
     fun mapOverItems(op: ItemOperator): View?
+
+    /**
+     * Map the [op] over the shortcuts and widgets that are currently visible to the user. This
+     * includes items on the current workspace page(s) and items in an open folder. The iteration
+     * stops and returns the view if the [op] evaluates to true.
+     *
+     * @param op The operator to apply to each visible item.
+     * @return The first View for which the operator returns true, or null if not found.
+     */
+    fun mapOverVisibleItems(op: ItemOperator): View? = mapOverItems(op)
+
+    /** Removes the provided [item] from UI */
+    fun bindItemRemoved(item: ItemInfo) {}
+
+    /** Clears any empty stops left behind by previous remove operations */
+    fun stripEmptyScreens() {}
 
     fun interface ItemOperator {
 

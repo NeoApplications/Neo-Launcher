@@ -14,20 +14,18 @@
  * limitations under the License.
  */
 
-package com.android.launcher3.compose.core.widgetpicker
+package com.android.launcher3.widgetpicker.datasource
 
-import dagger.Binds
-import dagger.Module
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
+import com.android.launcher3.widgetpicker.shared.model.WidgetApp
 
-/**
- * A module that provides a no-op [WidgetPickerComposeWrapper] for dagger graph that doesn't
- * involve widget picker e.g. launcher preview OR when compose is disabled via build flag.
- */
-@Module
-@InstallIn(SingletonComponent::class)
-interface NoOpWidgetPickerModule {
-    @Binds
-    fun bindWidgetPickerWrapper(noOp: NoOpWidgetPickerComposeWrapper): WidgetPickerComposeWrapper
+/** An interface representing algorithm used to search widgets for widget picker. */
+interface WidgetsSearchAlgorithm {
+    /** Perform any initializations here */
+    suspend fun initialize()
+
+    /** Returns apps and its widgets that match the given input string. */
+    suspend fun searchWidgets(query: String, corpus: List<WidgetApp>): List<WidgetApp>
+
+    /** Clear any service bindings or state here. */
+    fun cleanup()
 }

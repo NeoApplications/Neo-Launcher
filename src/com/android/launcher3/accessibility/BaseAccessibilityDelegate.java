@@ -18,16 +18,16 @@ package com.android.launcher3.accessibility;
 import android.content.Context;
 import android.graphics.Rect;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.util.SparseArray;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
 
+import androidx.annotation.Nullable;
+
 import com.android.launcher3.BubbleTextView;
-import com.android.launcher3.DropTarget;
 import com.android.launcher3.LauncherSettings;
+import com.android.launcher3.UtilitiesKt;
 import com.android.launcher3.dragndrop.DragController;
-import com.android.launcher3.dragndrop.DragOptions;
 import com.android.launcher3.model.data.CollectionInfo;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.LauncherAppWidgetInfo;
@@ -46,6 +46,7 @@ public abstract class BaseAccessibilityDelegate<T extends Context & ActivityCont
         ICON,
         FOLDER,
         APP_PAIR,
+        FILESYSTEM_ICON,
         WIDGET
     }
 
@@ -67,24 +68,26 @@ public abstract class BaseAccessibilityDelegate<T extends Context & ActivityCont
     @Override
     public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
         super.onInitializeAccessibilityNodeInfo(host, info);
-        if (host.getTag() instanceof ItemInfo) {
-            ItemInfo item = (ItemInfo) host.getTag();
 
-            List<LauncherAction> actions = new ArrayList<>();
-            getSupportedActions(host, item, actions);
-            actions.forEach(la -> info.addAction(la.accessibilityAction));
+        @Nullable ItemInfo item = null;
+
+        if (host.getTag() instanceof ItemInfo) {
+            item = (ItemInfo) host.getTag();
 
             if (!itemSupportsLongClick(host)) {
                 info.setLongClickable(false);
                 info.removeAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_LONG_CLICK);
             }
         }
+
+        final List<LauncherAction> actions = new ArrayList<>();
+        getSupportedActions(host, item, actions);
+        actions.forEach(la -> info.addAction(la.accessibilityAction));
     }
 
-    /**
-     * Adds all the accessibility actions that can be handled.
-     */
-    protected abstract void getSupportedActions(View host, ItemInfo item, List<LauncherAction> out);
+    /** Adds all the accessibility actions that can be handled. */
+    protected abstract void getSupportedActions(
+            @Nullable View host, @Nullable ItemInfo item, List<LauncherAction> out);
 
     private boolean itemSupportsLongClick(View host) {
         if (host instanceof BubbleTextView) {
@@ -109,15 +112,13 @@ public abstract class BaseAccessibilityDelegate<T extends Context & ActivityCont
 
     @Override
     public boolean performAccessibilityAction(View host, int action, Bundle args) {
-        if ((host.getTag() instanceof ItemInfo)
-                && performAction(host, (ItemInfo) host.getTag(), action, false)) {
-            return true;
-        }
-        return super.performAccessibilityAction(host, action, args);
+        final @Nullable ItemInfo item = host.getTag() instanceof ItemInfo info ? info : null;
+        return performAction(host, item, action, /* fromKeyboard= */ false)
+                || super.performAccessibilityAction(host, action, args);
     }
 
     protected abstract boolean performAction(
-            View host, ItemInfo item, int action, boolean fromKeyboard);
+            @Nullable View host, @Nullable ItemInfo item, int action, boolean fromKeyboard);
 
     @Thunk
     protected void announceConfirmation(String confirmation) {
@@ -137,8 +138,7 @@ public abstract class BaseAccessibilityDelegate<T extends Context & ActivityCont
      * @param dropLocation relative to {@param clickedTarget}. If provided, its center is used
      * as the actual drop location otherwise the views center is used.
      */
-    public void handleAccessibleDrop(View clickedTarget, Rect dropLocation,
-            String confirmation) {
+    public void handleAccessibleDrop(View clickedTarget, Rect dropLocation) {
         if (!isInAccessibleDrag()) return;
 
         int[] loc = new int[2];
@@ -152,10 +152,6 @@ public abstract class BaseAccessibilityDelegate<T extends Context & ActivityCont
 
         mContext.getDragLayer().getDescendantCoordRelativeToSelf(clickedTarget, loc);
         mContext.getDragController().completeAccessibleDrag(loc);
-
-        if (!TextUtils.isEmpty(confirmation)) {
-            announceConfirmation(confirmation);
-        }
     }
 
     protected abstract boolean beginAccessibleDrag(View item, ItemInfo info, boolean fromKeyboard);
@@ -165,11 +161,6 @@ public abstract class BaseAccessibilityDelegate<T extends Context & ActivityCont
     public void onDragEnd() {
         mContext.getDragController().removeDragListener(this);
         mDragInfo = null;
-    }
-
-    @Override
-    public void onDragStart(DropTarget.DragObject dragObject, DragOptions options) {
-        // No-op
     }
 
     public class LauncherAction {
@@ -185,16 +176,13 @@ public abstract class BaseAccessibilityDelegate<T extends Context & ActivityCont
             mDelegate = BaseAccessibilityDelegate.this;
         }
 
-        /**
-         * Invokes the action for the provided host
-         */
-        public boolean invokeFromKeyboard(View host) {
-            if (host != null && host.getTag() instanceof ItemInfo) {
-                return mDelegate.performAction(
-                        host, (ItemInfo) host.getTag(), accessibilityAction.getId(), true);
-            } else {
-                return false;
-            }
+        /** Invokes the action for the provided host. */
+        public boolean invokeFromKeyboard(@Nullable View host) {
+            final @Nullable ItemInfo item =
+                    host != null && host.getTag() instanceof ItemInfo info
+                            ? info : null;
+
+            return mDelegate.performAction(host, item, accessibilityAction.getId(), true);
         }
     }
 }

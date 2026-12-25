@@ -1092,6 +1092,14 @@ public final class Utilities {
         }
     }
 
+    /**
+     * Checks whether the full workspace blur and zoom effects are disabled behind surfaces like the
+     * "All apps" panel or the widget picker.
+     */
+    public static boolean shouldReduceWorkspaceBlurUsage(Context context) {
+        return context.getResources().getBoolean(R.bool.reduce_workspace_blur_usage);
+    }
+
     @Nullable
     public static Bitmap drawableToBitmap(Drawable drawable) {
         return drawableToBitmap(drawable, true, 0);
@@ -1196,5 +1204,4 @@ public final class Utilities {
     public static void killLauncher() {
         System.exit(0);
     }
-
 }

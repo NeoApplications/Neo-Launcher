@@ -16,13 +16,20 @@
 
 package com.android.launcher3.dagger
 
+import android.content.Context
 import com.android.launcher3.ConstantItem
+import com.android.launcher3.DeviceProfile
+import com.android.launcher3.InvariantDeviceProfile
+import com.android.launcher3.LauncherModel
 import com.android.launcher3.LifecycleTracker
+import com.android.launcher3.ModelReloader
 import com.android.launcher3.graphics.ThemeManager.Companion.ICON_FACTORY_DAGGER_KEY
 import com.android.launcher3.graphics.theme.IconThemeFactory
 import com.android.launcher3.graphics.theme.MonoIconThemeFactory
 import com.android.launcher3.graphics.theme.MonoIconThemeFactory.MONO_FACTORY_ID
 import com.android.launcher3.graphics.theme.ThemePreference.Companion.THEME_OVERRIDES_DAGGER_KEY
+import com.android.launcher3.model.ModelWriterFactory
+import com.android.launcher3.model.ModelWriterFactoryImpl
 import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.popup.PopupDataRepository
 import com.android.launcher3.popup.PopupDataRepositoryImpl
@@ -39,6 +46,10 @@ import javax.inject.Named
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class LauncherModelModule {
+    @Binds
+    @LauncherAppSingleton
+    abstract fun bindModelWriterFactory(impl: ModelWriterFactoryImpl): ModelWriterFactory
+
     @Binds
     abstract fun bindPopupDataRepository(impl: PopupDataRepositoryImpl): PopupDataRepository
 
@@ -61,5 +72,18 @@ abstract class LauncherModelModule {
         @Named(ICON_FACTORY_DAGGER_KEY)
         @JvmStatic
         fun monoIconFactory(): IconThemeFactory = MonoIconThemeFactory
+
+        @Provides
+        @JvmStatic
+        fun provideModelReloader(model: LauncherModel): ModelReloader {
+            return ModelReloader { model.reloadIfActive("ModelReloader") }
+        }
+
+        @Provides
+        @JvmStatic
+        fun provideDeviceProfile(
+            @ApplicationContext context: Context,
+            idp: InvariantDeviceProfile,
+        ): DeviceProfile = idp.getDeviceProfile(context)
     }
 }

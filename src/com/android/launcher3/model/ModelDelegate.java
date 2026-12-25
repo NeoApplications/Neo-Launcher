@@ -62,7 +62,7 @@ public class ModelDelegate {
     @WorkerThread
     public void validateData() {
         if (hasShortcutsPermission(mContext) != mAppsList.hasShortcutHostPermission()) {
-            mModel.forceReload();
+            mModel.forceReload("validateData");
         }
     }
 

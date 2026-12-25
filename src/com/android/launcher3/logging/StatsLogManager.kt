@@ -20,7 +20,6 @@ import android.view.View
 import androidx.slice.SliceItem
 import com.android.launcher3.R
 import com.android.launcher3.dagger.LauncherComponentProvider.appComponent
-import com.android.launcher3.logger.LauncherAtom
 import com.android.launcher3.logger.LauncherAtom.ContainerInfo
 import com.android.launcher3.logger.LauncherAtom.FromState
 import com.android.launcher3.logger.LauncherAtom.Slice

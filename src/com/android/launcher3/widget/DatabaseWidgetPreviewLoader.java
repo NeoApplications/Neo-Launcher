@@ -43,6 +43,7 @@ import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.LauncherAppState;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
+import com.android.launcher3.dagger.ApplicationContext;
 import com.android.launcher3.icons.BitmapRenderer;
 import com.android.launcher3.icons.LauncherIcons;
 import com.android.launcher3.model.WidgetItem;
@@ -54,6 +55,8 @@ import com.android.launcher3.widget.util.WidgetSizes;
 
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
+
+import javax.inject.Inject;
 
 /**
  * Utility class to generate widget previews
@@ -68,7 +71,10 @@ public class DatabaseWidgetPreviewLoader {
 
     private final DeviceProfile mDeviceProfile;
 
-    public DatabaseWidgetPreviewLoader(Context context, DeviceProfile deviceProfile) {
+    @Inject
+    public DatabaseWidgetPreviewLoader(
+            @ApplicationContext Context context,
+            DeviceProfile deviceProfile) {
         mContext = context;
         mDeviceProfile = deviceProfile;
     }

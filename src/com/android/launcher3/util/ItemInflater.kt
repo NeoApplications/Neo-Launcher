@@ -29,7 +29,7 @@ import com.android.launcher3.LauncherSettings.Favorites
 import com.android.launcher3.R
 import com.android.launcher3.apppairs.AppPairIcon
 import com.android.launcher3.folder.FolderIcon
-import com.android.launcher3.model.ModelWriter
+import com.android.launcher3.model.IModelWriter
 import com.android.launcher3.model.data.AppPairInfo
 import com.android.launcher3.model.data.FolderInfo
 import com.android.launcher3.model.data.ItemInfo
@@ -132,7 +132,7 @@ class ItemInflater<T>(
         return favorite
     }
 
-    private fun inflateAppWidget(item: LauncherAppWidgetInfo, writer: ModelWriter): View? {
+    private fun inflateAppWidget(item: LauncherAppWidgetInfo, writer: IModelWriter): View? {
         TraceHelper.INSTANCE.beginSection("BIND_WIDGET_id=" + item.appWidgetId)
         try {
             val (type, reason, _, isUpdate, widgetInfo) = widgetInflater.inflateAppWidget(item)

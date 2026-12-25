@@ -67,8 +67,8 @@ class SessionFailureTask(val packageName: String, val user: UserHandle) : ModelU
                 val removedItems =
                     dataModel.itemsIdMap.filter { info ->
                         (info is WorkspaceItemInfo && info.hasPromiseIconUi()) &&
-                                user == info.user &&
-                                TextUtils.equals(packageName, info.intent.getPackage())
+                            user == info.user &&
+                            TextUtils.equals(packageName, info.targetPackage)
                     }
                 if (removedItems.isNotEmpty()) {
                     taskController.deleteAndBindComponentsRemoved(

@@ -64,11 +64,11 @@ import com.android.launcher3.BubbleTextView;
 import com.android.launcher3.CellLayout;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.DeviceProfile.OnDeviceProfileChangeListener;
-import com.android.launcher3.DropTargetHandler;
 import com.android.launcher3.Flags;
 import com.android.launcher3.LauncherAppState;
 import com.android.launcher3.LauncherSettings;
 import com.android.launcher3.R;
+import com.android.launcher3.UndoDeleteController;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.allapps.ActivityAllAppsContainerView;
 import com.android.launcher3.celllayout.CellPosMapper;
@@ -80,12 +80,14 @@ import com.android.launcher3.logger.LauncherAtom;
 import com.android.launcher3.logging.InstanceId;
 import com.android.launcher3.logging.InstanceIdSequence;
 import com.android.launcher3.logging.StatsLogManager;
+import com.android.launcher3.model.IModelWriter;
 import com.android.launcher3.model.ModelWriter;
 import com.android.launcher3.model.StringCache;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
 import com.android.launcher3.util.ActivityOptionsWrapper;
 import com.android.launcher3.util.LauncherBindableItemsContainer;
+import com.android.launcher3.util.LooperExecutor;
 import com.android.launcher3.util.PackageManagerHelper;
 import com.android.launcher3.util.PendingRequestArgs;
 import com.android.launcher3.util.Preconditions;
@@ -112,6 +114,10 @@ public interface ActivityContext extends SavedStateRegistryOwner {
      * Returns the dagger graph for this UI context
      */
     ActivityContextComponent getActivityComponent();
+
+    default LooperExecutor getUiExecutor() {
+        return MAIN_EXECUTOR;
+    }
 
     default boolean finishAutoCancelActionMode() {
         return false;
@@ -287,13 +293,6 @@ public interface ActivityContext extends SavedStateRegistryOwner {
 
     @Nullable
     default SystemUiController getSystemUiController() {
-        return null;
-    }
-
-    /**
-     * Handler for actions taken on drop targets that require launcher
-     */
-    default DropTargetHandler getDropTargetHandler() {
         return null;
     }
 
@@ -607,9 +606,17 @@ public interface ActivityContext extends SavedStateRegistryOwner {
     }
 
     /** Returns a writer for updating model properties */
-    default ModelWriter getModelWriter() {
+    default IModelWriter getModelWriter() {
         return LauncherAppState.getInstance(asContext()).getModel().getWriter(
-                false, getCellPosMapper(), null);
+                false, this, null);
+    }
+
+    /**
+     * Returns the controller for managing undo delete operations.
+     */
+    @NonNull
+    default UndoDeleteController getUndoDeleteController() {
+        return getActivityComponent().getUndoDeleteController();
     }
 
     /** Set to manage objects that can be cleaned up along with the context */

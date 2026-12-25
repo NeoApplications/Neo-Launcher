@@ -35,7 +35,6 @@ import com.android.launcher3.recyclerview.AllAppsRecyclerViewPool.Companion.PREI
 import com.android.launcher3.util.AsyncObjectAllocator
 import com.android.launcher3.util.Executors.MAIN_EXECUTOR
 import com.android.launcher3.util.SafeCloseable
-import com.android.launcher3.util.Themes
 import com.android.launcher3.views.ActivityContext
 import javax.inject.Inject
 import javax.inject.Named
@@ -115,10 +114,10 @@ constructor(
         // Create a separate context dedicated for all apps preinflation thread. The goal is to
         // create a separate AssetManager obj internally to avoid lock contention with
         // AssetManager obj that is associated with the launcher context on the main thread.
-        val allAppsPreInflationContext =
-            ContextThemeWrapper(context, Themes.getActivityThemeRes(context)).apply {
-                applyOverrideConfiguration(context.resources.configuration)
-            }
+        val allAppsPreInflationContext = ContextThemeWrapper(context, 0).apply {
+            applyOverrideConfiguration(context.resources.configuration)
+            theme.setTo(context.theme)
+        }
 
         // Because we perform onCreateViewHolder() on worker thread, we need a separate
         // adapter/inflator object as they are not thread-safe. Note that the adapter

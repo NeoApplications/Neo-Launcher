@@ -95,7 +95,7 @@ public abstract class DragAndDropAccessibilityDelegate extends ExploreByTouchHel
     public boolean onPerformActionForVirtualView(int viewId, int action, Bundle args) {
         if (action == AccessibilityNodeInfoCompat.ACTION_CLICK && viewId != INVALID_ID) {
             String confirmation = getConfirmationForIconDrop(viewId);
-            mDelegate.handleAccessibleDrop(mView, getItemBounds(viewId), confirmation);
+            mDelegate.handleAccessibleDrop(mView, getItemBounds(viewId));
             return true;
         }
         return false;

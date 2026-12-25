@@ -29,7 +29,6 @@ import androidx.annotation.Nullable;
 
 import com.android.launcher3.AbstractFloatingView;
 import com.android.launcher3.AbstractFloatingViewHelper;
-import com.android.launcher3.DropTargetHandler;
 import com.android.launcher3.Flags;
 import com.android.launcher3.LauncherSettings;
 import com.android.launcher3.R;
@@ -37,6 +36,7 @@ import com.android.launcher3.SecondaryDropTarget;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.accessibility.LauncherAccessibilityDelegate;
 import com.android.launcher3.allapps.PrivateProfileManager;
+import com.android.launcher3.dragndrop.ItemDeleteHandler;
 import com.android.launcher3.logging.StatsLogManager;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.ItemInfoWithIcon;
@@ -268,10 +268,9 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
         @Override
         public void onClick(View view) {
             AbstractFloatingView.closeAllOpenViewsExcept(mTarget, TYPE_FOLDER);
-            DropTargetHandler dropTargetHandler =
-                    ActivityContext.lookupContext(view.getContext()).getDropTargetHandler();
-            dropTargetHandler.prepareToUndoDelete();
-            dropTargetHandler.onDeleteComplete(mItemInfo, mOriginalView);
+            ItemDeleteHandler deleteHandler = mTarget.getActivityComponent().getItemDeleteHandler();
+            deleteHandler.prepareToUndoDelete(mItemInfo);
+            deleteHandler.completeDelete(mItemInfo, "Item removed via RemoteApp shortcut");
         }
     }
 

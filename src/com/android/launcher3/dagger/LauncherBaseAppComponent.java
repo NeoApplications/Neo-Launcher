@@ -27,7 +27,6 @@ import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.MainProcessInitializer;
 import com.android.launcher3.RemoveAnimationSettingsTracker;
 import com.android.launcher3.backuprestore.LauncherRestoreEventLogger;
-import com.android.launcher3.compose.core.widgetpicker.WidgetPickerComposeWrapper;
 import com.android.launcher3.dragndrop.SystemDragController;
 import com.android.launcher3.folder.FolderNameSuggestionLoader;
 import com.android.launcher3.graphics.GridCustomizationsProxy;
@@ -49,6 +48,7 @@ import com.android.launcher3.pm.UserCache;
 import com.android.launcher3.popup.PopupDataRepository;
 import com.android.launcher3.qsb.OSEManager;
 import com.android.launcher3.qsb.OseWidgetManager;
+import com.android.launcher3.qsb.OseWidgetOptionsProvider;
 import com.android.launcher3.qsb.QsbAppWidgetHost;
 import com.android.launcher3.testing.TestInformationHandler;
 import com.android.launcher3.util.ApiWrapper;
@@ -68,9 +68,11 @@ import com.android.launcher3.util.VibratorWrapper;
 import com.android.launcher3.util.WallpaperColorHints;
 import com.android.launcher3.util.window.RefreshRateTracker;
 import com.android.launcher3.util.window.WindowManagerProxy;
-import com.android.launcher3.widget.LauncherWidgetHolder.WidgetHolderFactory;
+import com.android.launcher3.widget.LauncherWidgetHolder;
 import com.android.launcher3.widget.custom.CustomWidgetManager;
 import com.android.launcher3.widget.util.WidgetSizeHandler;
+import com.android.launcher3.widgetpicker.WidgetPickerComposeWrapper;
+import com.android.launcher3.widgetpicker.datasource.WidgetCreatorAppPackageProvider;
 import com.neoapps.neolauncher.data.IconOverrideRepository;
 import com.neoapps.neolauncher.iconpack.IconPackProvider;
 import com.neoapps.neolauncher.icons.IconShapeManager;
@@ -92,6 +94,8 @@ public interface LauncherBaseAppComponent {
     DaggerSingletonTracker getDaggerSingletonTracker();
     ApiWrapper getApiWrapper();
     CustomWidgetManager getCustomWidgetManager();
+    /** Returns the {@link WidgetCreatorAppPackageProvider} instance. */
+    WidgetCreatorAppPackageProvider getWidgetCreatorAppPackageProvider();
     DynamicResource getDynamicResource();
     InstallSessionHelper getInstallSessionHelper();
     ItemInstallQueue getItemInstallQueue();
@@ -119,7 +123,7 @@ public interface LauncherBaseAppComponent {
 
     FolderNameSuggestionLoader getFolderNameSuggestionLoader();
     LoaderCursorFactory getLoaderCursorFactory();
-    WidgetHolderFactory getWidgetHolderFactory();
+    LauncherWidgetHolder.WidgetHolderFactory getWidgetHolderFactory();
     RefreshRateTracker getFrameRateProvider();
 
     InstantAppResolver getInstantAppResolver();

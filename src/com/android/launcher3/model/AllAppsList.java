@@ -288,9 +288,9 @@ public class AllAppsList {
     }
 
     /**
-     * Updates the disabled flags of apps matching {@param matcher} based on {@param op}.
+     * Updates the runtime flags of apps matching {@param matcher} based on {@param op}.
      */
-    public void updateDisabledFlags(Predicate<ItemInfo> matcher, FlagOp op) {
+    public void updateRuntimeFlags(Predicate<ItemInfo> matcher, FlagOp op) {
         final List<AppInfo> data = this.data;
         for (int i = data.size() - 1; i >= 0; i--) {
             AppInfo info = data.get(i);
@@ -311,14 +311,9 @@ public class AllAppsList {
         }
     }
 
-    /**
-     * Add and remove icons for this package which has been updated.
-     * @param outRemovedComponents any component removed as a result of this update will
-     *                            be added to this set
-     */
+    /** Add and remove icons for this package which has been updated. */
     public List<LauncherActivityInfo> updatePackage(
-            Context context, String packageName, UserHandle user,
-            Set<ComponentName> outRemovedComponents) {
+            Context context, String packageName, UserHandle user) {
         final ApiWrapper apiWrapper = ApiWrapper.INSTANCE.get(context);
         final UserCache userCache = UserCache.getInstance(context);
         final PackageManagerHelper pmHelper = PackageManagerHelper.INSTANCE.get(context);
@@ -338,7 +333,6 @@ public class AllAppsList {
                 if (lai == null) {
                     // Remove any component which is no longer in the list
                     mIconCache.remove(cn, user);
-                    outRemovedComponents.add(cn);
                     iterator.remove();
                     if (DEBUG) {
                         Log.w(TAG, "updatePackage: removing unavailable component, cn=" + cn

@@ -55,7 +55,7 @@ public class UserLockStateChangedTask implements ModelUpdateTask {
 
     @Override
     public void execute(@NonNull ModelTaskController taskController, @NonNull BgDataModel dataModel,
-                        @NonNull AllAppsList apps) {
+            @NonNull AllAppsList apps) {
         Context context = taskController.getContext();
 
         HashMap<ShortcutKey, ShortcutInfo> pinnedShortcuts = new HashMap<>();
@@ -115,6 +115,5 @@ public class UserLockStateChangedTask implements ModelUpdateTask {
                         ? new ShortcutRequest(context, mUser).query(ShortcutRequest.ALL)
                         : Collections.emptyList(),
                 key -> key.user.equals(mUser));
-        taskController.bindDeepShortcuts(dataModel);
     }
 }

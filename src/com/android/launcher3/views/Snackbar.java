@@ -60,8 +60,7 @@ public class Snackbar extends AbstractFloatingView {
     }
 
     /** Show a snackbar with just a label. */
-    public static <T extends Context & ActivityContext> void show(T activity, int labelStringRedId,
-                                                                  Runnable onDismissed) {
+    public static void show(ActivityContext activity, int labelStringRedId, Runnable onDismissed) {
         show(activity, labelStringRedId, NO_ID, onDismissed, null);
     }
 
@@ -72,11 +71,11 @@ public class Snackbar extends AbstractFloatingView {
     }
 
     /** Show a snackbar with a label and action. */
-    public static <T extends Context & ActivityContext> void show(T activity, int labelStringResId,
-                                                                  int actionStringResId, Runnable onDismissed, @Nullable Runnable onActionClicked) {
+    public static void show(ActivityContext activity, int labelStringResId,
+                            int actionStringResId, Runnable onDismissed, @Nullable Runnable onActionClicked) {
         show(
                 activity,
-                activity.getResources().getText(labelStringResId),
+                activity.asContext().getResources().getText(labelStringResId),
                 actionStringResId,
                 onDismissed,
                 onActionClicked);

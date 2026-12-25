@@ -193,8 +193,8 @@ import com.android.launcher3.logging.InstanceIdSequence;
 import com.android.launcher3.logging.StartupLatencyLogger;
 import com.android.launcher3.logging.StatsLogManager;
 import com.android.launcher3.model.BgDataModel.Callbacks;
+import com.android.launcher3.model.IModelWriter;
 import com.android.launcher3.model.ItemInstallQueue;
-import com.android.launcher3.model.ModelWriter;
 import com.android.launcher3.model.StringCache;
 import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.model.data.CollectionInfo;
@@ -368,7 +368,7 @@ public class Launcher extends StatefulActivity<LauncherState>
     private OnPreDrawListener mOnInitialBindListener;
 
     private LauncherModel mModel;
-    private ModelWriter mModelWriter;
+    private IModelWriter mModelWriter;
     private LauncherAccessibilityDelegate mAccessibilityDelegate;
 
     private PopupController<Launcher> mPopupControllerForHomeScreenItems;
@@ -694,7 +694,7 @@ public class Launcher extends StatefulActivity<LauncherState>
             // Calling onSaveInstanceState ensures that static cache used by listWidgets is
             // initialized properly.
             onSaveInstanceState(new Bundle());
-            mModel.rebindCallbacks();
+            mModel.rebindCallbacks("onHandleConfigurationChanged");
             updateDisallowBack();
         } finally {
             Trace.endSection();
@@ -744,7 +744,7 @@ public class Launcher extends StatefulActivity<LauncherState>
             mCellPosMapper = new CellPosMapper(mDeviceProfile.isVerticalBarLayout(),
                     mDeviceProfile.numShownHotseatIcons);
         }
-        mModelWriter = mModel.getWriter(true, mCellPosMapper, this);
+        mModelWriter = mModel.getWriter(true, this, mModelCallbacks);
         updateFixedLandscape();
         return true;
     }
@@ -1074,7 +1074,7 @@ public class Launcher extends StatefulActivity<LauncherState>
         }
 
         if (statsLogOrdinal == LAUNCHER_STATE_HOME && mWorkspace != null) {
-            logger.withContainerInfo(LauncherAtom.ContainerInfo.newBuilder()
+            logger.withContainerInfo(ContainerInfo.newBuilder()
                     .setWorkspace(
                             LauncherAtom.WorkspaceContainer.newBuilder()
                                     .setPageIndex(pageIndex)).build());
@@ -1432,7 +1432,7 @@ public class Launcher extends StatefulActivity<LauncherState>
         LauncherAppWidgetInfo launcherInfo;
         launcherInfo =
                 new LauncherAppWidgetInfo(
-                        appWidgetId, appWidgetInfo.provider, appWidgetInfo, hostView);
+                        appWidgetId, appWidgetInfo);
         launcherInfo.spanX = itemInfo.spanX;
         launcherInfo.spanY = itemInfo.spanY;
         launcherInfo.minSpanX = itemInfo.minSpanX;
@@ -1803,11 +1803,6 @@ public class Launcher extends StatefulActivity<LauncherState>
     }
 
     @Override
-    public DropTargetHandler getDropTargetHandler() {
-        return new DropTargetHandler(this);
-    }
-
-    @Override
     public void startActivityForResult(Intent intent, int requestCode, Bundle options) {
         if (requestCode != -1) {
             mPendingActivityRequestCode = requestCode;
@@ -2005,77 +2000,6 @@ public class Launcher extends StatefulActivity<LauncherState>
         }
         inOutPosition[0] = left;
         inOutPosition[1] = top;
-    }
-
-    /**
-     * Unbinds the view for the specified item, and removes the item and all its children.
-     *
-     * @param v the view being removed.
-     * @param itemInfo the {@link ItemInfo} for this view.
-     * @param deleteFromDb whether or not to delete this item from the db.
-     */
-    public boolean removeItem(View v, final ItemInfo itemInfo, boolean deleteFromDb) {
-        return removeItem(v, itemInfo, deleteFromDb, null);
-    }
-
-    /**
-     * Unbinds the view for the specified item, and removes the item and all its children.
-     *
-     * @param v the view being removed.
-     * @param itemInfo the {@link ItemInfo} for this view.
-     * @param deleteFromDb whether or not to delete this item from the db.
-     * @param reason the resaon for removal.
-     */
-    public boolean removeItem(View v, final ItemInfo itemInfo, boolean deleteFromDb,
-            @Nullable final String reason) {
-        if (itemInfo instanceof WorkspaceItemInfo) {
-            if (!removeItemFromCollectionIfNecessary(itemInfo, deleteFromDb)) {
-                mWorkspace.removeWorkspaceItem(v);
-            }
-            if (deleteFromDb) {
-                getModelWriter().deleteItemFromDatabase(itemInfo, reason);
-            }
-        } else if (itemInfo instanceof CollectionInfo ci) {
-            if (!removeItemFromCollectionIfNecessary(itemInfo, deleteFromDb)) {
-                mWorkspace.removeWorkspaceItem(v);
-            }
-            if (deleteFromDb) {
-                getModelWriter().deleteCollectionAndContentsFromDatabase(ci);
-            }
-        } else if (itemInfo instanceof LauncherAppWidgetInfo) {
-            final LauncherAppWidgetInfo widgetInfo = (LauncherAppWidgetInfo) itemInfo;
-            mWorkspace.removeWorkspaceItem(v);
-            if (deleteFromDb) {
-                getModelWriter().deleteWidgetInfo(widgetInfo, getAppWidgetHolder(), reason);
-            }
-        } else {
-            return false;
-        }
-        return true;
-    }
-
-    /**
-     * Removes an item from a collection if the item is in a collection. In the case of collection
-     * being folder, we simply remove the item from the folder. In the case of collection being an
-     * app pair, we remove the app pair entirely as one of the apps in the pair was removed.
-     *
-     * @param itemInfo     the {@link ItemInfo} for the view we're looking to remove from a collection
-     * @param deleteFromDb whether or not to delete this item from the db.
-     * @return true if we removed an item from a collection, false otherwise.
-     */
-    private boolean removeItemFromCollectionIfNecessary(ItemInfo itemInfo, boolean deleteFromDb) {
-        View collectionIcon = mWorkspace.getViewByItemId(itemInfo.container);
-        if (collectionIcon instanceof FolderIcon folderIcon) {
-            // Remove the shortcut from the folder before removing it from launcher
-            Folder folder = folderIcon.getFolder();
-            folder.removeFolderContent(true, itemInfo);
-            return true;
-        } else if (collectionIcon instanceof AppPairIcon appPairIcon) {
-            removeItem(appPairIcon, appPairIcon.getInfo(), deleteFromDb,
-                    "removing app pair because one of its member apps was removed");
-            return true;
-        }
-        return false;
     }
 
     @Override
@@ -2959,7 +2883,7 @@ public class Launcher extends StatefulActivity<LauncherState>
     }
 
     @Override
-    public ModelWriter getModelWriter() {
+    public IModelWriter getModelWriter() {
         return mModelWriter;
     }
 

@@ -17,6 +17,7 @@
 package com.android.launcher3.model.tasks
 
 import android.os.UserHandle
+import android.util.Log
 import com.android.launcher3.Flags
 import com.android.launcher3.LauncherModel.ModelUpdateTask
 import com.android.launcher3.model.AllAppsList
@@ -27,6 +28,7 @@ import com.android.launcher3.model.data.AppsListData.Companion.FLAG_QUIET_MODE_E
 import com.android.launcher3.model.data.AppsListData.Companion.FLAG_WORK_PROFILE_QUIET_MODE_ENABLED
 import com.android.launcher3.model.data.ItemInfoWithIcon.FLAG_DISABLED_QUIET_USER
 import com.android.launcher3.pm.UserCache
+import com.android.launcher3.testing.shared.TestProtocol
 import com.android.launcher3.util.FlagOp
 import com.android.launcher3.util.ItemInfoMatcher
 
@@ -47,17 +49,30 @@ class UserAvailabilityChangedTask(private val user: UserHandle) : ModelUpdateTas
         val isUserQuiet = userInfo.isQuietModeEnabled
         val flagOp = FlagOp.NO_OP.setFlag(FLAG_DISABLED_QUIET_USER, isUserQuiet)
 
-        apps.updateDisabledFlags(ItemInfoMatcher.ofUser(user), flagOp)
+        apps.updateRuntimeFlags(ItemInfoMatcher.ofUser(user), flagOp)
 
         if (Flags.enablePrivateSpace()) {
             if (userInfo.iconInfo.isWork) {
                 apps.setFlags(FLAG_WORK_PROFILE_QUIET_MODE_ENABLED, isUserQuiet)
             } else if (userInfo.iconInfo.isPrivate) {
+                if (TestProtocol.sDebugTracing) {
+                    Log.d(
+                        TestProtocol.TAG_PS_LOCK_FLAKY,
+                        "UserAvailabilityChangedTask: private user quiet state changed: " +
+                            isUserQuiet,
+                    )
+                }
                 apps.setFlags(FLAG_PRIVATE_PROFILE_QUIET_MODE_ENABLED, isUserQuiet)
             }
         } else {
             // We are not synchronizing here, as int operations are atomic
             apps.setFlags(FLAG_QUIET_MODE_ENABLED, ums.isAnyProfileQuietModeEnabled)
+        }
+        if (TestProtocol.sDebugTracing && userInfo.iconInfo.isPrivate) {
+            Log.d(
+                TestProtocol.TAG_PS_LOCK_FLAKY,
+                "UserAvailabilityChangedTask: calling bindApplicationsIfNeeded",
+            )
         }
         taskController.bindApplicationsIfNeeded()
 

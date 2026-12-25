@@ -13,10 +13,12 @@ import static java.util.stream.Collectors.toList;
 import android.appwidget.AppWidgetProviderInfo;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.pm.LauncherApps;
 import android.os.UserHandle;
 import android.util.Log;
 import android.util.Pair;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.collection.ArrayMap;
 
@@ -26,6 +28,7 @@ import com.android.launcher3.LauncherAppState;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.config.FeatureFlags;
 import com.android.launcher3.dagger.ApplicationContext;
+import com.android.launcher3.dragndrop.PinShortcutRequestActivityInfo;
 import com.android.launcher3.icons.IconCache;
 import com.android.launcher3.icons.cache.CachedObject;
 import com.android.launcher3.model.data.PackageItemInfo;
@@ -149,6 +152,14 @@ public class WidgetsModel {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
+    /** Returns widgets grouped by the package item that they should belong to. */
+    public synchronized Map<PackageItemInfo, List<WidgetItem>> getWidgetsByPackageItem() {
+        return mWidgetsByPackageItem
+                .entrySet().stream()
+                .filter(entry -> !entry.getValue().isEmpty())
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
     /**
      * @param packageUser If null, all widgets and shortcuts are updated and returned, otherwise
      *                    only widgets and shortcuts associated with the package/user are.
@@ -194,6 +205,30 @@ public class WidgetsModel {
         return updatedItems;
     }
 
+    /** Updates the model with info about the requested widget / shortcut for pinning. */
+    public void updateForPinRequest(@NonNull LauncherApps.PinItemRequest pinItemRequest) {
+        Preconditions.assertWorkerThread();
+
+        final ArrayList<WidgetItem> widgetsAndShortcuts = new ArrayList<>();
+        switch (pinItemRequest.getRequestType()) {
+            case LauncherApps.PinItemRequest.REQUEST_TYPE_APPWIDGET -> {
+                LauncherAppWidgetProviderInfo launcherWidgetInfo =
+                        LauncherAppWidgetProviderInfo.fromProviderInfo(mContext,
+                                pinItemRequest.getAppWidgetProviderInfo(mContext));
+                widgetsAndShortcuts.add(new WidgetItem(
+                        launcherWidgetInfo, mIdp, mIconCache, mContext));
+            }
+            case LauncherApps.PinItemRequest.REQUEST_TYPE_SHORTCUT -> {
+                PinShortcutRequestActivityInfo launcherShortcutInfo =
+                        new PinShortcutRequestActivityInfo(pinItemRequest, mContext);
+                widgetsAndShortcuts.add(new WidgetItem(launcherShortcutInfo, mIconCache));
+            }
+            default -> Log.w(TAG, "Unknown request type " + pinItemRequest.getRequestType());
+        }
+
+        setWidgetsAndShortcuts(widgetsAndShortcuts, /*packageUser=*/ null);
+    }
+
     private synchronized void setWidgetsAndShortcuts(
             ArrayList<WidgetItem> rawWidgetsShortcuts, @Nullable PackageUserKey packageUser) {
         if (DEBUG) {
@@ -217,7 +252,6 @@ public class WidgetsModel {
 
         // add and update.
         mWidgetsByPackageItem.putAll(rawWidgetsShortcuts.stream()
-                .filter(new WidgetFlagCheck())
                 .flatMap(widgetItem -> getPackageUserKeys(mContext, widgetItem).stream()
                         .map(key -> new Pair<>(packageItemInfoCache.getOrCreate(key), widgetItem)))
                 .collect(groupingBy(pair -> pair.first, mapping(pair -> pair.second, toList()))));

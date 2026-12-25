@@ -85,7 +85,9 @@ public class LauncherDelegate {
                     }
 
                     // Remove the folder
-                    mLauncher.removeItem(folder.mFolderIcon, info, true /* deleteFromDb */,
+                    mLauncher.getActivityComponent().getItemDeleteHandler().removeItem(
+                            info,
+                            true /* deleteFromDb */,
                             "folder removed because there's only 1 item in it");
 
                     if (newIcon != null) {

@@ -36,6 +36,7 @@ import android.os.UserHandle;
 import android.util.Log;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.launcher3.LauncherSettings;
@@ -89,9 +90,6 @@ public abstract class ShortcutConfigActivityInfo implements CachedObject {
         return LauncherSettings.Favorites.ITEM_TYPE_DEEP_SHORTCUT;
     }
 
-    @Override
-    public abstract Drawable getFullResIcon(BaseIconCache cache);
-
     /**
      * Return a WorkspaceItemInfo, if it can be created directly on drop, without requiring any
      * {@link #startConfigActivity(Activity, int)}.
@@ -134,7 +132,7 @@ public abstract class ShortcutConfigActivityInfo implements CachedObject {
     @TargetApi(26)
     public static class ShortcutConfigActivityInfoVO extends ShortcutConfigActivityInfo {
 
-        private final LauncherActivityInfo mInfo;
+        public final LauncherActivityInfo mInfo;
 
         public ShortcutConfigActivityInfoVO(LauncherActivityInfo info) {
             super(info.getComponentName(), info.getUser(),

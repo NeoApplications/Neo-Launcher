@@ -44,7 +44,7 @@ public class PackageIncrementalDownloadUpdatedTask implements ModelUpdateTask {
     private final String mPackageName;
 
     public PackageIncrementalDownloadUpdatedTask(@NonNull final String packageName,
-                                                 @NonNull final UserHandle user, final float progress) {
+            @NonNull final UserHandle user, final float progress) {
         mUser = user;
         mProgress = 1 - progress > 0.001 ? (int) (100 * progress) : 100;
         mPackageName = packageName;
@@ -52,7 +52,7 @@ public class PackageIncrementalDownloadUpdatedTask implements ModelUpdateTask {
 
     @Override
     public void execute(@NonNull ModelTaskController taskController, @NonNull BgDataModel dataModel,
-                        @NonNull AllAppsList appsList) {
+            @NonNull AllAppsList appsList) {
         PackageInstallInfo downloadInfo = new PackageInstallInfo(
                 mPackageName,
                 PackageInstallInfo.STATUS_INSTALLED_DOWNLOADING,

@@ -46,7 +46,7 @@ public class PackageInstallStateChangedTask implements ModelUpdateTask {
 
     @Override
     public void execute(@NonNull ModelTaskController taskController, @NonNull BgDataModel dataModel,
-                        @NonNull AllAppsList apps) {
+            @NonNull AllAppsList apps) {
         if (mInstallInfo.state == PackageInstallInfo.STATUS_INSTALLED) {
             try {
                 // For instant apps we do not get package-add. Use setting events to update
@@ -61,7 +61,7 @@ public class PackageInstallStateChangedTask implements ModelUpdateTask {
             } catch (PackageManager.NameNotFoundException e) {
                 // Ignore
             }
-            taskController.getModel().forceReload();
+            // Ignore install success events as they are handled by Package add events.
             return;
         }
 

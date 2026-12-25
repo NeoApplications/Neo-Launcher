@@ -25,6 +25,8 @@ import androidx.annotation.NonNull;
 import com.android.launcher3.LauncherModel.ModelUpdateTask;
 import com.android.launcher3.LauncherSettings;
 import com.android.launcher3.icons.IconCache;
+import com.android.launcher3.icons.cache.CacheLookupFlag;
+import com.android.launcher3.logging.FileLog;
 import com.android.launcher3.model.AllAppsList;
 import com.android.launcher3.model.BgDataModel;
 import com.android.launcher3.model.ModelTaskController;
@@ -39,6 +41,8 @@ import java.util.List;
  */
 public class CacheDataUpdatedTask implements ModelUpdateTask {
 
+    private static final String TAG = "CacheDataUpdatedTask";
+
     public static final int OP_CACHE_UPDATE = 1;
     public static final int OP_SESSION_UPDATE = 2;
 
@@ -51,7 +55,7 @@ public class CacheDataUpdatedTask implements ModelUpdateTask {
     private final HashSet<String> mPackages;
 
     public CacheDataUpdatedTask(final int op, @NonNull final UserHandle user,
-                                @NonNull final HashSet<String> packages) {
+            @NonNull final HashSet<String> packages) {
         mOp = op;
         mUser = user;
         mPackages = packages;
@@ -59,7 +63,7 @@ public class CacheDataUpdatedTask implements ModelUpdateTask {
 
     @Override
     public void execute(@NonNull ModelTaskController taskController, @NonNull BgDataModel dataModel,
-                        @NonNull AllAppsList apps) {
+            @NonNull AllAppsList apps) {
         IconCache iconCache = taskController.getIconCache();
         List<ItemInfo> updatedItems;
 
@@ -71,7 +75,12 @@ public class CacheDataUpdatedTask implements ModelUpdateTask {
                         if (si.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPLICATION
                                 && isValidShortcut(si) && cn != null
                                 && mPackages.contains(cn.getPackageName())) {
-                            iconCache.getTitleAndIcon(si, si.getMatchingLookupFlag());
+                            CacheLookupFlag flag = si.getMatchingLookupFlag();
+                            FileLog.d(TAG, "Updating "
+                                    + cn.getPackageName()
+                                    + " | Current Icon LowRes: " + si.bitmap.isLowRes()
+                                    + " | Requested Flag LowRes: " + flag.useLowRes());
+                            iconCache.getTitleAndIcon(si, flag);
                             return true;
                         }
                         return false;

@@ -140,7 +140,7 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
 
         // Initialize arrow view
         final Resources resources = getResources();
-        mArrowColor = getContext().getColor(R.color.materialColorSurfaceContainer);
+        mArrowColor = Themes.getAttrColor(context, R.attr.popupShadeFirst);
         mChildContainerMargin = resources.getDimensionPixelSize(R.dimen.popup_margin);
         mArrowWidth = resources.getDimensionPixelSize(R.dimen.popup_arrow_width);
         mArrowHeight = resources.getDimensionPixelSize(R.dimen.popup_arrow_height);
@@ -176,12 +176,12 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
 
         if (mActivityContext.canUseMultipleShadesForPopup()) {
             mColors = new int[]{
-                    getContext().getColor(R.color.popup_shade_first),
-                    getContext().getColor(R.color.popup_shade_second),
-                    getContext().getColor(R.color.popup_shade_third)
+                    Themes.getAttrColor(context, R.attr.popupShadeFirst),
+                    Themes.getAttrColor(context, R.attr.popupShadeSecond),
+                    Themes.getAttrColor(context, R.attr.popupShadeThird)
             };
         } else {
-            mColors = new int[]{getContext().getColor(R.color.materialColorSurfaceContainer)};
+            mColors = new int[]{popupPrimaryColor};
         }
     }
 

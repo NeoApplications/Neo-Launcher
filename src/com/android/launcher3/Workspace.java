@@ -3352,31 +3352,29 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
             final View firstItemView = view;
             final ItemInfo firstItemInfo = info;
-            systemDragItemInfo.ifPresent((dragInfo) -> {
-
-                // After having created the workspace item for the first URI dropped in a system-
-                // level drag-and-drop sequence, attempt to move all dropped URIs to the home screen
-                // folder in the local file system. This will result in:
-                // (1) an update to the created workspace item for the first dropped URI, and
-                // (2) the creation of new workspace items for any additionally dropped URIs.
-                List<Uri> uriList = requireNonNull(dragInfo.getUriList());
+            systemDragItemInfo.ifPresent((payload) -> {
+                List<Uri> uriList = requireNonNull(payload.getUriList());
                 HomeScreenFilesProvider provider = HomeScreenFilesProvider.INSTANCE.get(mLauncher);
                 List<CompletableFuture<Boolean>> results = provider.moveToHomeScreen(uriList);
 
-                // NOTE: On failure to move the first dropped URI, we must explicitly remove its
-                // associated workspace item to keep launcher state in sync with file system state.
-                CompletableFuture<Void> unused =
-                        results.getFirst().handle((result, throwable) -> runOnUiThread(() -> {
+                // NOTE: On failure to copy or move the first dropped URI, we must explicitly remove
+                // its associated workspace item to keep launcher state in sync with file system
+                // state.
+                results.get(0).whenComplete((result, throwable) ->
+                        mLauncher.runOnUiThread(() -> {
                             if (throwable != null || !result) {
-                                mLauncher.removeItem(firstItemView, firstItemInfo, true);
+                                mLauncher.getActivityComponent().getItemDeleteHandler()
+                                        .removeItem(firstItemInfo, true);
                             }
                         }));
 
-                // NOTE: On completion of all move attempts we can release any held URI permissions.
-                unused =
-                        CompletableFuture.allOf(results.toArray(new CompletableFuture[0])).handle(
-                                (result, throwable) -> runOnUiThread(() -> {
-                                    DragAndDropPermissions permissions = dragInfo.getPermissions();
+                // NOTE: On completion of all copy or move attempts we can release any held URI
+                // permissions.
+                CompletableFuture.allOf(results.toArray(new CompletableFuture[0]))
+                        .whenComplete((result, throwable) ->
+                                mLauncher.runOnUiThread(() -> {
+                                    final DragAndDropPermissions permissions =
+                                            payload.getPermissions();
                                     if (permissions != null) {
                                         permissions.release();
                                     }
@@ -3619,7 +3617,9 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             if (info instanceof LauncherAppWidgetInfo) {
                 LauncherAppWidgetInfo appWidgetInfo = (LauncherAppWidgetInfo) info;
                 if (appWidgetInfo.appWidgetId == appWidgetId) {
-                    mLauncher.removeItem(view, appWidgetInfo, true,
+                    mLauncher.getActivityComponent().getItemDeleteHandler().removeItem(
+                            appWidgetInfo,
+                            true,
                             "widget is removed in response to widget remove broadcast");
                     return true;
                 }
@@ -3769,7 +3769,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 } else if (info instanceof AppPairInfo api) {
                     // If an app pair's member apps are being removed, delete the whole app pair.
                     if (api.anyMatch(matcher)) {
-                        mLauncher.removeItem(child, info, persistChanges);
+                        mLauncher.getActivityComponent().getItemDeleteHandler().removeItem(
+                                info, true);
                     }
                 }
             }

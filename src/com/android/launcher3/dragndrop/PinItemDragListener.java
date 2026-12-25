@@ -31,7 +31,12 @@ import android.view.DragEvent;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import com.android.launcher3.DragSource;
+import com.android.launcher3.Launcher;
+import com.android.launcher3.LauncherState;
 import com.android.launcher3.PendingAddItemInfo;
 import com.android.launcher3.widget.LauncherAppWidgetProviderInfo;
 import com.android.launcher3.widget.PendingAddShortcutInfo;
@@ -49,18 +54,59 @@ public class PinItemDragListener extends BaseItemDragListener {
     private final PinItemRequest mRequest;
     private final CancellationSignal mCancelSignal;
     private final float mPreviewScale;
+    @Nullable
+    private String mMimeType = null;
+    private boolean mIsMouseDrag = false;
 
+    /**
+     * {@link DragSource} for handling drop from a different window with the scale = 1 and a
+     * default {@code mimeType}.
+     */
     public PinItemDragListener(PinItemRequest request, Rect previewRect,
-            int previewBitmapWidth, int previewViewWidth) {
+                               int previewBitmapWidth, int previewViewWidth) {
         this(request, previewRect, previewBitmapWidth, previewViewWidth, /* previewScale= */ 1f);
     }
 
+    /**
+     * {@link DragSource} for handling drop from a different window with the specified
+     * {@code mimeType}
+     */
     public PinItemDragListener(PinItemRequest request, Rect previewRect,
-            int previewBitmapWidth, int previewViewWidth, float previewScale) {
+                               int previewBitmapWidth, int previewViewWidth,
+                               @NonNull String mimeType) {
+        this(request, previewRect, previewBitmapWidth, previewViewWidth, /* previewScale= */ 1f);
+        mMimeType = mimeType;
+    }
+
+    public PinItemDragListener(PinItemRequest request, Rect previewRect,
+                               int previewBitmapWidth, int previewViewWidth,
+                               @NonNull String mimeType, boolean isMouseDrag) {
+        this(request, previewRect, previewBitmapWidth, previewViewWidth, mimeType);
+        mIsMouseDrag = isMouseDrag;
+    }
+
+    /**
+     * {@link DragSource} for handling drop from a different window with the specified
+     * {@code previewScale} and a default {@code mimeType}.
+     */
+    public PinItemDragListener(PinItemRequest request, Rect previewRect,
+                               int previewBitmapWidth, int previewViewWidth, float previewScale) {
         super(previewRect, previewBitmapWidth, previewViewWidth);
         mRequest = request;
         mCancelSignal = new CancellationSignal();
         mPreviewScale = previewScale;
+    }
+
+    @Override
+    public String getMimeType() {
+        return mMimeType != null ? mMimeType : super.getMimeType();
+    }
+
+    @Override
+    public boolean init(Launcher context, boolean isHomeStarted) {
+        final boolean result = super.init(context, isHomeStarted);
+        context.getStateManager().goToState(LauncherState.NORMAL, /* animated= */ isHomeStarted);
+        return result;
     }
 
     @Override
@@ -74,6 +120,7 @@ public class PinItemDragListener extends BaseItemDragListener {
     @Override
     protected void startDrag(Rect previewRect, int previewBitmapWidth, int previewViewWidth,
                              Point screenPos, DragOptions options) {
+        // TODO options.isMouseDrag = mIsMouseDrag;
         final PendingAddItemInfo item;
         if (mRequest.getRequestType() == PinItemRequest.REQUEST_TYPE_SHORTCUT) {
             item = new PendingAddShortcutInfo(

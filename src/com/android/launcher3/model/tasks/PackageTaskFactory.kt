@@ -54,8 +54,8 @@ object PackageTaskFactory {
                 synchronized(dataModel) {
                     dataModel.itemsIdMap.filter {
                         matcher.test(it) &&
-                                it is WorkspaceItemInfo &&
-                                it.hasStatusFlag(FLAG_SUPPORTS_WEB_UI)
+                            it is WorkspaceItemInfo &&
+                            it.hasStatusFlag(FLAG_SUPPORTS_WEB_UI)
                     }
                 }
 
@@ -66,8 +66,6 @@ object PackageTaskFactory {
             )
             // Remove any queued items from the install queue
             ItemInstallQueue.INSTANCE[taskController.context].removeFromInstallQueue(packages, user)
-            taskController.model.forceReload()
-            runCatching { taskController.model.modelDelegate.refreshLocalPredictions() }
         }
 
     /** Task to handle apps being temporarily unavailable */
@@ -92,7 +90,7 @@ object PackageTaskFactory {
         ModelUpdateTask { taskController, dataModel, apps ->
             val flagOp = FlagOp.NO_OP.addFlag(FLAG_DISABLED_SUSPENDED)
 
-            apps.updateDisabledFlags(ItemInfoMatcher.ofPackages(packages, user), flagOp)
+            apps.updateRuntimeFlags(ItemInfoMatcher.ofPackages(packages, user), flagOp)
             taskController.bindApplicationsIfNeeded()
 
             updateRuntimeStatus(taskController, dataModel, user, packages, flagOp)
@@ -103,7 +101,7 @@ object PackageTaskFactory {
         ModelUpdateTask { taskController, dataModel, apps ->
             val flagOp = FlagOp.NO_OP.removeFlag(FLAG_DISABLED_SUSPENDED)
 
-            apps.updateDisabledFlags(ItemInfoMatcher.ofPackages(packages, user), flagOp)
+            apps.updateRuntimeFlags(ItemInfoMatcher.ofPackages(packages, user), flagOp)
             taskController.bindApplicationsIfNeeded()
 
             updateRuntimeStatus(taskController, dataModel, user, packages, flagOp)

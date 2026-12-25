@@ -127,7 +127,7 @@ constructor(
                 GridSizeUtil(context).parseAndSetGridSize(xmlString)
                 FileLog.i(TAG, "Importing XML as Home Screen Layout:\n$xmlString")
                 MODEL_EXECUTOR.submit { createEmptyDbSafe() }.get()
-                uiExecutor.submit { model.forceReload() }.get()
+                uiExecutor.submit { model.forceReload("importModelFromXml") }.get()
                 MODEL_EXECUTOR.submit {}.get()
                 syncLatch.countDown()
             }

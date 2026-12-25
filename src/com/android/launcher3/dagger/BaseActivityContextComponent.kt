@@ -16,7 +16,9 @@
 
 package com.android.launcher3.dagger
 
+import com.android.launcher3.UndoDeleteController
 import com.android.launcher3.allapps.AllAppsStore
+import com.android.launcher3.dragndrop.ItemDeleteHandler
 import com.android.launcher3.popup.PopupDataProvider
 import com.android.launcher3.qsb.OseWidgetOptionsProvider
 import com.android.launcher3.recyclerview.AllAppsRecyclerViewPool
@@ -31,11 +33,14 @@ interface BaseActivityContextComponent {
 
     fun getSecondaryDisplayDelegate(): SecondaryDisplayDelegate
 
+    fun getUndoDeleteController(): UndoDeleteController
+
     fun getOseWidgetOptionsProvider(): OseWidgetOptionsProvider
 
     val appsStore: AllAppsStore
     val popupDataProvider: PopupDataProvider
     val sharedAppsPool: AllAppsRecyclerViewPool
+    val itemDeleteHandler: ItemDeleteHandler
 
     /** Builder for BaseActivityContextComponent. */
     interface Builder {
