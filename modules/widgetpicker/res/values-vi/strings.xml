@@ -1,4 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?><!--
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
   ~ Copyright (C) 2025 The Android Open Source Project
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,11 +15,12 @@
   ~ limitations under the License.
    -->
 
-<resources xmlns:android="http://schemas.android.com/apk/res/android" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="widget_picker_collapse_sheet_label" msgid="5179800676332357316">"Đóng trang tính"</string>
     <string name="widgets_list_header_app_name_fallback_label" msgid="5151621916941957989">"Tên ứng dụng"</string>
     <string name="widgets_list_header_widgets_count_label" msgid="578128450351893001">"{count,plural, =1{# tiện ích}other{# tiện ích}}"</string>
-    <string name="widgets_list_header_shortcuts_count_label" msgid="9168853338469361424">"{count,plural, =1{# phím tắt}other{# phím tắt}}"</string>
+    <string name="widgets_list_header_shortcuts_count_label" msgid="9168853338469361424">"{count,plural, =1{# lối tắt}other{# lối tắt}}"</string>
     <string name="widgets_list_header_widgets_and_shortcuts_count_label" msgid="3942871723001789249">"<xliff:g id="WIDGETS_COUNT">%1$s</xliff:g>, <xliff:g id="SHORTCUTS_COUNT">%2$s</xliff:g>"</string>
     <string name="widget_span_dimensions_format" msgid="4325492869474815131">"%1$d × %2$d"</string>
     <string name="widget_span_dimensions_accessible_format" msgid="6976586776463259811">"Rộng %1$d x cao %2$d"</string>
@@ -37,4 +39,8 @@
     <string name="widget_search_bar_back_button_label" msgid="7028448831228587743">"Quay lại"</string>
     <string name="widgets_list_no_widgets_available" msgid="6451723564588621540">"Không có tiện ích và lối tắt nào"</string>
     <string name="widgets_no_search_results" msgid="4336254967062545985">"Không tìm thấy tiện ích hoặc lối tắt nào"</string>
+    <string name="widget_create_button" msgid="4796864288412584818">"Tạo"</string>
+    <string name="widget_add_to_homescreen_button_label" msgid="5293968342564702338">"Thêm vào màn hình chính"</string>
+    <string name="widget_cancel_pin_button_label" msgid="7548758841712339886">"Huỷ"</string>
+    <string name="widget_touch_hold_instruction" msgid="7360267776497592789">"Chạm và giữ để di chuyển tiện ích."</string>
 </resources>

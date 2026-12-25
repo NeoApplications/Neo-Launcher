@@ -23,39 +23,40 @@ import com.android.launcher3.widgetpicker.data.repository.WidgetAppIconsReposito
 import com.android.launcher3.widgetpicker.data.repository.WidgetsRepository
 import com.android.launcher3.widgetpicker.shared.model.WidgetAppIcon
 import com.android.launcher3.widgetpicker.shared.model.WidgetAppId
+import javax.inject.Inject
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
-import kotlin.coroutines.CoroutineContext
 
 /**
  * A domain layer object that enables the UI layer to get the apps icons from data layer.
  * - Responsible for merging the necessary information from widgets and app icons repositories to
- * provide the app icons.
+ *   provide the app icons.
  */
 @WidgetPickerSingleton
-class WidgetAppIconsInteractor @Inject constructor(
-    @WidgetPickerRepository
-    private val widgetAppIconsRepository: WidgetAppIconsRepository,
-    @WidgetPickerRepository
-    private val widgetsRepository: WidgetsRepository,
-    @WidgetPickerBackground
-    private val backgroundContext: CoroutineContext,
+class WidgetAppIconsInteractor
+@Inject
+constructor(
+    @param:WidgetPickerRepository private val widgetAppIconsRepository: WidgetAppIconsRepository,
+    @param:WidgetPickerRepository private val widgetsRepository: WidgetsRepository,
+    @param:WidgetPickerBackground private val backgroundContext: CoroutineContext,
 ) {
     /** Returns a flow of icons for all widget apps that host widgets. */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun getAllWidgetAppIcons(): Flow<Map<WidgetAppId, WidgetAppIcon>> =
-        widgetsRepository.observeWidgets().flatMapLatest { widgetApps ->
-            val flows: List<Flow<Pair<WidgetAppId, WidgetAppIcon>>> = widgetApps.map { widgetApp ->
-                widgetAppIconsRepository.getAppIcon(widgetApp.id).map {
-                    widgetApp.id to it
-                }
-            }
+        widgetsRepository
+            .observeWidgets()
+            .flatMapLatest { widgetApps ->
+                val flows: List<Flow<Pair<WidgetAppId, WidgetAppIcon>>> =
+                    widgetApps.map { widgetApp ->
+                        widgetAppIconsRepository.getAppIcon(widgetApp.id).map { widgetApp.id to it }
+                    }
 
-            combine(flows) { it.toMap() }
-        }.flowOn(backgroundContext)
+                combine(flows) { it.toMap() }
+            }
+            .flowOn(backgroundContext)
 }

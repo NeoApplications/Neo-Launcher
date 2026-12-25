@@ -20,11 +20,13 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import android.os.Parcelable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import com.android.launcher3.widgetpicker.WidgetPickerSingleton
 import com.android.launcher3.widgetpicker.domain.interactor.WidgetAppIconsInteractor
 import com.android.launcher3.widgetpicker.domain.interactor.WidgetsInteractor
+import com.android.launcher3.widgetpicker.shared.model.PickableWidget
 import com.android.launcher3.widgetpicker.shared.model.WidgetAppIcon
 import com.android.launcher3.widgetpicker.shared.model.WidgetAppId
 import com.android.launcher3.widgetpicker.shared.model.WidgetId
@@ -41,6 +43,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.parcelize.Parcelize
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
@@ -68,6 +71,10 @@ constructor(
 
     private var uiReady by mutableStateOf(false)
     private var pendingUpdate = AtomicReference<(() -> Unit)?>(null)
+
+    /** A widget that can be added directly from the button displayed at top of screen. */
+    var customWidget by mutableStateOf<PickableWidget?>(null)
+        private set
 
     /** Section within the landing screen that is currently showing. */
     var selectedSubSection by mutableStateOf(LandingScreenSubSection.FEATURED)
@@ -156,6 +163,10 @@ constructor(
                 if (personalEntry == null) {
                     BrowseWidgetsState.NoData
                 } else {
+                    if (customWidget == null) {
+                        customWidget = widgetsInteractor.getCustomWidget()
+                    }
+
                     BrowseWidgetsState.Data(
                         personalProfile = personalEntry.key,
                         personalWidgetApps =
@@ -176,7 +187,7 @@ constructor(
             personalWidgetsPreviewsState =
                 PreviewsState(
                     personalWidgetsPreviewsState.previews +
-                            ids.associateWith { widgetsInteractor.getWidgetPreview(it) }
+                        ids.associateWith { widgetsInteractor.getWidgetPreview(it) }
                 )
         }
 
@@ -188,7 +199,7 @@ constructor(
             workWidgetsPreviewState =
                 PreviewsState(
                     workWidgetsPreviewState.previews +
-                            ids.associateWith { widgetsInteractor.getWidgetPreview(it) }
+                        ids.associateWith { widgetsInteractor.getWidgetPreview(it) }
                 )
         }
 
@@ -280,7 +291,21 @@ constructor(
 
     /** Callback to handle changes to currently showing sub section. */
     fun onSelectedSubSectionChange(selected: LandingScreenSubSection) {
-        selectedSubSection = selected
+        if (selected != selectedSubSection) {
+            if (selected != LandingScreenSubSection.BROWSE) {
+                selectedPersonalAppId = null
+            }
+            if (selected != LandingScreenSubSection.WORK) {
+                selectedWorkAppId = null
+            }
+            selectedSubSection = selected
+        }
+    }
+
+    /** Restores the saved selected app IDs. */
+    fun restoreSelectedApps(personalAppId: WidgetAppId?, workAppId: WidgetAppId?) {
+        selectedPersonalAppId = personalAppId
+        selectedWorkAppId = workAppId
     }
 
     /** A factory that should be injected whenever [LandingScreenViewModel] is required. */
@@ -340,18 +365,14 @@ data class FeaturedWidgetsState(
  *
  * @param previews previews per widget (keyed by its id)
  */
-@Stable
-@Immutable
-data class PreviewsState(val previews: Map<WidgetId, WidgetPreview> = emptyMap())
+@Stable @Immutable data class PreviewsState(val previews: Map<WidgetId, WidgetPreview> = emptyMap())
 
 /**
  * State class holding app icons shown in a specific section (featured, browse, etc.)
  *
  * @param icons icons per app (keyed by its app id)
  */
-@Stable
-@Immutable
-data class AppIconsState(val icons: Map<WidgetAppId, WidgetAppIcon> = emptyMap())
+@Stable @Immutable data class AppIconsState(val icons: Map<WidgetAppId, WidgetAppIcon> = emptyMap())
 
 /** Multiple sub-sections within the landing page. */
 enum class LandingScreenSubSection {
@@ -359,3 +380,10 @@ enum class LandingScreenSubSection {
     BROWSE,
     WORK,
 }
+
+// Create a state wrapper to hold both IDs together
+@Parcelize
+data class SavedLandingState(
+    val personalAppId: WidgetAppId?,
+    val workAppId: WidgetAppId?
+) : Parcelable

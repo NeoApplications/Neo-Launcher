@@ -49,32 +49,30 @@ import kotlinx.coroutines.withContext
 class WidgetsInteractor
 @Inject
 constructor(
-    @WidgetPickerRepository private val widgetsRepository: WidgetsRepository,
-    @WidgetPickerRepository private val widgetUsersRepository: WidgetUsersRepository,
+    @param:WidgetPickerRepository private val widgetsRepository: WidgetsRepository,
+    @param:WidgetPickerRepository private val widgetUsersRepository: WidgetUsersRepository,
     private val filterWidgetsForHostUseCase: FilterWidgetsForHostUseCase,
     private val getWidgetAppsByProfileUseCase: GroupWidgetAppsByProfileUseCase,
-    @WidgetPickerBackground private val backgroundContext: CoroutineContext,
+    @param:WidgetPickerBackground private val backgroundContext: CoroutineContext,
 ) {
     /** Returns the list of widget apps per user profiles. */
     fun getWidgetAppsByProfile(): Flow<Map<WidgetUserProfile, List<WidgetApp>>> =
-        combine(
-            widgetsRepository.observeWidgets(),
-            widgetUsersRepository.observeUserProfiles()
-        ) { widgetApps,
-            widgetUserProfiles ->
-            val filteredWidgets =
-                widgetApps
-                    .map { it.copy(widgets = filterWidgetsForHostUseCase(it.widgets)) }
-                    .filter { it.widgets.isNotEmpty() }
-                    .sortedBy { it.title?.toString() ?: "" }
-            widgetUserProfiles?.let {
-                getWidgetAppsByProfileUseCase(
-                    filteredWidgets,
-                    widgetUserProfiles,
-                    widgetUsersRepository.getWorkProfileUser(),
-                )
-            } ?: emptyMap()
-        }
+        combine(widgetsRepository.observeWidgets(), widgetUsersRepository.observeUserProfiles()) {
+                widgetApps,
+                widgetUserProfiles ->
+                val filteredWidgets =
+                    widgetApps
+                        .map { it.copy(widgets = filterWidgetsForHostUseCase(it.widgets)) }
+                        .filter { it.widgets.isNotEmpty() }
+                        .sortedBy { it.title?.toString() ?: "" }
+                widgetUserProfiles?.let {
+                    getWidgetAppsByProfileUseCase(
+                        filteredWidgets,
+                        widgetUserProfiles,
+                        widgetUsersRepository.getWorkProfileUser(),
+                    )
+                } ?: emptyMap()
+            }
             .distinctUntilChanged()
             .flowOn(backgroundContext)
 
@@ -88,6 +86,9 @@ constructor(
     /** Loads and returns the preview for an appwidget. */
     suspend fun getWidgetPreview(widgetId: WidgetId): WidgetPreview =
         widgetsRepository.getWidgetPreview(widgetId)
+
+    /** Returns a widget that is customizable for various use-cases (if exists). */
+    fun getCustomWidget(): PickableWidget? = widgetsRepository.getCustomWidget()
 
     /** Returns widgets that can be featured in the widget picker. */
     fun getFeaturedWidgets(): Flow<List<PickableWidget>> =

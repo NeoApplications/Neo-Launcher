@@ -19,11 +19,14 @@ import com.android.build.api.dsl.LibraryExtension
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.google.ksp)
 }
 android.buildFeatures.compose = true
 
 extensions.configure<LibraryExtension> {
     compileSdk = 37
+    compileSdkMinor = 2
     namespace = "com.android.launcher3.widgetpicker"
     testNamespace = "com.android.launcher3.widgetpicker.tests"
 
@@ -101,8 +104,10 @@ extensions.configure<LibraryExtension> {
 }
 
 dependencies {
+    implementation(project(":flags"))
     implementation(libs.core.ktx)
     implementation(libs.hilt.compiler)
+    ksp(libs.dagger.compiler)
 
     // Compose UI dependencies
     implementation(libs.compose.ui)
@@ -120,6 +125,9 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.material3)
     debugImplementation(libs.compose.ui.tooling)
+
+    // Compose UI Components from main Launcher
+    implementation(project(":composelib"))
 
     // Testing
     // this needs to be modern to support JDK-17 + asm byte code.

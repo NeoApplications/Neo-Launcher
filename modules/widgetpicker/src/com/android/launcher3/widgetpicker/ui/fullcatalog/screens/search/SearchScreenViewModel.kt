@@ -117,7 +117,7 @@ constructor(
             previewsState =
                 PreviewsState(
                     previewsState.previews +
-                            ids.associateWith { widgetsInteractor.getWidgetPreview(it) }
+                        ids.associateWith { widgetsInteractor.getWidgetPreview(it) }
                 )
         }
 

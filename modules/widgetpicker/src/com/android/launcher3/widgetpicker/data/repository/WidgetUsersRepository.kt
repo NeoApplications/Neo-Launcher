@@ -26,8 +26,8 @@ import kotlinx.coroutines.flow.Flow
  */
 interface WidgetUsersRepository {
     /**
-     * A hook to setup the repository so clients can observe the widgets available on device.
-     * This serves as a place to start listening to the backing caches / data sources.
+     * A hook to setup the repository so clients can observe the widgets available on device. This
+     * serves as a place to start listening to the backing caches / data sources.
      */
     fun initialize()
 

@@ -93,6 +93,7 @@ fun LandingScreenSinglePane(
     onWorkWidgetAppToggle: (WidgetAppId) -> Unit,
     onWidgetInteraction: (WidgetInteractionInfo) -> Unit,
     showDragShadow: Boolean,
+    supportsDragAndDrop: Boolean = true,
     onSelectedSubSectionChange: (LandingScreenSubSection) -> Unit,
 ) {
     val hasWorkProfile = remember(browseWidgetsState) { browseWidgetsState.workProfile != null }
@@ -158,6 +159,7 @@ fun LandingScreenSinglePane(
                                 widgetInteractionSource = WidgetInteractionSource.BROWSE,
                                 onWidgetInteraction = onWidgetInteraction,
                                 showDragShadow = showDragShadow,
+                                supportsDragAndDrop = supportsDragAndDrop,
                                 bottomContentSpacing = contentBottomEdgeSpacing,
                             )
                         }
@@ -180,6 +182,7 @@ fun LandingScreenSinglePane(
                                     widgetPreviews = workWidgetPreviewsState.previews,
                                     onWidgetInteraction = onWidgetInteraction,
                                     showDragShadow = showDragShadow,
+                                    supportsDragAndDrop = supportsDragAndDrop,
                                     bottomContentSpacing = contentBottomEdgeSpacing,
                                     widgetInteractionSource = WidgetInteractionSource.BROWSE,
                                     emptyWidgetsErrorMessage =

@@ -1,4 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?><!--
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
   ~ Copyright (C) 2025 The Android Open Source Project
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,7 +15,8 @@
   ~ limitations under the License.
    -->
 
-<resources xmlns:android="http://schemas.android.com/apk/res/android" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="widget_picker_collapse_sheet_label" msgid="5179800676332357316">"ਸ਼ੀਟ ਬੰਦ ਕਰੋ"</string>
     <string name="widgets_list_header_app_name_fallback_label" msgid="5151621916941957989">"ਐਪ ਦਾ ਨਾਮ"</string>
     <string name="widgets_list_header_widgets_count_label" msgid="578128450351893001">"{count,plural, =1{# ਵਿਜੇਟ}one{# ਵਿਜੇਟ}other{# ਵਿਜੇਟ}}"</string>
@@ -37,4 +39,8 @@
     <string name="widget_search_bar_back_button_label" msgid="7028448831228587743">"ਪਿੱਛੇ"</string>
     <string name="widgets_list_no_widgets_available" msgid="6451723564588621540">"ਵਿਜੇਟ ਜਾਂ ਸ਼ਾਰਟਕੱਟ ਉਪਲਬਧ ਨਹੀਂ ਹਨ"</string>
     <string name="widgets_no_search_results" msgid="4336254967062545985">"ਕੋਈ ਵੀ ਵਿਜੇਟ ਜਾਂ ਸ਼ਾਰਟਕੱਟ ਨਹੀਂ ਮਿਲਿਆ"</string>
+    <string name="widget_create_button" msgid="4796864288412584818">"ਬਣਾਓ"</string>
+    <string name="widget_add_to_homescreen_button_label" msgid="5293968342564702338">"ਹੋਮ ਸਕ੍ਰੀਨ \'ਤੇ ਸ਼ਾਮਲ ਕਰੋ"</string>
+    <string name="widget_cancel_pin_button_label" msgid="7548758841712339886">"ਰੱਦ ਕਰੋ"</string>
+    <string name="widget_touch_hold_instruction" msgid="7360267776497592789">"ਕਿਸੇ ਵਿਜੇਟ ਨੂੰ ਇੱਕ ਤੋਂ ਦੂਜੀ ਥਾਂ ਲਿਜਾਉਣ ਲਈ ਸਪਰਸ਼ ਕਰ ਕੇ ਰੱਖੋ।"</string>
 </resources>

@@ -51,6 +51,7 @@ fun SearchScreen(
     onWidgetInteraction: (WidgetInteractionInfo) -> Unit,
     showDragShadow: Boolean,
     viewModel: SearchScreenViewModel,
+    supportsDragAndDrop: Boolean = true,
 ) {
     SearchScreen(
         isCompact = isCompact,
@@ -64,6 +65,7 @@ fun SearchScreen(
         onExitSearchMode = onExitSearchMode,
         onWidgetInteraction = onWidgetInteraction,
         showDragShadow = showDragShadow,
+        supportsDragAndDrop = supportsDragAndDrop,
     )
 }
 
@@ -80,6 +82,7 @@ private fun SearchScreen(
     onExitSearchMode: () -> Unit,
     onWidgetInteraction: (WidgetInteractionInfo) -> Unit,
     showDragShadow: Boolean,
+    supportsDragAndDrop: Boolean,
 ) {
     val emptyWidgetsErrorMessage =
         if (input.isNotEmpty()) {
@@ -111,6 +114,7 @@ private fun SearchScreen(
             onSelectedWidgetAppChange = onSelectedWidgetAppToggle,
             onWidgetInteraction = onWidgetInteraction,
             showDragShadow = showDragShadow,
+            supportsDragAndDrop = supportsDragAndDrop,
             emptyWidgetsErrorMessage = emptyWidgetsErrorMessage,
         )
     } else {
@@ -123,6 +127,7 @@ private fun SearchScreen(
             onSelectedWidgetAppChange = onSelectedWidgetAppToggle,
             onWidgetInteraction = onWidgetInteraction,
             showDragShadow = showDragShadow,
+            supportsDragAndDrop = supportsDragAndDrop,
             emptyWidgetsErrorMessage = emptyWidgetsErrorMessage,
         )
     }
@@ -138,16 +143,13 @@ private fun SearchScreenSinglePane(
     onSelectedWidgetAppChange: (id: WidgetAppId) -> Unit,
     onWidgetInteraction: (WidgetInteractionInfo) -> Unit,
     showDragShadow: Boolean,
+    supportsDragAndDrop: Boolean,
     emptyWidgetsErrorMessage: String,
 ) {
     SinglePaneLayout(
         searchBar = searchBar,
         content = {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .hideKeyboardOnTouch()
-            ) {
+            Box(modifier = Modifier.fillMaxSize().hideKeyboardOnTouch()) {
                 WidgetAppsList(
                     modifier = Modifier.fillMaxSize(),
                     widgetApps = resultsState.results,
@@ -160,6 +162,7 @@ private fun SearchScreenSinglePane(
                     widgetInteractionSource = WidgetInteractionSource.SEARCH,
                     onWidgetInteraction = onWidgetInteraction,
                     showDragShadow = showDragShadow,
+                    supportsDragAndDrop = supportsDragAndDrop,
                     emptyWidgetsErrorMessage = emptyWidgetsErrorMessage,
                     autoScrollToTopOnChange = true,
                 )
@@ -178,6 +181,7 @@ fun SearchScreenTwoPane(
     onSelectedWidgetAppChange: (id: WidgetAppId) -> Unit,
     onWidgetInteraction: (WidgetInteractionInfo) -> Unit,
     showDragShadow: Boolean,
+    supportsDragAndDrop: Boolean,
     emptyWidgetsErrorMessage: String,
 ) {
     TwoPaneLayout(
@@ -198,6 +202,7 @@ fun SearchScreenTwoPane(
                     widgetInteractionSource = WidgetInteractionSource.SEARCH,
                     onWidgetInteraction = onWidgetInteraction,
                     showDragShadow = showDragShadow,
+                    supportsDragAndDrop = supportsDragAndDrop,
                     emptyWidgetsErrorMessage = emptyWidgetsErrorMessage,
                     autoScrollToTopOnChange = true,
                 )
@@ -215,15 +220,14 @@ fun SearchScreenTwoPane(
                     }
 
                 WidgetsGrid(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentSize(),
+                    modifier = Modifier.fillMaxWidth().wrapContentSize(),
                     showAllWidgetDetails = true,
                     widgetSizeGroups = selectedWidgets,
                     previews = widgetPreviewsState.previews,
                     onWidgetInteraction = onWidgetInteraction,
                     widgetInteractionSource = WidgetInteractionSource.SEARCH,
                     showDragShadow = showDragShadow,
+                    supportsDragAndDrop = supportsDragAndDrop,
                 )
             }
         },
@@ -251,9 +255,7 @@ private fun rightPaneTitle(
     }
 }
 
-/**
- * On touch, on first unconsumed event, hides the keyboard
- */
+/** On touch, on first unconsumed event, hides the keyboard */
 private fun Modifier.hideKeyboardOnTouch(): Modifier = composed {
     val keyboardController = LocalSoftwareKeyboardController.current
 

@@ -21,12 +21,12 @@ package {
     ],
 }
 
-android_library {
+java_library {
     name: "widget_picker_dagger_annotations",
     sdk_version: "current",
     min_sdk_version: min_launcher3_sdk_version,
     srcs: [
-        "src/com/android/launcher3/widgetpicker/Annotations.kt",
+        "annotations/src/**/*.kt",
     ],
 
     static_libs: [
@@ -37,11 +37,13 @@ android_library {
 
 android_library {
     name: "widget_picker_component",
+    package_name: "com.android.launcher3.widgetpicker.component",
     sdk_version: "current",
     min_sdk_version: min_launcher3_sdk_version,
+    plugins: ["dagger2-compiler"],
+    enable_ksp: true,
     srcs: [
-        "src/com/android/launcher3/widgetpicker/WidgetPickerModule.kt",
-        "src/com/android/launcher3/widgetpicker/WidgetPickerComponent.kt",
+        "component/src/**/*.kt",
     ],
     static_libs: [
         "dagger2",
@@ -59,29 +61,24 @@ android_library {
     sdk_version: "current",
     min_sdk_version: min_launcher3_sdk_version,
     srcs: [
-        "src/com/android/launcher3/widgetpicker/shared/model/PickableWidget.kt",
-        "src/com/android/launcher3/widgetpicker/shared/model/WidgetApp.kt",
-        "src/com/android/launcher3/widgetpicker/shared/model/WidgetAppIcon.kt",
-        "src/com/android/launcher3/widgetpicker/shared/model/WidgetAppId.kt",
-        "src/com/android/launcher3/widgetpicker/shared/model/WidgetId.kt",
-        "src/com/android/launcher3/widgetpicker/shared/model/WidgetPreview.kt",
-        "src/com/android/launcher3/widgetpicker/shared/model/WidgetUserProfiles.kt",
-        "src/com/android/launcher3/widgetpicker/shared/model/WidgetHostInfo.kt",
+        "shared/src/**/*.kt",
     ],
     static_libs: [
         "androidx.core_core-ktx",
         "androidx.annotation_annotation",
+        "kotlin-parcelize-runtime",
+    ],
+    kotlin_plugins: [
+        "kotlin-parcelize-compiler-plugin",
     ],
 }
 
-android_library {
+java_library {
     name: "widget_picker_data_repositories",
     sdk_version: "current",
     min_sdk_version: min_launcher3_sdk_version,
     srcs: [
-        "src/com/android/launcher3/widgetpicker/data/repository/WidgetAppIconsRepository.kt",
-        "src/com/android/launcher3/widgetpicker/data/repository/WidgetsRepository.kt",
-        "src/com/android/launcher3/widgetpicker/data/repository/WidgetUsersRepository.kt",
+        "data/src/**/*.kt",
     ],
     static_libs: [
         "widget_picker_shared_data_types",
@@ -90,16 +87,14 @@ android_library {
     ],
 }
 
-android_library {
+java_library {
     name: "widget_picker_domain_layer",
     sdk_version: "current",
     min_sdk_version: min_launcher3_sdk_version,
+    plugins: ["dagger2-compiler"],
+    enable_ksp: true,
     srcs: [
-        "src/com/android/launcher3/widgetpicker/domain/usecase/GroupWidgetAppsByProfileUseCase.kt",
-        "src/com/android/launcher3/widgetpicker/domain/usecase/FilterWidgetsForHostUseCase.kt",
-        "src/com/android/launcher3/widgetpicker/domain/interactor/WidgetsInteractor.kt",
-        "src/com/android/launcher3/widgetpicker/domain/interactor/WidgetAppIconsInteractor.kt",
-        "src/com/android/launcher3/widgetpicker/domain/model/SearchResult.kt",
+        "domain/src/**/*.kt",
     ],
     static_libs: [
         "widget_picker_shared_data_types",
@@ -111,13 +106,12 @@ android_library {
     ],
 }
 
-android_library {
+java_library {
     name: "widget_picker_ui_data_types",
     sdk_version: "current",
     min_sdk_version: min_launcher3_sdk_version,
     srcs: [
-        "src/com/android/launcher3/widgetpicker/ui/model/DisplayableWidgetApp.kt",
-        "src/com/android/launcher3/widgetpicker/ui/model/WidgetSizeGroup.kt",
+        "ui_data_types/src/**/*.kt",
     ],
     static_libs: [
         "androidx.compose.runtime_runtime",
@@ -127,12 +121,11 @@ android_library {
 
 android_library {
     name: "widget_picker_ui_theme",
+    manifest: "ui_theme/AndroidManifest.xml",
     sdk_version: "current",
     min_sdk_version: min_launcher3_sdk_version,
     srcs: [
-        "src/com/android/launcher3/widgetpicker/ui/theme/WidgetPickerTheme.kt",
-        "src/com/android/launcher3/widgetpicker/ui/theme/WidgetPickerColors.kt",
-        "src/com/android/launcher3/widgetpicker/ui/theme/WidgetPickerTextStyles.kt",
+        "ui_theme/src/**/*.kt",
     ],
     static_libs: [
         "androidx.compose.foundation_foundation",
@@ -144,35 +137,14 @@ android_library {
 
 android_library {
     name: "widget_picker_ui_components",
+    manifest: "ui_components/AndroidManifest.xml",
     sdk_version: "current",
     min_sdk_version: min_launcher3_sdk_version,
-    plugins: ["dagger2-compiler"],
     srcs: [
-        "src/com/android/launcher3/widgetpicker/ui/components/ScrollableFloatingToolbar.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/LeadingIconToolbarTab.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/TwoPaneLayout.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/SinglePaneLayout.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/WidgetsSearchBar.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/WidgetAppIcon.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/Strings.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/WidgetDetails.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/WidgetPreview.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/DragAndDrop.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/WidgetPreviewHostView.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/WidgetsGrid.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/ExpandCollapseIndicator.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/WidgetAppsListHeader.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/WidgetAppsList.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/TestTag.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/bottomsheet/BottomSheetDismissModifiers.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/bottomsheet/BottomSheetDismissState.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/bottomsheet/BottomSheetNestedScrollConnection.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/bottomsheet/TitledBottomSheet.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/Animations.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/BorderOnFocus.kt",
-        "src/com/android/launcher3/widgetpicker/ui/components/accessibility/AccessibilityState.kt",
+        "ui_components/src/**/*.kt",
     ],
     static_libs: [
+        "launcher3-composelib-components",
         "widget_picker_event_listeners",
         "widget_picker_cui_reporter",
         "widget_picker_ui_theme",
@@ -187,30 +159,31 @@ android_library {
         "androidx.activity_activity-compose",
         "kotlinx-coroutines-android",
         "kotlinx-coroutines-core",
+        "com_android_launcher3_flags_lib",
     ],
     resource_dirs: [
-        "res",
+        "ui_components/res",
     ],
 }
 
-android_library {
+java_library {
     name: "widget_picker_event_listeners",
     sdk_version: "current",
     min_sdk_version: min_launcher3_sdk_version,
     srcs: [
-        "src/com/android/launcher3/widgetpicker/ui/WidgetPickerEventListeners.kt",
+        "event_listeners/src/**/*.kt",
     ],
     static_libs: [
         "widget_picker_shared_data_types",
     ],
 }
 
-android_library {
+java_library {
     name: "widget_picker_cui_reporter",
     sdk_version: "current",
     min_sdk_version: min_launcher3_sdk_version,
     srcs: [
-        "src/com/android/launcher3/widgetpicker/ui/WidgetPickerCuiReporter.kt",
+        "cui_reporter/src/**/*.kt",
     ],
     static_libs: [
         "androidx.compose.runtime_runtime",
@@ -219,19 +192,16 @@ android_library {
 
 android_library {
     name: "widget_picker_ui",
+    manifest: "ui/AndroidManifest.xml",
     sdk_version: "current",
     plugins: ["dagger2-compiler"],
+    enable_ksp: true,
     min_sdk_version: min_launcher3_sdk_version,
     srcs: [
-        "src/com/android/launcher3/widgetpicker/ui/ViewModel.kt",
-        "src/com/android/launcher3/widgetpicker/ui/fullcatalog/FullWidgetsCatalog.kt",
-        "src/com/android/launcher3/widgetpicker/ui/fullcatalog/FullWidgetsCatalogViewModel.kt",
-        "src/com/android/launcher3/widgetpicker/ui/fullcatalog/screens/landing/LandingScreen.kt",
-        "src/com/android/launcher3/widgetpicker/ui/fullcatalog/screens/landing/LandingScreenSinglePane.kt",
-        "src/com/android/launcher3/widgetpicker/ui/fullcatalog/screens/landing/LandingScreenTwoPane.kt",
-        "src/com/android/launcher3/widgetpicker/ui/fullcatalog/screens/landing/LandingScreenViewModel.kt",
-        "src/com/android/launcher3/widgetpicker/ui/fullcatalog/screens/search/SearchScreen.kt",
-        "src/com/android/launcher3/widgetpicker/ui/fullcatalog/screens/search/SearchScreenViewModel.kt",
+        "ui/src/**/*.kt",
+    ],
+    kotlin_plugins: [
+        "kotlin-parcelize-compiler-plugin",
     ],
     static_libs: [
         "widget_picker_ui_theme",
@@ -252,5 +222,6 @@ android_library {
         "androidx.activity_activity-compose",
         "kotlinx-coroutines-android",
         "kotlinx-coroutines-core",
+        "kotlin-parcelize-runtime",
     ],
 }

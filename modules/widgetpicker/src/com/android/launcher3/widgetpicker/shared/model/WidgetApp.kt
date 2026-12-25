@@ -20,8 +20,8 @@ package com.android.launcher3.widgetpicker.shared.model
  * Represents an app hosting widgets that is shown in widget picker.
  *
  * @param id a unique identifier for the app
- * @param title a user readable title for the app; if null a placeholder text (e.g. "pending..")
- * is shown until the title is loaded.
+ * @param title a user readable title for the app; if null a placeholder text (e.g. "pending..") is
+ *   shown until the title is loaded.
  * @param widgets list of widgets available to picker from the app.
  */
 data class WidgetApp(

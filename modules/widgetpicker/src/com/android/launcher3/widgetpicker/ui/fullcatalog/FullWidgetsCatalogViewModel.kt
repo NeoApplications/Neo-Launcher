@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import com.android.launcher3.widgetpicker.WidgetPickerHostInfo
 import com.android.launcher3.widgetpicker.WidgetPickerSingleton
 import com.android.launcher3.widgetpicker.shared.model.CloseBehavior
+import com.android.launcher3.widgetpicker.shared.model.SheetStyle
 import com.android.launcher3.widgetpicker.shared.model.WidgetHostInfo
 import com.android.launcher3.widgetpicker.ui.ViewModel
 import com.android.launcher3.widgetpicker.ui.fullcatalog.screens.landing.LandingScreenViewModel
@@ -41,7 +42,7 @@ class FullWidgetsCatalogViewModel
 constructor(
     landingScreenViewModelFactory: LandingScreenViewModel.Factory,
     searchScreenViewModelFactory: SearchScreenViewModel.Factory,
-    @WidgetPickerHostInfo private val hostInfo: WidgetHostInfo,
+    @param:WidgetPickerHostInfo private val hostInfo: WidgetHostInfo,
 ) : ViewModel {
     val landingScreenViewModel = landingScreenViewModelFactory.create()
     val searchScreenViewModel = searchScreenViewModelFactory.create()
@@ -51,7 +52,8 @@ constructor(
     val showDragShadow: Boolean = hostInfo.showDragShadow
     val enableSwipeUpToClose: Boolean = hostInfo.enableSwipeUpToDismiss
     val closeBehavior: CloseBehavior = hostInfo.closeBehavior
-    val enforceStaticMaxSizes: Boolean = closeBehavior == CloseBehavior.CLOSE_BUTTON
+    val sheetStyle: SheetStyle = hostInfo.sheetStyle
+    val supportsDragAndDrop: Boolean = hostInfo.supportsDragAndDrop
     var activeScreen by mutableStateOf(Screen.LANDING)
         private set
 

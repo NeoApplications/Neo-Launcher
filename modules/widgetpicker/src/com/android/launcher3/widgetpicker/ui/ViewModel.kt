@@ -22,7 +22,7 @@ import androidx.compose.runtime.remember
 
 /** An interface defining general structure of a view model in widget picker. */
 // TODO(b/419844646): Once stable, introduce a reusable library.
-internal interface ViewModel {
+interface ViewModel {
     /**
      * Implement this function to initialize the state of viewmodel by binding to the flows from the
      * interactors.
@@ -47,7 +47,7 @@ internal interface ViewModel {
  * @param key a unique key to remember the view model
  */
 @Composable
-internal fun <T : ViewModel> rememberViewModel(key: Any = Unit, factory: () -> T): T {
+fun <T : ViewModel> rememberViewModel(key: Any = Unit, factory: () -> T): T {
     val instance = remember(key) { factory() }
     // Here we initialize our view model using the launched effect so that it is tied to lifecycle
     // of the UI.

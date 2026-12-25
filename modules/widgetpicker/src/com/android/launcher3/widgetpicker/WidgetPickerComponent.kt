@@ -20,7 +20,10 @@ import com.android.launcher3.widgetpicker.data.repository.WidgetAppIconsReposito
 import com.android.launcher3.widgetpicker.data.repository.WidgetUsersRepository
 import com.android.launcher3.widgetpicker.data.repository.WidgetsRepository
 import com.android.launcher3.widgetpicker.shared.model.WidgetHostInfo
+import com.android.launcher3.widgetpicker.ui.CreateButtonProvider
+import com.android.launcher3.widgetpicker.ui.appcatalog.SingleAppWidgetsCatalog
 import com.android.launcher3.widgetpicker.ui.fullcatalog.FullWidgetsCatalog
+import com.android.launcher3.widgetpicker.ui.pin.PinAppWidgetCatalog
 import dagger.BindsInstance
 import dagger.Subcomponent
 import kotlin.coroutines.CoroutineContext
@@ -66,10 +69,20 @@ interface WidgetPickerComponent {
             @WidgetPickerHostInfo @BindsInstance
             widgetHostInfo: WidgetHostInfo,
             @WidgetPickerBackground @BindsInstance
-            backgroundContext: CoroutineContext
+            backgroundContext: CoroutineContext,
+            @BindsInstance @WidgetPickerUi
+            createButtonProvider: CreateButtonProvider,
         ): WidgetPickerComponent
     }
 
     /** Provides UI for the catalog of all widgets on device. */
     fun getFullWidgetsCatalog(): FullWidgetsCatalog
+
+    /** Provides UI for the catalog of widgets hosted by a single app. */
+    fun getSingleAppWidgetsCatalog(): SingleAppWidgetsCatalog
+
+    /**
+     * Provides UI for when user requests to pin a specific widget / shortcut from within an app.
+     */
+    fun getPinAppWidgetCatalog(): PinAppWidgetCatalog
 }

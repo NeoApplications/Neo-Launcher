@@ -32,7 +32,7 @@ import javax.inject.Inject
 @WidgetPickerSingleton
 class FilterWidgetsForHostUseCase
 @Inject
-constructor(@WidgetPickerHostInfo private val hostInfo: WidgetHostInfo) {
+constructor(@param:WidgetPickerHostInfo private val hostInfo: WidgetHostInfo) {
     operator fun invoke(widgets: List<PickableWidget>) =
         widgets.filter { widget ->
             val widgetInfo = widget.widgetInfo
@@ -50,10 +50,10 @@ constructor(@WidgetPickerHostInfo private val hostInfo: WidgetHostInfo) {
                             if (widgetInfo.isAppWidget()) {
                                 val widgetCategory = widgetInfo.appWidgetProviderInfo.widgetCategory
                                 matchesCategory(constraint.categoryInclusionMask, widgetCategory) &&
-                                        matchesCategory(
-                                            constraint.categoryExclusionMask,
-                                            widgetCategory,
-                                        )
+                                    matchesCategory(
+                                        constraint.categoryExclusionMask,
+                                        widgetCategory,
+                                    )
                             } else {
                                 true
                             }
