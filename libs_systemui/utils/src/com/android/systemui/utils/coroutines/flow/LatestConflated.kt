@@ -14,11 +14,10 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalCoroutinesApi::class, ExperimentalTypeInference::class)
+@file:OptIn(ExperimentalCoroutinesApi::class)
 
 package com.android.systemui.utils.coroutines.flow
 
-import kotlin.experimental.ExperimentalTypeInference
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -54,7 +53,7 @@ import kotlinx.coroutines.flow.transformLatest
  *
  * @see mapLatest
  */
-fun <T, R> Flow<T>.mapLatestConflated(@BuilderInference transform: suspend (T) -> R): Flow<R> =
+fun <T, R> Flow<T>.mapLatestConflated(transform: suspend (T) -> R): Flow<R> =
     mapLatest(transform).conflate()
 
 /**
@@ -86,7 +85,7 @@ fun <T, R> Flow<T>.mapLatestConflated(@BuilderInference transform: suspend (T) -
  * @see flatMapLatest
  */
 fun <T, R> Flow<T>.flatMapLatestConflated(
-    @BuilderInference transform: suspend (T) -> Flow<R>,
+    transform: suspend (T) -> Flow<R>,
 ): Flow<R> = flatMapLatest(transform).conflate()
 
 /**
@@ -116,5 +115,5 @@ fun <T, R> Flow<T>.flatMapLatestConflated(
  * @see transformLatest
  */
 fun <T, R> Flow<T>.transformLatestConflated(
-    @BuilderInference transform: suspend FlowCollector<R>.(T) -> Unit,
+    transform: suspend FlowCollector<R>.(T) -> Unit,
 ): Flow<R> = transformLatest(transform).conflate()

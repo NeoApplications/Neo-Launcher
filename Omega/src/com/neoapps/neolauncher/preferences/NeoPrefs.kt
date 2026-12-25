@@ -221,9 +221,9 @@ class NeoPrefs private constructor(val context: Context) {
         dataStore = dataStore,
         titleId = R.string.title_override_corner_radius_value,
         key = PrefKey.PROFILE_WINDOW_CORNER_RADIUS,
-        defaultValue = 24f,
-        maxValue = 48f,
+        defaultValue = 26f,
         minValue = -1f,
+        maxValue = 50f,
         steps = 50,
         specialOutputs = {
             when {
@@ -287,9 +287,9 @@ class NeoPrefs private constructor(val context: Context) {
         key = PrefKey.DESKTOP_ICON_SCALE,
         titleId = R.string.title__desktop_icon_size,
         defaultValue = 1f,
-        maxValue = 2f,
         minValue = 0.5f,
-        steps = 150,
+        maxValue = 2f,
+        steps = 149,
         specialOutputs = { "${(it * 100).roundToInt()}%" },
         onChange = {
             reloadGrid()
@@ -341,9 +341,9 @@ class NeoPrefs private constructor(val context: Context) {
         key = PrefKey.DESKTOP_LABELS_SCALE,
         titleId = R.string.title_desktop_text_size,
         defaultValue = 1f,
-        maxValue = 2f,
         minValue = 0.5f,
-        steps = 150,
+        maxValue = 2f,
+        steps = 149,
         specialOutputs = { "${(it * 100).roundToInt()}%" },
         onChange = { reloadGrid() }
     )
@@ -413,8 +413,8 @@ class NeoPrefs private constructor(val context: Context) {
         key = PrefKey.DESKTOP_FOLDER_CORNER_RADIUS,
         titleId = R.string.folder_radius,
         defaultValue = -1f,
-        maxValue = 24f,
         minValue = -1f,
+        maxValue = 24f,
         steps = 24,
         specialOutputs = {
             when {
@@ -519,9 +519,9 @@ class NeoPrefs private constructor(val context: Context) {
         key = PrefKey.DESKTOP_FOLDER_BG_OPACITY,
         titleId = R.string.folder_opacity,
         defaultValue = 1f,
-        maxValue = 1f,
         minValue = 0f,
-        steps = 10,
+        maxValue = 1f,
+        steps = 9,
         specialOutputs = { "${(it * 100).roundToInt()}%" },
         onChange = { reloadGrid() },
     )
@@ -580,9 +580,9 @@ class NeoPrefs private constructor(val context: Context) {
         key = PrefKey.DOCK_ICON_SCALE,
         titleId = R.string.title__dock_icon_size,
         defaultValue = 1f,
-        maxValue = 2f,
         minValue = 0.5f,
-        steps = 150,
+        maxValue = 2f,
+        steps = 149,
         specialOutputs = { "${(it * 100).roundToInt()}%" },
     )
 
@@ -591,9 +591,9 @@ class NeoPrefs private constructor(val context: Context) {
         key = PrefKey.DOCK_SCALE,
         titleId = R.string.title__dock_scale,
         defaultValue = 1f,
-        maxValue = 1.75f,
-        minValue = 0.70f,
-        steps = 100,
+        minValue = 0.50f,
+        maxValue = 2f,
+        steps = 149,
         specialOutputs = { "${(it * 100).roundToInt()}%" },
         onChange = { reloadGrid() }
     )
@@ -605,7 +605,7 @@ class NeoPrefs private constructor(val context: Context) {
         defaultValue = 1f,
         minValue = 0.1f,
         maxValue = 1.6f,
-        steps = 100,
+        steps = 99,
         specialOutputs = { "${(it * 100).roundToInt()}%" },
         onChange = { reloadGrid() }
     )
@@ -779,7 +779,7 @@ class NeoPrefs private constructor(val context: Context) {
         defaultValue = 1f,
         maxValue = 2f,
         minValue = 0.5f,
-        steps = 150,
+        steps = 149,
         specialOutputs = { "${(it * 100).roundToInt()}%" },
         onChange = { reloadGrid() }
     )
@@ -791,7 +791,7 @@ class NeoPrefs private constructor(val context: Context) {
         defaultValue = 1f,
         maxValue = 1.8f,
         minValue = 0.3f,
-        steps = 150,
+        steps = 149,
         specialOutputs = { "${(it * 100).roundToInt()}%" },
         onChange = { reloadGrid() }
     )
@@ -839,7 +839,7 @@ class NeoPrefs private constructor(val context: Context) {
         defaultValue = 1f,
         maxValue = 2f,
         minValue = 0.5f,
-        steps = 150,
+        steps = 149,
         specialOutputs = { "${(it * 100).roundToInt()}%" },
         onChange = { reloadGrid() }
     )
@@ -907,9 +907,9 @@ class NeoPrefs private constructor(val context: Context) {
         key = PrefKey.DRAWER_BG_OPACITY,
         titleId = R.string.title_opacity,
         defaultValue = 1f,
-        maxValue = 1f,
         minValue = 0f,
-        steps = 100,
+        maxValue = 1f,
+        steps = 99,
         specialOutputs = { "${(it * 100).roundToInt()}%" }
     )
 
@@ -1311,8 +1311,8 @@ class NeoPrefs private constructor(val context: Context) {
         key = PrefKey.DASH_LINE_SIZE,
         titleId = R.string.dash_line_size,
         defaultValue = 6,
-        maxValue = 6,
         minValue = 4,
+        maxValue = 6,
         steps = 1,
     )
 
@@ -1409,7 +1409,7 @@ class NeoPrefs private constructor(val context: Context) {
                 val iconShape = IconShape.fromString(context, shape)
                 initializeIconShape(iconShape)
                 ThemeManager.INSTANCE.get(context).verifyIconState()
-                LauncherAppState.getInstance(context).model.reloadIfActive()
+                LauncherAppState.getInstance(context).model.reloadIfActive("flow-profileIconShape")
             }
             .launchIn(scope)
 
@@ -1418,7 +1418,7 @@ class NeoPrefs private constructor(val context: Context) {
             .distinctUntilChanged()
             .onEach {
                 ThemeManager.INSTANCE.get(context).verifyIconState()
-                LauncherAppState.getInstance(context).model.reloadIfActive()
+                LauncherAppState.getInstance(context).model.reloadIfActive("flow-desktopFolderIconShape")
             }
             .launchIn(scope)
     }

@@ -87,24 +87,6 @@ class OmegaShortcuts {
 
     }
 
-    class AppRemove(
-        private val launcher: NeoLauncher,
-        itemInfo: ItemInfo,
-        originalView: View,
-    ) : SystemShortcut<NeoLauncher>(
-        R.drawable.ic_remove_no_shadow,
-        R.string.remove_drop_target_label, launcher, itemInfo,
-        originalView
-    ) {
-
-        override fun onClick(v: View?) {
-            dismissTaskMenuView()
-            launcher.removeItem(v, mItemInfo, true)
-            launcher.workspace.stripEmptyScreens()
-            launcher.model.forceReload()
-        }
-    }
-
     class AppUninstall(
         private val launcher: NeoLauncher,
         itemInfo: ItemInfo,

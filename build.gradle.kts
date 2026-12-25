@@ -26,10 +26,10 @@ allprojects {
     plugins.withType<AndroidBasePlugin>().configureEach {
         extensions.findByType<ApplicationExtension>()?.apply {
             compileSdk = 37
-            compileSdkMinor = 1
+            compileSdkMinor = 2
 
             defaultConfig {
-                minSdk = 26
+                minSdk = 30
                 targetSdk = 37
                 vectorDrawables.useSupportLibrary = true
             }
@@ -40,7 +40,7 @@ allprojects {
         }
         extensions.findByType<LibraryExtension>()?.apply {
             compileSdk = 37
-            compileSdkMinor = 1
+            compileSdkMinor = 2
 
             defaultConfig {
                 minSdk = 26
@@ -76,7 +76,7 @@ kotlin {
 extensions.configure<ApplicationExtension> {
     namespace = "com.android.launcher3"
     compileSdk = 37
-    compileSdkMinor = 1
+    compileSdkMinor = 2
 
     defaultConfig {
         minSdk = 30

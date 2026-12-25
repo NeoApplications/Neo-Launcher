@@ -48,6 +48,8 @@ include(":concurrent")
 project(":concurrent").projectDir = File(rootDir, "modules/concurrent")
 include(":widgetpicker")
 project(":widgetpicker").projectDir = File(rootDir, "modules/widgetpicker")
+include(":composelib")
+project(":composelib").projectDir = File(rootDir, "modules/composelib")
 
 include (":wmshell")
 include (":compatLib")

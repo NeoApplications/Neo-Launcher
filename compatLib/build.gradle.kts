@@ -12,7 +12,7 @@ extensions.configure<LibraryExtension> {
     compileSdk = 37
     namespace = "app.lawnchair.compatlib"
     defaultConfig {
-        minSdk = 21
+        minSdk = 30
     }
     sourceSets {
         getByName("main") {

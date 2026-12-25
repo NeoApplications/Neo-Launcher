@@ -61,7 +61,7 @@ public class HotseatRestoreHelper {
                 GridBackupTable backupTable = new GridBackupTable(context, transaction.getDb());
                 backupTable.restoreFromCustomBackupTable(HYBRID_HOTSEAT_BACKUP_TABLE, true);
                 transaction.commit();
-                model.forceReload();
+                model.forceReload("restoreBackup");
             }
         });
     }

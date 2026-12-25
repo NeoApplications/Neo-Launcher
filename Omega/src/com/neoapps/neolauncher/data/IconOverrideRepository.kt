@@ -66,13 +66,13 @@ class IconOverrideRepository  @Inject constructor(@ApplicationContext private va
 
     private fun updatePackageIcons(target: ComponentKey) {
         val model = LauncherAppState.getInstance(context).model
-        model.forceReload()
+        model.forceReload("updatePackageIcons: $target")
     }
 
     private fun updatePackageIcons(target: List<IconOverride>) {
         if (target.isNotEmpty()) {
             val model = LauncherAppState.getInstance(context).model
-            model.forceReload()
+            model.forceReload("updatePackageIcons: $target")
         }
     }
 

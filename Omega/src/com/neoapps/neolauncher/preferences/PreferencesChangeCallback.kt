@@ -28,7 +28,7 @@ class PreferencesChangeCallback(val launcher: NeoLauncher) {
     }
 
     fun reloadModel() {
-        launcher.model.forceReload()
+        launcher.model.forceReload("reloadModel")
     }
 
     fun recreate() {

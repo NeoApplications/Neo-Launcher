@@ -39,8 +39,7 @@ object ConflatedCallbackFlow {
             "com.android.systemui.utils.coroutines.flow.conflatedCallbackFlow"
         )
     )
-    @OptIn(ExperimentalTypeInference::class)
     fun <T> conflatedCallbackFlow(
-        @BuilderInference block: suspend ProducerScope<T>.() -> Unit,
+        block: suspend ProducerScope<T>.() -> Unit,
     ): Flow<T> = wrapped(block)
 }

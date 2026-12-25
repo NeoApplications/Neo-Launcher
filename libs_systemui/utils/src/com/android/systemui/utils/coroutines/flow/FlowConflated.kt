@@ -14,11 +14,8 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalTypeInference::class)
-
 package com.android.systemui.utils.coroutines.flow
 
-import kotlin.experimental.ExperimentalTypeInference
 import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.channels.awaitClose
@@ -95,7 +92,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  * @see callbackFlow
  */
 fun <T> conflatedCallbackFlow(
-    @BuilderInference block: suspend ProducerScope<T>.() -> Unit,
+    block: suspend ProducerScope<T>.() -> Unit,
 ): Flow<T> = callbackFlow(block).conflate()
 
 /**
@@ -145,5 +142,5 @@ fun <T> conflatedCallbackFlow(
  * @see channelFlow
  */
 fun <T> conflatedChannelFlow(
-    @BuilderInference block: suspend ProducerScope<T>.() -> Unit,
+    block: suspend ProducerScope<T>.() -> Unit,
 ): Flow<T> = channelFlow(block).conflate()

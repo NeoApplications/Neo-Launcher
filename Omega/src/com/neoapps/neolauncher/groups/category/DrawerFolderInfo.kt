@@ -24,7 +24,7 @@ import com.android.launcher3.Launcher
 import com.android.launcher3.R
 import com.android.launcher3.allapps.AllAppsStore
 import com.android.launcher3.allapps.AlphabeticalAppsList
-import com.android.launcher3.model.ModelWriter
+import com.android.launcher3.model.IModelWriter
 import com.android.launcher3.model.data.FolderInfo
 import com.neoapps.neolauncher.compose.components.ComposeBottomSheet
 import com.neoapps.neolauncher.groups.ShortcutInfoComparator
@@ -54,7 +54,7 @@ class DrawerFolderInfo(
         }.sortWith(comparator)
     }
 
-    override fun setTitle(title: CharSequence?, modelWriter: ModelWriter?) {
+    override fun setTitle(title: CharSequence?, modelWriter: IModelWriter?) {
         super.setTitle(title, modelWriter)
         val newTitle = title?.toString() ?: return
         if (binding || newTitle == group.title) return
