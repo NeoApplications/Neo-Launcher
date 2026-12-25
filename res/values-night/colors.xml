@@ -63,4 +63,7 @@
     <color name="materialColorSecondary">@color/system_secondary_dark</color>
     <color name="materialColorTertiary">@color/system_tertiary_dark</color>
     <color name="materialColorError">@color/system_error_dark</color>
+
+    <color name="widget_picker_blur_fallback">@android:color/system_accent2_800</color>
+    <color name="blur_shade_panel_fallback">@android:color/system_accent2_800</color>
 </resources>

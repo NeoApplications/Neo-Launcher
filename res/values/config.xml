@@ -16,6 +16,8 @@
 <resources>
     <!-- Miscellaneous -->
     <bool name="config_largeHeap">false</bool>
+    <bool name="config_widgets_enabled">true</bool>
+    <bool name="config_notification_dots_enabled">true</bool>
 
     <!-- A string pointer to the original app name string. This allows derived projects to
      easily override the app name without providing all translations -->
@@ -26,6 +28,9 @@
 
     <!-- String representing the fragment class for settings activity.-->
     <string name="settings_fragment_name" translatable="false">com.android.launcher3.settings.SettingsActivity$LauncherSettingsFragment</string>
+
+    <!-- String representing the fallback search package name.-->
+    <string name="fallback_search_package_name" translatable="false"></string>
 
     <!-- AllApps & Launcher transitions -->
     <!-- The duration of the PagedView page snap animation -->
@@ -86,6 +91,11 @@
 
     <!-- Whether to enable background preloading of task thumbnails. -->
     <bool name="config_enableTaskSnapshotPreloading">true</bool>
+
+    <!-- Flag: widgetReturnAnimationMinorFixes() -->
+    <item name="widget_rect_scale_stiffness" type="dimen" format="float">600</item>
+    <item name="widget_x_stiffness" type="dimen" format="float">450</item>
+    <item name="widget_y_stiffness" type="dimen" format="float">550</item>
 
     <!-- Configuration resources -->
     <item name="dismiss_task_trans_y_damping_ratio" type="dimen" format="float">0.73</item>
@@ -152,6 +162,8 @@
     </array>
 
     <string-array name="filtered_components" ></string-array>
+    <string-array name="default_featured_widget_apps" translatable="false">
+    </string-array>
 
     <!-- Swipe back to home related -->
     <dimen name="swipe_back_window_scale_x_margin">10dp</dimen>
@@ -164,6 +176,8 @@
     <!-- The duration of the AllApps opening and closing animation -->
     <integer name="config_allAppsOpenDuration">600</integer>
     <integer name="config_allAppsCloseDuration">300</integer>
+    <integer name="config_allAppsOpenDurationDesktop">300</integer>
+    <integer name="config_allAppsCloseDurationDesktop">250</integer>
 
     <!-- The max scale for the wallpaper when it's zoomed in -->
     <item name="config_wallpaperMaxScale" format="float" type="dimen">0</item>
@@ -171,6 +185,9 @@
     <!-- Whether the floating rotation button should be on the left/right in the device's natural
          orientation -->
     <bool name="floating_rotation_button_position_left">true</bool>
+
+    <!-- Width threshold for adjusting thumbnail count for a11y -->
+    <dimen name="config_allAppsThumbnailCountThresholdWidth">360dp</dimen>
 
     <!--  Mapping of visual icon size to XML value http://b/235886078  -->
     <dimen name="iconSize48dp">52dp</dimen>
@@ -226,5 +243,40 @@
 
     <!-- Used to differentiate between desktop and non-desktop devices. -->
     <bool name="desktop_form_factor">false</bool>
-    <string-array name="supported_overlay_apps" translatable="false" />
+
+    <string-array name="grid_control_known_signers" translatable="false" />
+
+    <string-array name="supported_overlay_apps" translatable="false"/>
+
+
+    <!-- Disables the full workspace blur and zoom effects behind surfaces like the "All apps" panel
+         or the widget picker. -->
+    <bool name="reduce_workspace_blur_usage">true</bool>
+    <!-- Indicates that the color overrides set for widget picker are suitable for blur -->
+    <bool name="config_widgetPickerSupportsBlurTokens">true</bool>
+
+    <!-- Home organizer -->
+    <dimen name="home_organizer_background_blur_radius">60dp</dimen>
+
+    <!-- Home screen files -->
+    <string name="home_screen_files_file_icon_path_data" translatable="false">m 12.5,0 h 75 C 94.403542,0 100,5.5964375 100,12.5 v 75 c 0,6.903542 -5.596458,12.5 -12.5,12.5 h -75 C 5.5964375,100 0,94.403542 0,87.5 v -75 C 0,5.5964375 5.5964375,0 12.5,0 Z</string>
+    <string name="home_screen_files_folder_icon_path_data" translatable="false">M10 4H4c-1.1 0,-1.99.9,-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2,-.9 2,-2V8c0,-1.1,-.9,-2,-2,-2h-8l-2,-2z</string>
+    <integer name="home_screen_files_folder_icon_path_intrinsic_size">24</integer>
+
+    <string-array name="sorted_popup_types" translatable="false">
+        <item>app_info</item>
+        <item>wellbeing</item>
+        <item>pin_prediction</item>
+        <item>split_screen</item>
+        <item>widgets</item>
+        <item>remove</item>
+        <item>add_to_home</item>
+        <item>do_not_suggest</item>
+        <item>install_to_private</item>
+        <item>uninstall</item>
+        <item>bubble</item>
+        <item>app_lock</item>
+        <item>widget_configure</item>
+    </string-array>
+
 </resources>
