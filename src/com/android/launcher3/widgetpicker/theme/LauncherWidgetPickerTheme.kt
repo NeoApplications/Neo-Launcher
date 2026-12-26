@@ -16,9 +16,9 @@
 
 package com.android.launcher3.widgetpicker.theme
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import com.android.launcher3.widgetpicker.ui.theme.WidgetPickerTheme
+import com.neoapps.neolauncher.theme.OmegaAppTheme
 
 /** Contains theme that launcher applies to the widget picker. */
 @Composable
@@ -27,10 +27,10 @@ fun LauncherWidgetPickerTheme(
     isBlurEnabled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val widgetPickerColors =
-        widgetPickerColors(supportsBlurTokens = supportsBlurTokens, isBlurEnabled = isBlurEnabled)
+    OmegaAppTheme {
+        val widgetPickerColors =
+            widgetPickerColors(supportsBlurTokens = supportsBlurTokens, isBlurEnabled = isBlurEnabled)
 
-    MaterialTheme {
         WidgetPickerTheme(
             colors = widgetPickerColors,
             textStyles = launcherWidgetPickerTextStyles(),

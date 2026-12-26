@@ -64,6 +64,11 @@
     <color name="grey_800_trans">#80424242</color>
     <color name="grey_900">#ff212121</color>
     <color name="grey_900_trans">#80212121</color>
+
+    <color name="neo_color_primary_light">#FF00668B</color>
+    <color name="neo_color_primary_container_light">#FFB5CAD7</color>
+    <color name="neo_color_primary_dark">#FF4BB6E8</color>
+    <color name="neo_color_primary_container_dark">#FF40484D</color>
     <!-- Grey -->
     <color name="dark_drawer_text_color">#FFFFFFFF</color>
     <color name="light_drawer_text_color">#DE000000</color>
