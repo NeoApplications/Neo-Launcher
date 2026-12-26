@@ -27,25 +27,15 @@ import com.neoapps.neolauncher.search.providers.EdgeSearchProvider
 import com.neoapps.neolauncher.search.providers.FirefoxSearchProvider
 import com.neoapps.neolauncher.search.providers.GoogleGoSearchProvider
 import com.neoapps.neolauncher.search.providers.SFinderSearchProvider
-import com.neoapps.neolauncher.theme.ThemeManager
-import com.neoapps.neolauncher.theme.ThemeOverride
 import com.neoapps.neolauncher.util.SingletonHolder
 import com.neoapps.neolauncher.util.ensureOnMainThread
-import com.neoapps.neolauncher.util.useApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import org.koin.java.KoinJavaComponent.getKoin
 
-class SearchProviderController(private val context: Context) {
-    private val themeOverride = ThemeOverride(ThemeOverride.Launcher(), ThemeListener())
-
-    private var themeRes: Int = 0
-
-    init {
-        ThemeManager.getInstance(context).addOverride(themeOverride)
-    }
+class SearchProviderController {
 
     val searchProvidersState: StateFlow<List<SearchProvider>>
         get() = getKoin().get<SearchProviderRepository>().activeProviders
@@ -60,23 +50,8 @@ class SearchProviderController(private val context: Context) {
         _searchProviderSelector.tryEmit((_searchProviderSelector.value + 1) % searchProvidersState.value.size)
     }
 
-    inner class ThemeListener : ThemeOverride.ThemeOverrideListener {
-
-        override val isAlive = true
-
-        override fun applyTheme(themeRes: Int) {
-            this@SearchProviderController.themeRes = themeRes
-        }
-
-        override fun reloadTheme() {
-            applyTheme(themeOverride.getTheme(context))
-        }
-    }
-
     companion object : SingletonHolder<SearchProviderController, Context>(
-        ensureOnMainThread(
-            useApplicationContext(::SearchProviderController)
-        )
+        ensureOnMainThread { SearchProviderController() }
     ) {
         fun getSearchProvidersMap(): Map<Long, String> =
             getKoin().get<SearchProviderRepository>()

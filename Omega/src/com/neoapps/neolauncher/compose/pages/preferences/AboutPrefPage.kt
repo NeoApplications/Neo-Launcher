@@ -74,8 +74,9 @@ import com.neoapps.neolauncher.compose.icons.phosphor.GithubLogo
 import com.neoapps.neolauncher.compose.icons.phosphor.Megaphone
 import com.neoapps.neolauncher.compose.icons.phosphor.TelegramLogo
 import com.neoapps.neolauncher.compose.objects.PageItem
+import com.neoapps.neolauncher.theme.isBlackTheme
+import com.neoapps.neolauncher.theme.isDarkTheme
 import com.neoapps.neolauncher.theme.kaushanScript
-import com.neoapps.neolauncher.util.Config
 import java.io.InputStream
 
 @Composable
@@ -320,11 +321,14 @@ fun TranslatorsScreen() {
 
 @Composable
 fun ComposableWebView(url: String) {
+    val context = LocalContext.current
+    val isDarkTheme = context.isDarkTheme
+    val isBlackTheme = context.isBlackTheme
 
-    val cssFile = when (Config.getCurrentTheme(LocalContext.current)) {
-        Config.THEME_BLACK -> "black.css"
-        Config.THEME_DARK  -> "dark.css"
-        else               -> "light.css"
+    val cssFile = when {
+        isBlackTheme -> "black.css"
+        isDarkTheme  -> "dark.css"
+        else         -> "light.css"
     }
     AndroidView(
         factory = { context ->

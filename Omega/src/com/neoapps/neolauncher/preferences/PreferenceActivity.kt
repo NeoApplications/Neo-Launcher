@@ -38,11 +38,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.core.net.toUri
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.android.launcher3.R
 import com.neoapps.neolauncher.compose.navigation.NAV_BASE
 import com.neoapps.neolauncher.compose.navigation.PrefsComposeView
 import com.neoapps.neolauncher.theme.OmegaAppTheme
 import com.neoapps.neolauncher.theme.ThemeManager
-import com.neoapps.neolauncher.theme.ThemeOverride
+import com.neoapps.neolauncher.theme.isBlackTheme
+import com.neoapps.neolauncher.theme.isDarkTheme
 import com.neoapps.neolauncher.util.Config
 import com.neoapps.neolauncher.util.applyAccent
 import com.neoapps.neolauncher.util.prefs
@@ -59,15 +61,12 @@ class PreferenceActivity : ComponentActivity(), ThemeManager.ThemeableActivity {
     private lateinit var navController: NavHostController
     override var currentTheme = 0
     override var currentAccent = 0
-    private lateinit var themeOverride: ThemeOverride
-    private val themeSet: ThemeOverride.ThemeSet get() = ThemeOverride.Settings()
 
     @OptIn(ExperimentalMaterial3AdaptiveApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        themeOverride = ThemeOverride(themeSet, this)
-        themeOverride.applyTheme(this)
-        currentTheme = themeOverride.getTheme(this)
+        currentTheme = baseThemeRes()
+        setTheme(currentTheme)
         currentAccent = prefs.profileNeoTheme.getValue().getColor()
 
         val config = Config(this)
@@ -82,11 +81,11 @@ class PreferenceActivity : ComponentActivity(), ThemeManager.ThemeableActivity {
                             statusBarStyle = SystemBarStyle.auto(
                                 Color.TRANSPARENT,
                                 Color.TRANSPARENT,
-                            ) { ThemeManager.getInstance(this@PreferenceActivity).isDarkTheme },
+                            ) { isDarkTheme },
                             navigationBarStyle = SystemBarStyle.auto(
                                 Color.TRANSPARENT,
                                 Color.TRANSPARENT,
-                            ) { ThemeManager.getInstance(this@PreferenceActivity).isDarkTheme },
+                            ) { isDarkTheme },
                         )
                     }
                 }
@@ -104,6 +103,12 @@ class PreferenceActivity : ComponentActivity(), ThemeManager.ThemeableActivity {
     override fun onDestroy() {
         super.onDestroy()
         (intent.getParcelableExtra("callback") as? ResultReceiver)?.send(Activity.RESULT_OK, null)
+    }
+
+    private fun baseThemeRes(): Int = when {
+        isBlackTheme -> R.style.SettingsTheme_Black
+        isDarkTheme  -> R.style.SettingsTheme_Dark
+        else         -> R.style.SettingsTheme_Light
     }
 
     companion object {

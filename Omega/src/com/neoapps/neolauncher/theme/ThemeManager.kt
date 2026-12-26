@@ -29,16 +29,11 @@ import com.neoapps.neolauncher.util.useApplicationContext
 import com.neoapps.neolauncher.util.usingNightMode
 import com.neoapps.neolauncher.wallpaper.WallpaperColorsCompat
 import com.neoapps.neolauncher.wallpaper.WallpaperManagerCompat
-import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.plus
 
 class ThemeManager(val context: Context) : WallpaperManagerCompat.OnColorsChangedListenerCompat {
 
     private val app = context.neoApp
-    private val cScope = MainScope() + CoroutineName("ThemeManager")
     private val wallpaperManager = WallpaperManagerCompat.INSTANCE.get(context)
-    private val listeners = HashSet<ThemeOverride>()
     private val prefs = context.prefs
     private var theme = prefs.profileNeoTheme.getValue()
     private var usingNightMode = context.resources.configuration.usingNightMode
@@ -57,23 +52,6 @@ class ThemeManager(val context: Context) : WallpaperManagerCompat.OnColorsChange
         wallpaperManager.addOnChangeListener(this)
     }
 
-    fun addOverride(themeOverride: ThemeOverride) {
-        synchronized(listeners) {
-            removeDeadListeners()
-            listeners.add(themeOverride)
-        }
-        themeOverride.applyTheme(context)
-    }
-
-    private fun removeDeadListeners() {
-        val it = listeners.iterator()
-        while (it.hasNext()) {
-            if (!it.next().isAlive) {
-                it.remove()
-            }
-        }
-    }
-
     override fun onColorsChanged(colors: WallpaperColorsCompat?, which: Int) {
         updateTheme()
     }
@@ -82,12 +60,7 @@ class ThemeManager(val context: Context) : WallpaperManagerCompat.OnColorsChange
         val newTheme = prefs.profileNeoTheme.getValue()
         if (newTheme == theme && !accentUpdated) return
         theme = newTheme
-        // TODO no listeners are added for now, either we keep this logic and use it in all classes or just use reloadActivities
         reloadActivities(forceUpdate = accentUpdated)
-        synchronized(listeners) {
-            removeDeadListeners()
-            listeners.forEach { it.onThemeChanged(theme) }
-        }
     }
 
     private fun reloadActivities(forceUpdate: Boolean) {

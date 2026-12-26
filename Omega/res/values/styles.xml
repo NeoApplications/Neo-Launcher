@@ -18,8 +18,33 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="NeoTheme.Light" parent="AppTheme">
+        <item name="android:textColorPrimary">@color/light_drawer_text_color</item>
+        <item name="android:textColorSecondary">@color/light_drawer_text_color</item>
+        <item name="colorPrimary">@color/neo_color_primary_light</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/neo_color_primary_container_light</item>
+        <item name="colorOnPrimaryContainer">@color/light_drawer_text_color</item>
+        <item name="colorSurface">@color/grey_50</item>
+        <item name="colorOnSurface">@color/light_drawer_text_color</item>
+        <item name="colorSurfaceVariant">@color/grey_200</item>
+        <item name="colorOnSurfaceVariant">@color/grey_700</item>
+        <item name="colorSurfaceContainerLowest">@android:color/white</item>
+        <item name="colorSurfaceContainerLow">@color/grey_100</item>
+        <item name="colorSurfaceContainer">@color/grey_100</item>
+        <item name="colorSurfaceContainerHigh">@color/grey_200</item>
+        <item name="colorSurfaceContainerHighest">@color/grey_300</item>
+        <item name="colorSurfaceDim">@color/grey_100</item>
         <item name="allAppsScrimColor">@color/grey_50</item>
-        <item name="allAppsAlternateTextColor">@color/dark_drawer_text_color</item>
+        <item name="allappsHeaderProtectionColor">@color/grey_100</item>
+        <item name="allAppsAlternateTextColor">@color/light_drawer_text_color</item>
+        <item name="allAppsTextColor">@color/light_drawer_text_color</item>
+        <item name="popupColorPrimary">@color/grey_50</item>
+        <item name="popupColorSecondary">@color/grey_100</item>
+        <item name="popupColorTertiary">@color/grey_300</item>
+        <item name="popupTextColor">@color/light_drawer_text_color</item>
+        <item name="popupShadeFirst">@color/grey_50</item>
+        <item name="popupShadeSecond">@color/grey_100</item>
+        <item name="popupShadeThird">@color/grey_200</item>
         <item name="widgetsTheme">@style/NeoWidgetContainerTheme.Light</item>
         <item name="allAppsInterimScrimAlpha">46</item>
         <item name="alertDialogTheme">@style/AlertDialog.Light</item>
@@ -35,8 +60,31 @@
     </style>
 
     <style name="NeoTheme.Dark" parent="AppTheme.Dark">
+        <item name="colorPrimary">@color/neo_color_primary_dark</item>
+        <item name="colorOnPrimary">@color/grey_900</item>
+        <item name="colorPrimaryContainer">@color/neo_color_primary_container_dark</item>
+        <item name="colorOnPrimaryContainer">@color/dark_drawer_text_color</item>
+        <item name="colorSurface">@color/grey_900</item>
+        <item name="colorOnSurface">@color/dark_drawer_text_color</item>
+        <item name="colorSurfaceVariant">@color/grey_700</item>
+        <item name="colorOnSurfaceVariant">@color/grey_300</item>
+        <item name="colorSurfaceContainerLowest">@android:color/black</item>
+        <item name="colorSurfaceContainerLow">@color/grey_900</item>
+        <item name="colorSurfaceContainer">@color/grey_800</item>
+        <item name="colorSurfaceContainerHigh">@color/grey_700</item>
+        <item name="colorSurfaceContainerHighest">@color/grey_600</item>
+        <item name="colorSurfaceDim">@color/grey_900</item>
         <item name="allAppsScrimColor">@color/grey_800</item>
-        <item name="allAppsAlternateTextColor">?android:textColorSecondary</item>
+        <item name="allappsHeaderProtectionColor">@color/grey_900</item>
+        <item name="allAppsAlternateTextColor">@color/dark_drawer_text_color</item>
+        <item name="allAppsTextColor">@color/dark_drawer_text_color</item>
+        <item name="popupColorPrimary">@color/grey_800</item>
+        <item name="popupColorSecondary">@color/grey_900</item>
+        <item name="popupColorTertiary">@color/grey_600</item>
+        <item name="popupTextColor">@color/dark_drawer_text_color</item>
+        <item name="popupShadeFirst">@color/grey_800</item>
+        <item name="popupShadeSecond">@color/grey_900</item>
+        <item name="popupShadeThird">@android:color/black</item>
         <item name="widgetsTheme">@style/NeoWidgetContainerTheme.Dark</item>
         <item name="backgroundColor">@color/grey_800</item>
         <item name="widgetPickerSelectedTabTextColor">
@@ -47,9 +95,22 @@
         </item>
     </style>
 
-    <style name="NeoTheme.Black" parent="AppTheme.Dark">
+    <style name="NeoTheme.Black" parent="NeoTheme.Dark">
+        <item name="colorSurface">@android:color/black</item>
+        <item name="colorSurfaceContainerLowest">@android:color/black</item>
+        <item name="colorSurfaceContainerLow">@android:color/black</item>
+        <item name="colorSurfaceContainer">@color/grey_900</item>
+        <item name="colorSurfaceContainerHigh">@color/grey_800</item>
+        <item name="colorSurfaceContainerHighest">@color/grey_700</item>
+        <item name="colorSurfaceDim">@android:color/black</item>
         <item name="allAppsScrimColor">@android:color/black</item>
-        <item name="allAppsAlternateTextColor">?android:textColorSecondary</item>
+        <item name="allappsHeaderProtectionColor">@android:color/black</item>
+        <item name="allAppsAlternateTextColor">@color/dark_drawer_text_color</item>
+        <item name="allAppsTextColor">@color/dark_drawer_text_color</item>
+        <item name="popupColorPrimary">@android:color/black</item>
+        <item name="popupShadeFirst">@color/grey_900</item>
+        <item name="popupShadeSecond">@color/grey_800</item>
+        <item name="popupShadeThird">@color/grey_700</item>
         <item name="widgetsTheme">@style/NeoWidgetContainerTheme.Black</item>
         <item name="alertDialogTheme">@style/AlertDialog.Black</item>
         <item name="folderBackgroundColor">@android:color/black</item>
@@ -287,5 +348,117 @@
     <!-- Currently All Apps fallback should only change the panel background color, but not
     other surface effects. The background color is handled in ActivityAllAppsContainerView. -->
     <style name="AllAppsBlurFallbackStyle" parent="AllAppsBlurStyle" />
+
+    <style name="NeoThemeAccentGreen">
+        <item name="colorPrimary">#FF244730</item>
+        <item name="colorAccent">#FF244730</item>
+        <item name="android:colorAccent">#FF244730</item>
+        <item name="android:colorControlActivated">#FF244730</item>
+        <item name="workspaceAccentColor">#FF244730</item>
+    </style>
+
+    <style name="NeoThemeAccentGreenDark">
+        <item name="colorPrimary">#FF85A38F</item>
+        <item name="colorAccent">#FF85A38F</item>
+        <item name="android:colorAccent">#FF85A38F</item>
+        <item name="android:colorControlActivated">#FF85A38F</item>
+        <item name="workspaceAccentColor">#FF85A38F</item>
+    </style>
+
+    <style name="NeoThemeAccentBlue">
+        <item name="colorPrimary">#FF184783</item>
+        <item name="colorAccent">#FF184783</item>
+        <item name="android:colorAccent">#FF184783</item>
+        <item name="android:colorControlActivated">#FF184783</item>
+        <item name="workspaceAccentColor">#FF184783</item>
+    </style>
+
+    <style name="NeoThemeAccentBlueDark">
+        <item name="colorPrimary">#FF7AA3D6</item>
+        <item name="colorAccent">#FF7AA3D6</item>
+        <item name="android:colorAccent">#FF7AA3D6</item>
+        <item name="android:colorControlActivated">#FF7AA3D6</item>
+        <item name="workspaceAccentColor">#FF7AA3D6</item>
+    </style>
+
+    <style name="NeoThemeAccentPurple">
+        <item name="colorPrimary">#FF83779B</item>
+        <item name="colorAccent">#FF83779B</item>
+        <item name="android:colorAccent">#FF83779B</item>
+        <item name="android:colorControlActivated">#FF83779B</item>
+        <item name="workspaceAccentColor">#FF83779B</item>
+    </style>
+
+    <style name="NeoThemeAccentPurpleDark">
+        <item name="colorPrimary">#FFD6CCEB</item>
+        <item name="colorAccent">#FFD6CCEB</item>
+        <item name="android:colorAccent">#FFD6CCEB</item>
+        <item name="android:colorControlActivated">#FFD6CCEB</item>
+        <item name="workspaceAccentColor">#FFD6CCEB</item>
+    </style>
+
+    <style name="NeoThemeAccentTeal">
+        <item name="colorPrimary">#FF306B77</item>
+        <item name="colorAccent">#FF306B77</item>
+        <item name="android:colorAccent">#FF306B77</item>
+        <item name="android:colorControlActivated">#FF306B77</item>
+        <item name="workspaceAccentColor">#FF306B77</item>
+    </style>
+
+    <style name="NeoThemeAccentTealDark">
+        <item name="colorPrimary">#FF8FC2CC</item>
+        <item name="colorAccent">#FF8FC2CC</item>
+        <item name="android:colorAccent">#FF8FC2CC</item>
+        <item name="android:colorControlActivated">#FF8FC2CC</item>
+        <item name="workspaceAccentColor">#FF8FC2CC</item>
+    </style>
+
+    <style name="NeoThemeAccentOrange">
+        <item name="colorPrimary">#FFA76B3C</item>
+        <item name="colorAccent">#FFA76B3C</item>
+        <item name="android:colorAccent">#FFA76B3C</item>
+        <item name="android:colorControlActivated">#FFA76B3C</item>
+        <item name="workspaceAccentColor">#FFA76B3C</item>
+    </style>
+
+    <style name="NeoThemeAccentOrangeDark">
+        <item name="colorPrimary">#FFF5C299</item>
+        <item name="colorAccent">#FFF5C299</item>
+        <item name="android:colorAccent">#FFF5C299</item>
+        <item name="android:colorControlActivated">#FFF5C299</item>
+        <item name="workspaceAccentColor">#FFF5C299</item>
+    </style>
+
+    <style name="NeoThemeAccentPink">
+        <item name="colorPrimary">#FF8F7783</item>
+        <item name="colorAccent">#FF8F7783</item>
+        <item name="android:colorAccent">#FF8F7783</item>
+        <item name="android:colorControlActivated">#FF8F7783</item>
+        <item name="workspaceAccentColor">#FF8F7783</item>
+    </style>
+
+    <style name="NeoThemeAccentPinkDark">
+        <item name="colorPrimary">#FFE0CCD6</item>
+        <item name="colorAccent">#FFE0CCD6</item>
+        <item name="android:colorAccent">#FFE0CCD6</item>
+        <item name="android:colorControlActivated">#FFE0CCD6</item>
+        <item name="workspaceAccentColor">#FFE0CCD6</item>
+    </style>
+
+    <style name="NeoThemeAccentRed">
+        <item name="colorPrimary">#FF8F2430</item>
+        <item name="colorAccent">#FF8F2430</item>
+        <item name="android:colorAccent">#FF8F2430</item>
+        <item name="android:colorControlActivated">#FF8F2430</item>
+        <item name="workspaceAccentColor">#FF8F2430</item>
+    </style>
+
+    <style name="NeoThemeAccentRedDark">
+        <item name="colorPrimary">#FFE0858F</item>
+        <item name="colorAccent">#FFE0858F</item>
+        <item name="android:colorAccent">#FFE0858F</item>
+        <item name="android:colorControlActivated">#FFE0858F</item>
+        <item name="workspaceAccentColor">#FFE0858F</item>
+    </style>
 </resources>
 

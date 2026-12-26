@@ -24,6 +24,7 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.content.IntentSender
 import android.content.pm.LauncherApps
+import android.content.res.Resources
 import android.graphics.Rect
 import android.hardware.camera2.CameraManager
 import android.os.Bundle
@@ -71,6 +72,7 @@ import com.android.launcher3.popup.SystemShortcut
 import com.android.launcher3.util.ComponentKey
 import com.android.launcher3.util.Executors.MODEL_EXECUTOR
 import com.android.launcher3.util.RunnableList
+import com.android.launcher3.util.Themes
 import com.android.launcher3.util.TouchController
 import com.android.launcher3.views.OptionsPopupView
 import com.android.systemui.plugins.shared.LauncherOverlayManager
@@ -81,8 +83,10 @@ import com.neoapps.neolauncher.preferences.NeoPrefs
 import com.neoapps.neolauncher.preferences.PreferencesChangeCallback
 import com.neoapps.neolauncher.shortcuts.OmegaShortcuts
 import com.neoapps.neolauncher.smartspace.provider.SmartspaceProvider
+import com.neoapps.neolauncher.theme.NeoTheme
 import com.neoapps.neolauncher.theme.ThemeManager
-import com.neoapps.neolauncher.theme.ThemeOverride
+import com.neoapps.neolauncher.theme.isBlackTheme
+import com.neoapps.neolauncher.theme.isDarkTheme
 import com.neoapps.neolauncher.util.Config
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -93,7 +97,7 @@ import java.util.function.Predicate
 import java.util.stream.Stream
 
 class NeoLauncher : Launcher(), SavedStateRegistryOwner,
-    ActivityResultRegistryOwner, ThemeManager.ThemeableActivity {
+                    ActivityResultRegistryOwner, ThemeManager.ThemeableActivity {
     val prefs: NeoPrefs by inject()
     private val prefCallback = PreferencesChangeCallback(this)
     private var paused = false
@@ -102,8 +106,6 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
     val allApps = ArrayList<AppInfo>()
     private val hiddenApps = ArrayList<AppInfo>()
     val gestureController by lazy { GestureController(this) }
-    private lateinit var themeOverride: ThemeOverride
-    private val themeSet: ThemeOverride.ThemeSet get() = ThemeOverride.Settings()
     val optionsView by lazy { findViewById<OptionsPopupView<Launcher>>(R.id.options_view)!! }
     val dummyView by lazy { findViewById<View>(R.id.dummy_view)!! }
 
@@ -118,6 +120,11 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
 
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs.registerCallback(prefCallback)
+        val neoTheme = prefs.profileNeoTheme.getValue()
+        currentAccent = neoTheme.getColor()
+        currentTheme = if (neoTheme.dynamicColor) Themes.getActivityThemeRes(this)
+        else baseThemeRes()
+        setTheme(currentTheme)
         super.onCreate(savedInstanceState)
         savedStateRegistryController.performRestore(savedInstanceState)
 
@@ -142,19 +149,36 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
         }, Handler(Looper.getMainLooper()))
 
         NeoApp.instance?.onLauncherAppStateCreated()
-        themeOverride = ThemeOverride(themeSet, this)
-        themeOverride.applyTheme(this)
-        currentAccent = prefs.profileNeoTheme.getValue().getColor()
-        currentTheme = themeOverride.getTheme(this)
-        theme.applyStyle(
-            resources.getIdentifier(
-                Integer.toHexString(currentAccent),
-                "style",
-                packageName
-            ), true
-        )
     }
 
+    override fun onApplyThemeResource(theme: Resources.Theme, resid: Int, first: Boolean) {
+        super.onApplyThemeResource(theme, resid, first)
+        val neoTheme = NeoPrefs.getInstance().profileNeoTheme.getValue()
+        if (neoTheme.dynamicColor) return
+        theme.applyStyle(baseThemeRes(), true)
+        accentStyleRes(neoTheme)?.let { theme.applyStyle(it, true) }
+    }
+
+    private fun baseThemeRes(): Int = when {
+        isBlackTheme -> R.style.NeoTheme_Black
+        isDarkTheme  -> R.style.NeoTheme_Dark
+        else         -> R.style.NeoTheme_Light
+    }
+
+    private fun accentStyleRes(neoTheme: NeoTheme): Int? {
+        if (neoTheme.dynamicColor) return null
+        val dark = isDarkTheme
+        return when (neoTheme.seedColor) {
+            0xFF336644L -> if (dark) R.style.NeoThemeAccentGreenDark else R.style.NeoThemeAccentGreen
+            0xFF2266BBL -> if (dark) R.style.NeoThemeAccentBlueDark else R.style.NeoThemeAccentBlue
+            0xFFBBAADDL -> if (dark) R.style.NeoThemeAccentPurpleDark else R.style.NeoThemeAccentPurple
+            0xFF4499AAL -> if (dark) R.style.NeoThemeAccentTealDark else R.style.NeoThemeAccentTeal
+            0xFFEE9955L -> if (dark) R.style.NeoThemeAccentOrangeDark else R.style.NeoThemeAccentOrange
+            0xFFCCAABBL -> if (dark) R.style.NeoThemeAccentPinkDark else R.style.NeoThemeAccentPink
+            0xFFCC3344L -> if (dark) R.style.NeoThemeAccentRedDark else R.style.NeoThemeAccentRed
+            else        -> null
+        }
+    }
 
     override fun setupViews() {
         super.setupViews()
@@ -333,6 +357,7 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
     }
 
     override fun onThemeChanged(forceUpdate: Boolean) = recreate()
+
     override val activityResultRegistry: ActivityResultRegistry
         get() = object : ActivityResultRegistry() {
             override fun <I : Any?, O : Any?> onLaunch(
@@ -569,6 +594,7 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
         }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
+
     override fun createTouchControllers(): Array<TouchController> {
         val list = ArrayList<TouchController>()
         list.add(dragController)
@@ -626,7 +652,7 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
 
     private fun restartIfPending() {
         when {
-            sRestartFlags and FLAG_RESTART != 0 -> neoApp.restart(false)
+            sRestartFlags and FLAG_RESTART != 0  -> neoApp.restart(false)
             sRestartFlags and FLAG_RECREATE != 0 -> {
                 sRestartFlags = 0
                 recreate()

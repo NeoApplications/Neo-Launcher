@@ -45,7 +45,7 @@ fun Context.findActivity(): Activity? {
 fun Context.getLauncherOrNull(): Launcher? {
     return try {
         Launcher.getLauncher(this)
-    } catch (e: IllegalArgumentException) {
+    } catch (_: IllegalArgumentException) {
         null
     }
 }
@@ -53,7 +53,7 @@ fun Context.getLauncherOrNull(): Launcher? {
 fun Context.getIcon(): Drawable = packageManager.getApplicationIcon(applicationInfo)
 
 fun <T> useApplicationContext(creator: (Context) -> T): (Context) -> T {
-    return { it -> creator(it.applicationContext) }
+    return { creator(it.applicationContext) }
 }
 
 val Context.locale: Locale

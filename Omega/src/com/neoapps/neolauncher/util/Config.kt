@@ -51,7 +51,6 @@ import com.neoapps.neolauncher.smartspace.provider.NowPlayingProvider
 import com.neoapps.neolauncher.smartspace.weather.GoogleWeatherProvider
 import com.neoapps.neolauncher.smartspace.weather.OWMWeatherProvider
 import com.neoapps.neolauncher.smartspace.weather.PixelWeatherProvider
-import com.neoapps.neolauncher.theme.ThemeOverride
 import java.util.Locale
 
 class Config(val context: Context) {
@@ -187,17 +186,6 @@ class Config(val context: Context) {
             EDIT_HOME_POPUP to R.string.edit_home_screen,
             SET_HOME_POPUP to R.string.set_as_home_screen
         )
-
-        fun getCurrentTheme(context: Context): Int {
-            val themeSet = ThemeOverride.Settings()
-            var currentTheme = THEME_LIGHT
-            if (themeSet.getTheme(context) == R.style.SettingsTheme_Dark) {
-                currentTheme = THEME_DARK
-            } else if (themeSet.getTheme(context) == R.style.SettingsTheme_Black) {
-                currentTheme = THEME_BLACK
-            }
-            return currentTheme
-        }
 
         fun getIdpDefaultValue(context: Context, key: Preferences.Key<Int>): Int {
             var originalIdp = 0
