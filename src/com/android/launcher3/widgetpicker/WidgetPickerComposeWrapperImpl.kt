@@ -66,6 +66,7 @@ import com.android.launcher3.widgetpicker.ui.WidgetInteractionInfo
 import com.android.launcher3.widgetpicker.ui.WidgetInteractionSource
 import com.android.launcher3.widgetpicker.ui.WidgetPickerEventListeners
 import com.android.launcher3.widgetpicker.ui.components.WidgetPickerHostStateProvider
+import com.neoapps.neolauncher.util.prefs
 import javax.inject.Inject
 import javax.inject.Provider
 import kotlin.coroutines.CoroutineContext
@@ -213,9 +214,9 @@ constructor(
                 .asContext()
                 .resources
                 .getBoolean(R.bool.config_widgetPickerSupportsBlurTokens)
-        val isBlurEnabled =
-            !shouldReduceWorkspaceBlurUsage(activity) //&&
-                    //TODO WindowBlurState.getInstance(activity.asContext()).value
+        val isBlurEnabled = activity.prefs.profileBlurBackgrounds.getValue()
+//                                !shouldReduceWorkspaceBlurUsage(activity) &&
+//                                    WindowBlurState.getInstance(activity.asContext()).value
 
         composeView.apply {
             setContent {

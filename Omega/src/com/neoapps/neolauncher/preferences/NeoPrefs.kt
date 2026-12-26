@@ -195,6 +195,14 @@ class NeoPrefs private constructor(val context: Context) {
         }
     )
 
+    var profileBlurBackgrounds = BooleanPref(
+        dataStore = dataStore,
+        key = PrefKey.PROFILE_BLUR_ENABLED,
+        titleId = R.string.title__theme_blur,
+        summaryId = R.string.summary__theme_blur,
+        defaultValue = false,
+    )
+
     var profileIconShadow = BooleanPref(
         dataStore = dataStore,
         key = PrefKey.PROFILE_ICON_SHADOW,

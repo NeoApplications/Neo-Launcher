@@ -69,6 +69,7 @@ fun ProfilePrefsPage() {
     val profilePrefs = listOfNotNull(
         prefs.profileLanguage,
         prefs.profileNeoTheme,
+        prefs.profileBlurBackgrounds,
     )
 
     val iconPrefs = listOfNotNull(
