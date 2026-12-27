@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.view.animation.Interpolator
 import android.widget.LinearLayout
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -16,14 +17,26 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.android.launcher3.Launcher
@@ -35,6 +48,7 @@ import com.android.launcher3.views.AbstractSlideInView
 import com.android.launcher3.views.BaseDragLayer
 import com.neoapps.neolauncher.preferences.NeoPrefs
 import com.neoapps.neolauncher.theme.OmegaAppTheme
+import com.neoapps.neolauncher.util.prefs
 import com.neoapps.neolauncher.views.BaseBottomSheet
 
 class ComposeBottomSheet(context: Context, attrs: AttributeSet? = null) :
@@ -61,11 +75,22 @@ class ComposeBottomSheet(context: Context, attrs: AttributeSet? = null) :
 
     fun setContent(
         content: @Composable ComposeBottomSheet.() -> Unit,
+        title: String?,
         contentPaddings: PaddingValues
     ) {
         container.setContent {
+            val context = LocalContext.current
+            val res = LocalResources.current
+            val supportsBlurTokens = res.getBoolean(R.bool.config_widgetPickerSupportsBlurTokens)
+            val isBlurEnabled = context.prefs.profileBlurBackgrounds.getValue()
+
             OmegaAppTheme {
-                ContentWrapper(contentPaddings) {
+                ContentWrapper(
+                    contentPaddings = contentPaddings,
+                    title = title,
+                    supportsBlurTokens = supportsBlurTokens,
+                    isBlurEnabled = isBlurEnabled
+                ) {
                     content(this)
                 }
             }
@@ -145,11 +170,28 @@ class ComposeBottomSheet(context: Context, attrs: AttributeSet? = null) :
     @Composable
     private fun ContentWrapper(
         contentPaddings: PaddingValues = PaddingValues(all = 0.dp),
+        title: String? = null,
+        supportsBlurTokens: Boolean,
+        isBlurEnabled: Boolean,
         content: @Composable ComposeBottomSheet.() -> Unit,
     ) {
         val imePaddings = WindowInsets.ime
             .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
             .asPaddingValues()
+        val sheetBackground =
+            when {
+                supportsBlurTokens && isBlurEnabled
+                     -> {
+                    val layerFg = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.4f)
+                    val layerBg = MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.1f)
+                    layerFg.compositeOver(layerBg)
+                }
+
+                supportsBlurTokens && !isBlurEnabled
+                     -> MaterialTheme.colorScheme.secondaryContainer
+
+                else -> Color.Transparent
+            }
 
         val translation = imePaddings - contentPaddings
         setImeShift(with(LocalDensity.current) { -translation.calculateBottomPadding().toPx() })
@@ -157,17 +199,46 @@ class ComposeBottomSheet(context: Context, attrs: AttributeSet? = null) :
         Surface(
             modifier = Modifier
                 .fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.background
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            color = sheetBackground,
         ) {
-            Box(
-                modifier = Modifier
-                    .padding(contentPaddings)
-                    .graphicsLayer(
-                        alpha = 1f - (hintCloseProgress * 0.5f),
-                        translationY = hintCloseProgress * -hintCloseDistance
-                    )
+            Column(
+                modifier =
+                    Modifier
+                        .padding(contentPaddings)
+                        .graphicsLayer(
+                            alpha = 1f - (hintCloseProgress * 0.5f),
+                            translationY = hintCloseProgress * -hintCloseDistance
+                        )
             ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .padding(bottom = 12.dp)
+                        .fillMaxWidth(),
+                ) {
+                    HorizontalDivider(
+                        modifier = Modifier
+                            .padding(vertical = 16.dp)
+                            .width(32.dp)
+                            .clip(MaterialTheme.shapes.medium),
+                        thickness = 4.dp,
+                        color = MaterialTheme.colorScheme.outline,
+                    )
+                    title?.let { title ->
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                modifier = Modifier.align(Alignment.Center),
+                                maxLines = 1,
+                                text = title,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.headlineSmallEmphasized,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
                 content(this@ComposeBottomSheet)
             }
         }
@@ -186,6 +257,7 @@ class ComposeBottomSheet(context: Context, attrs: AttributeSet? = null) :
 
         fun show(
             context: Context,
+            title: String? = null,
             paddings: PaddingValues = PaddingValues(
                 top = 0.dp,
                 bottom = 50.dp,
@@ -196,7 +268,7 @@ class ComposeBottomSheet(context: Context, attrs: AttributeSet? = null) :
         ) {
             val bottomSheet = ComposeBottomSheet(context)
             bottomSheet.show()
-            bottomSheet.setContent(content, paddings)
+            bottomSheet.setContent(content, title, paddings)
         }
     }
 }

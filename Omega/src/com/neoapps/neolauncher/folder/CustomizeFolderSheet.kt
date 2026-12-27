@@ -148,11 +148,6 @@ fun CustomizeFolderView(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        HorizontalDivider(
-            modifier = Modifier.width(48.dp),
-            thickness = 2.dp,
-        )
-
         Box(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)

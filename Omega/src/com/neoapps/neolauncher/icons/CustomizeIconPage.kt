@@ -30,10 +30,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.HorizontalDivider
@@ -167,17 +165,10 @@ fun CustomizeIconView(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .imePadding()
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        HorizontalDivider(
-            modifier = Modifier
-                .width(48.dp)
-                .height(2.dp)
-        )
-
         Box(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)

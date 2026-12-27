@@ -18,16 +18,17 @@
 package com.neoapps.neolauncher.dash
 
 import android.content.Context
-import com.neoapps.neolauncher.NeoLauncher
+import com.android.launcher3.R
 import com.neoapps.neolauncher.compose.components.ComposeBottomSheet
-import com.neoapps.neolauncher.theme.OmegaAppTheme
 
-class DashSheet(val context: Context) {
-
+class DashSheet {
     companion object {
-        fun show(launcher: NeoLauncher) {
-            ComposeBottomSheet.show(launcher) {
-                OmegaAppTheme { DashPage() }
+        fun show(context: Context) {
+            ComposeBottomSheet.show(
+                context = context,
+                title = context.resources.getString(R.string.pref_category__dash)
+            ) {
+                DashPage()
             }
         }
     }
