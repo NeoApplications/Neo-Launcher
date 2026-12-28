@@ -76,6 +76,7 @@ import com.android.launcher3.util.Themes
 import com.android.launcher3.util.TouchController
 import com.android.launcher3.views.OptionsPopupView
 import com.android.systemui.plugins.shared.LauncherOverlayManager
+import com.materialkolor.PaletteStyle
 import com.neoapps.neolauncher.gestures.GestureController
 import com.neoapps.neolauncher.gestures.PinchGestureController
 import com.neoapps.neolauncher.gestures.VerticalSwipeGestureController
@@ -168,15 +169,44 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
     private fun accentStyleRes(neoTheme: NeoTheme): Int? {
         if (neoTheme.dynamicColor) return null
         val dark = isDarkTheme
+        val style = neoTheme.paletteStyle
         return when (neoTheme.seedColor) {
-            0xFF336644L -> if (dark) R.style.NeoThemeAccentGreenDark else R.style.NeoThemeAccentGreen
-            0xFF2266BBL -> if (dark) R.style.NeoThemeAccentBlueDark else R.style.NeoThemeAccentBlue
-            0xFFBBAADDL -> if (dark) R.style.NeoThemeAccentPurpleDark else R.style.NeoThemeAccentPurple
-            0xFF4499AAL -> if (dark) R.style.NeoThemeAccentTealDark else R.style.NeoThemeAccentTeal
-            0xFFEE9955L -> if (dark) R.style.NeoThemeAccentOrangeDark else R.style.NeoThemeAccentOrange
-            0xFFCCAABBL -> if (dark) R.style.NeoThemeAccentPinkDark else R.style.NeoThemeAccentPink
-            0xFFCC3344L -> if (dark) R.style.NeoThemeAccentRedDark else R.style.NeoThemeAccentRed
-            else        -> null
+            0xFF336644L -> when (style) {
+                PaletteStyle.Neutral.ordinal -> if (dark) R.style.NeoThemeAccentGreenNeutralDark else R.style.NeoThemeAccentGreenNeutral
+                PaletteStyle.Expressive.ordinal -> if (dark) R.style.NeoThemeAccentGreenExpressiveDark else R.style.NeoThemeAccentGreenExpressive
+                else -> if (dark) R.style.NeoThemeAccentGreenDark else R.style.NeoThemeAccentGreen
+            }
+            0xFF2266BBL -> when (style) {
+                PaletteStyle.Neutral.ordinal -> if (dark) R.style.NeoThemeAccentBlueNeutralDark else R.style.NeoThemeAccentBlueNeutral
+                PaletteStyle.Expressive.ordinal -> if (dark) R.style.NeoThemeAccentBlueExpressiveDark else R.style.NeoThemeAccentBlueExpressive
+                else -> if (dark) R.style.NeoThemeAccentBlueDark else R.style.NeoThemeAccentBlue
+            }
+            0xFFBBAADDL -> when (style) {
+                PaletteStyle.Neutral.ordinal -> if (dark) R.style.NeoThemeAccentPurpleNeutralDark else R.style.NeoThemeAccentPurpleNeutral
+                PaletteStyle.Expressive.ordinal -> if (dark) R.style.NeoThemeAccentPurpleExpressiveDark else R.style.NeoThemeAccentPurpleExpressive
+                else -> if (dark) R.style.NeoThemeAccentPurpleDark else R.style.NeoThemeAccentPurple
+            }
+            0xFF4499AAL -> when (style) {
+                PaletteStyle.Neutral.ordinal -> if (dark) R.style.NeoThemeAccentTealNeutralDark else R.style.NeoThemeAccentTealNeutral
+                PaletteStyle.Expressive.ordinal -> if (dark) R.style.NeoThemeAccentTealExpressiveDark else R.style.NeoThemeAccentTealExpressive
+                else -> if (dark) R.style.NeoThemeAccentTealDark else R.style.NeoThemeAccentTeal
+            }
+            0xFFEE9955L -> when (style) {
+                PaletteStyle.Neutral.ordinal -> if (dark) R.style.NeoThemeAccentOrangeNeutralDark else R.style.NeoThemeAccentOrangeNeutral
+                PaletteStyle.Expressive.ordinal -> if (dark) R.style.NeoThemeAccentOrangeExpressiveDark else R.style.NeoThemeAccentOrangeExpressive
+                else -> if (dark) R.style.NeoThemeAccentOrangeDark else R.style.NeoThemeAccentOrange
+            }
+            0xFFCCAABBL -> when (style) {
+                PaletteStyle.Neutral.ordinal -> if (dark) R.style.NeoThemeAccentPinkNeutralDark else R.style.NeoThemeAccentPinkNeutral
+                PaletteStyle.Expressive.ordinal -> if (dark) R.style.NeoThemeAccentPinkExpressiveDark else R.style.NeoThemeAccentPinkExpressive
+                else -> if (dark) R.style.NeoThemeAccentPinkDark else R.style.NeoThemeAccentPink
+            }
+            0xFFCC3344L -> when (style) {
+                PaletteStyle.Neutral.ordinal -> if (dark) R.style.NeoThemeAccentRedNeutralDark else R.style.NeoThemeAccentRedNeutral
+                PaletteStyle.Expressive.ordinal -> if (dark) R.style.NeoThemeAccentRedExpressiveDark else R.style.NeoThemeAccentRedExpressive
+                else -> if (dark) R.style.NeoThemeAccentRedDark else R.style.NeoThemeAccentRed
+            }
+            else -> null
         }
     }
 
