@@ -444,6 +444,7 @@ class NeoPrefs private constructor(val context: Context) {
         },
     )
 
+    // TODO support the profile backgrounds blur option?
     val desktopFolderBackgroundColor = ColorIntPref(
         titleId = R.string.folder_background,
         dataStore = dataStore,
@@ -627,6 +628,7 @@ class NeoPrefs private constructor(val context: Context) {
         pokeChange()
     }
 
+    // TODO support the profile backgrounds blur option?
     val dockBackgroundColor = ColorIntPref(
         dataStore = dataStore,
         key = PrefKey.DOCK_BG_COLOR,
