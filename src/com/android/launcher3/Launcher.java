@@ -485,6 +485,7 @@ public class Launcher extends StatefulActivity<LauncherState>
         SystemDragController.INSTANCE.get(this).setLauncher(this);
 
         boolean internalStateHandled = ACTIVITY_TRACKER.handleCreate(this);
+        ItemInstallQueue.INSTANCE.get(this).setIconUISurface(this);
         if (internalStateHandled) {
             if (savedInstanceState != null) {
                 // InternalStateHandler has already set the appropriate state.
@@ -1743,6 +1744,7 @@ public class Launcher extends StatefulActivity<LauncherState>
     public void onDestroy() {
         super.onDestroy();
         ACTIVITY_TRACKER.onContextDestroyed(this);
+        ItemInstallQueue.INSTANCE.get(this).setIconUISurface(null);
 
         SettingsCache.INSTANCE.get(this).unregister(TOUCHPAD_NATURAL_SCROLLING,
                 mNaturalScrollingChangedListener);
