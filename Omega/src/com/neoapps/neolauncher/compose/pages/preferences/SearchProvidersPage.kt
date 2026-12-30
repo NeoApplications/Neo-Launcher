@@ -17,8 +17,6 @@
  */
 package com.neoapps.neolauncher.compose.pages.preferences
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -45,25 +43,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.android.launcher3.R
 import com.neoapps.neolauncher.compose.components.BaseDialog
-import com.neoapps.neolauncher.compose.components.ListItemWithIcon
 import com.neoapps.neolauncher.compose.components.ViewWithActionBar
 import com.neoapps.neolauncher.compose.components.move
 import com.neoapps.neolauncher.compose.icons.Phosphor
-import com.neoapps.neolauncher.compose.icons.phosphor.ArrowsDownUp
 import com.neoapps.neolauncher.compose.icons.phosphor.Plus
 import com.neoapps.neolauncher.data.SearchProviderRepository
 import com.neoapps.neolauncher.preferences.NeoPrefs
+import com.neoapps.neolauncher.search.ui.SearchProviderItem
 import com.neoapps.neolauncher.theme.GroupItemShape
 import kotlinx.coroutines.launch
 import org.koin.java.KoinJavaComponent.getKoin
-import sh.calvin.reorderable.ReorderableItem
-import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @Composable
 fun SearchProvidersPage() {
@@ -87,11 +81,9 @@ fun SearchProvidersPage() {
         searchProviders.setAll(enabledKeys)
     }
 
-    val reorderableListState = rememberReorderableLazyListState(lazyListState) { from, to ->
+    val moveProvider = { from: Int, to: Int ->
         val newList = enabledItems.toMutableList()
-        val fromIndex = enabledItems.indexOfFirst { it.id == from.key }
-        val toIndex = enabledItems.indexOfFirst { it.id == to.key }
-        newList.move(fromIndex, toIndex)
+        newList.move(from, to)
         searchProviderRepository.updateProvidersOrder(newList)
     }
 
@@ -141,52 +133,29 @@ fun SearchProvidersPage() {
                 )
             }
             itemsIndexed(enabledItems, key = { _, it -> it.id }) { subIndex, item ->
-                ReorderableItem(
-                    reorderableListState,
-                    key = item.id,
+                SearchProviderItem(
                     modifier = Modifier.animateItem(),
-                ) { isDragging ->
-                    val elevation by animateDpAsState(
-                        if (isDragging) 16.dp else 0.dp,
-                        label = "elevation",
-                    )
-                    val bgColor by animateColorAsState(
-                        if (isDragging) MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        label = "bgColor",
-                    )
-
-                    ListItemWithIcon(
-                        modifier = Modifier
-                            .shadow(elevation),
-                        onClick = {
-                            searchProviderRepository.disableProvider(item)
-                        },
-                        onLongClick = {
-                            selectedProvider = item.id
-                            openDialog.value = true
-                        },
-                        shape = GroupItemShape(subIndex, lastIndexEnabled),
-                        containerColor = bgColor,
-                        title = item.name,
-                        startIcon = {
-                            AsyncImage(
-                                model = item.displayIconId,
-                                contentDescription = item.name,
-                                modifier = Modifier.size(30.dp)
-                            )
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = Phosphor.ArrowsDownUp,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .draggableHandle(),
-                            )
-                        },
-                    )
-                }
+                    onClick = {
+                        searchProviderRepository.disableProvider(item)
+                    },
+                    onLongClick = {
+                        selectedProvider = item.id
+                        openDialog.value = true
+                    },
+                    shape = GroupItemShape(subIndex, lastIndexEnabled),
+                    title = item.name,
+                    startIcon = {
+                        AsyncImage(
+                            model = item.displayIconId,
+                            contentDescription = item.name,
+                            modifier = Modifier.size(30.dp)
+                        )
+                    },
+                    canMoveUp = subIndex > 0,
+                    canMoveDown = subIndex < lastIndexEnabled,
+                    onMoveUp = { moveProvider(subIndex, subIndex - 1) },
+                    onMoveDown = { moveProvider(subIndex, subIndex + 1) },
+                )
             }
 
             stickyHeader {
@@ -201,7 +170,7 @@ fun SearchProvidersPage() {
                 )
             }
             itemsIndexed(disabledItems, key = { _, it -> it.id }) { subIndex, item ->
-                ListItemWithIcon(
+                SearchProviderItem(
                     modifier = Modifier
                         .animateItem(),
                     shape = GroupItemShape(subIndex, lastIndexDisabled),
@@ -220,10 +189,10 @@ fun SearchProvidersPage() {
                             modifier = Modifier.size(30.dp)
                         )
                     },
-                    icon = {
+                    trailingIcon = {
                         Icon(
                             imageVector = Phosphor.Plus,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.tap_to_enable),
                             modifier = Modifier.size(24.dp),
                         )
                     },
