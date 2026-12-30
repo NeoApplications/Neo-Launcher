@@ -155,7 +155,10 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
     override fun onApplyThemeResource(theme: Resources.Theme, resid: Int, first: Boolean) {
         super.onApplyThemeResource(theme, resid, first)
         val neoTheme = NeoPrefs.getInstance().profileNeoTheme.getValue()
-        if (neoTheme.dynamicColor) return
+        if (neoTheme.dynamicColor) {
+            theme.applyStyle(dynamicBaseThemeRes(), true)
+            return
+        }
         theme.applyStyle(baseThemeRes(), true)
         accentStyleRes(neoTheme)?.let { theme.applyStyle(it, true) }
     }
@@ -164,6 +167,12 @@ class NeoLauncher : Launcher(), SavedStateRegistryOwner,
         isBlackTheme -> R.style.NeoTheme_Black
         isDarkTheme  -> R.style.NeoTheme_Dark
         else         -> R.style.NeoTheme_Light
+    }
+
+    private fun dynamicBaseThemeRes(): Int = when {
+        isBlackTheme -> R.style.NeoTheme_Dynamic_Black
+        isDarkTheme  -> R.style.NeoTheme_Dynamic_Dark
+        else         -> R.style.NeoTheme_Dynamic_Light
     }
 
     private fun accentStyleRes(neoTheme: NeoTheme): Int? {

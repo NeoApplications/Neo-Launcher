@@ -153,6 +153,110 @@
         <item name="folderBackgroundColor">@color/folder_background_dark</item>
     </style>
 
+    <style name="NeoTheme.Dynamic.Light" parent="AppTheme">
+        <item name="colorPrimary">@color/neo_dynamic_primary_light</item>
+        <item name="colorOnPrimary">@color/neo_dynamic_on_primary_light</item>
+        <item name="colorPrimaryContainer">@color/neo_dynamic_primary_container_light</item>
+        <item name="colorOnPrimaryContainer">@color/neo_dynamic_on_primary_container_light</item>
+        <item name="colorSecondaryContainer">@color/neo_dynamic_secondary_container_light</item>
+        <item name="colorOnSecondaryContainer">@color/neo_dynamic_on_secondary_container_light</item>
+        <item name="colorSurface">@color/neo_dynamic_surface_light</item>
+        <item name="colorOnSurface">@color/neo_dynamic_on_surface_light</item>
+        <item name="colorSurfaceVariant">@color/neo_dynamic_surface_variant_light</item>
+        <item name="colorOnSurfaceVariant">@color/neo_dynamic_on_surface_variant_light</item>
+        <item name="colorSurfaceContainerLowest">@color/neo_dynamic_surface_container_lowest_light</item>
+        <item name="colorSurfaceContainerLow">@color/neo_dynamic_surface_container_low_light</item>
+        <item name="colorSurfaceContainer">@color/neo_dynamic_surface_container_light</item>
+        <item name="colorSurfaceContainerHigh">@color/neo_dynamic_surface_container_high_light</item>
+        <item name="colorSurfaceContainerHighest">@color/neo_dynamic_surface_container_highest_light</item>
+        <item name="colorSurfaceDim">@color/neo_dynamic_surface_dim_light</item>
+        <item name="colorSurfaceBright">@color/neo_dynamic_surface_bright_light</item>
+        <item name="colorOutline">@color/neo_dynamic_outline_light</item>
+        <item name="colorOutlineVariant">@color/neo_dynamic_outline_variant_light</item>
+        <item name="android:colorBackground">@color/neo_dynamic_background_light</item>
+        <item name="colorOnBackground">@color/neo_dynamic_on_background_light</item>
+        <item name="android:textColorPrimary">?attr/colorOnSurface</item>
+        <item name="android:textColorSecondary">?attr/colorOnSurfaceVariant</item>
+        <item name="allAppsScrimColor">?attr/colorSurfaceContainer</item>
+        <item name="allappsHeaderProtectionColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="allAppsTextColor">?attr/colorOnSurface</item>
+        <item name="allAppsAlternateTextColor">?attr/colorOnSurfaceVariant</item>
+        <item name="popupColorPrimary">?attr/colorSurfaceContainerLow</item>
+        <item name="popupColorSecondary">?attr/colorSurfaceContainer</item>
+        <item name="popupColorTertiary">?attr/colorSurfaceContainerHigh</item>
+        <item name="popupTextColor">?attr/colorOnSurface</item>
+        <item name="popupShadeFirst">?attr/colorSurfaceContainerLow</item>
+        <item name="popupShadeSecond">?attr/colorSurfaceContainer</item>
+        <item name="popupShadeThird">?attr/colorSurfaceContainerHigh</item>
+        <item name="backgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="folderBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="widgetsTheme">@style/NeoWidgetContainerTheme.Light</item>
+        <item name="alertDialogTheme">@style/AlertDialog.Light</item>
+        <item name="bottomSheetDialogTheme">@style/SettingsTheme.BottomSheetDialog.Light</item>
+        <item name="allAppsInterimScrimAlpha">46</item>
+        <item name="widgetPickerSelectedTabTextColor">?attr/colorOnSecondaryContainer</item>
+        <item name="widgetPickerUnselectedTabTextColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="NeoTheme.Dynamic.Dark" parent="AppTheme.Dark">
+        <item name="colorPrimary">@color/neo_dynamic_primary_dark</item>
+        <item name="colorOnPrimary">@color/neo_dynamic_on_primary_dark</item>
+        <item name="colorPrimaryContainer">@color/neo_dynamic_primary_container_dark</item>
+        <item name="colorOnPrimaryContainer">@color/neo_dynamic_on_primary_container_dark</item>
+        <item name="colorSecondaryContainer">@color/neo_dynamic_secondary_container_dark</item>
+        <item name="colorOnSecondaryContainer">@color/neo_dynamic_on_secondary_container_dark</item>
+        <item name="colorSurface">@color/neo_dynamic_surface_dark</item>
+        <item name="colorOnSurface">@color/neo_dynamic_on_surface_dark</item>
+        <item name="colorSurfaceVariant">@color/neo_dynamic_surface_variant_dark</item>
+        <item name="colorOnSurfaceVariant">@color/neo_dynamic_on_surface_variant_dark</item>
+        <item name="colorSurfaceContainerLowest">@color/neo_dynamic_surface_container_lowest_dark</item>
+        <item name="colorSurfaceContainerLow">@color/neo_dynamic_surface_container_low_dark</item>
+        <item name="colorSurfaceContainer">@color/neo_dynamic_surface_container_dark</item>
+        <item name="colorSurfaceContainerHigh">@color/neo_dynamic_surface_container_high_dark</item>
+        <item name="colorSurfaceContainerHighest">@color/neo_dynamic_surface_container_highest_dark</item>
+        <item name="colorSurfaceDim">@color/neo_dynamic_surface_dim_dark</item>
+        <item name="colorSurfaceBright">@color/neo_dynamic_surface_bright_dark</item>
+        <item name="colorOutline">@color/neo_dynamic_outline_dark</item>
+        <item name="colorOutlineVariant">@color/neo_dynamic_outline_variant_dark</item>
+        <item name="android:colorBackground">@color/neo_dynamic_background_dark</item>
+        <item name="colorOnBackground">@color/neo_dynamic_on_background_dark</item>
+        <item name="android:textColorPrimary">?attr/colorOnSurface</item>
+        <item name="android:textColorSecondary">?attr/colorOnSurfaceVariant</item>
+        <item name="allAppsScrimColor">?attr/colorSurfaceContainer</item>
+        <item name="allappsHeaderProtectionColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="allAppsTextColor">?attr/colorOnSurface</item>
+        <item name="allAppsAlternateTextColor">?attr/colorOnSurfaceVariant</item>
+        <item name="popupColorPrimary">?attr/colorSurfaceContainerLow</item>
+        <item name="popupColorSecondary">?attr/colorSurfaceContainer</item>
+        <item name="popupColorTertiary">?attr/colorSurfaceContainerHigh</item>
+        <item name="popupTextColor">?attr/colorOnSurface</item>
+        <item name="popupShadeFirst">?attr/colorSurfaceContainerLow</item>
+        <item name="popupShadeSecond">?attr/colorSurfaceContainer</item>
+        <item name="popupShadeThird">?attr/colorSurfaceContainerHigh</item>
+        <item name="backgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="folderBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="widgetsTheme">@style/NeoWidgetContainerTheme.Dark</item>
+        <item name="alertDialogTheme">@style/AlertDialog.Dark</item>
+        <item name="bottomSheetDialogTheme">@style/SettingsTheme.BottomSheetDialog.Dark</item>
+        <item name="allAppsInterimScrimAlpha">102</item>
+        <item name="widgetPickerSelectedTabTextColor">?attr/colorOnSecondaryContainer</item>
+        <item name="widgetPickerUnselectedTabTextColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="NeoTheme.Dynamic.Black" parent="NeoTheme.Dynamic.Dark">
+        <item name="colorSurface">@android:color/black</item>
+        <item name="colorSurfaceContainerLowest">@android:color/black</item>
+        <item name="colorSurfaceContainerLow">@android:color/black</item>
+        <item name="colorSurfaceDim">@android:color/black</item>
+        <item name="allAppsScrimColor">@android:color/black</item>
+        <item name="allappsHeaderProtectionColor">@android:color/black</item>
+        <item name="popupColorPrimary">@android:color/black</item>
+        <item name="backgroundColor">@android:color/black</item>
+        <item name="folderBackgroundColor">@android:color/black</item>
+        <item name="widgetsTheme">@style/NeoWidgetContainerTheme.Black</item>
+        <item name="alertDialogTheme">@style/AlertDialog.Black</item>
+    </style>
+
     <style name="SettingsTheme.Light" parent="Theme.Material3.Light.NoActionBar">
         <item name="alertDialogTheme">@style/AlertDialog.Light</item>
         <item name="widgetsTheme">@style/NeoWidgetContainerTheme.Light</item>
