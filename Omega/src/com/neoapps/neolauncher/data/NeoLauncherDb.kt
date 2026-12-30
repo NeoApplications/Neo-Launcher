@@ -32,6 +32,7 @@ import com.neoapps.neolauncher.data.models.IconOverride
 import com.neoapps.neolauncher.data.models.PeopleInfo
 import com.neoapps.neolauncher.data.models.SearchProvider
 import com.neoapps.neolauncher.data.models.SearchProvider.Companion.addedProvidersV6
+import com.neoapps.neolauncher.data.models.SearchProvider.Companion.addedProvidersV9
 import com.neoapps.neolauncher.data.models.SearchProvider.Companion.defaultProviders
 import com.neoapps.neolauncher.data.models.SearchProvider.Companion.offlineSearchProvider
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -49,7 +50,7 @@ import org.koin.java.KoinJavaComponent.getKoin
         GestureItemInfo::class,
         SearchProvider::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(
@@ -74,6 +75,11 @@ import org.koin.java.KoinJavaComponent.getKoin
         AutoMigration(
             from = 7,
             to = 8,
+        ),
+        AutoMigration(
+            from = 8,
+            to = 9,
+            spec = NeoLauncherDb.Companion.MigrationSpec8to9::class
         ),
     ]
 )
@@ -123,10 +129,18 @@ abstract class NeoLauncherDb : RoomDatabase() {
             }
         }
 
+        class MigrationSpec8to9 : AutoMigrationSpec {
+            override fun onPostMigrate(db: SupportSQLiteDatabase) {
+                super.onPostMigrate(db)
+                onPostMigrate(8, 9)
+            }
+        }
+
         @OptIn(DelicateCoroutinesApi::class)
         fun onPostMigrate(from: Int, to: Int) {
             val preRepos = mutableListOf<SearchProvider>()
             if (from == 5) preRepos.addAll(addedProvidersV6)
+            if (from == 8) preRepos.addAll(addedProvidersV9)
             GlobalScope.launch(Dispatchers.IO) {
                 preRepos.forEach {
                     getKoin().get<SearchProviderRepository>().insert(it)

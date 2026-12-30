@@ -274,15 +274,78 @@ data class SearchProvider(
             suggestionUrl = null,
         )
 
+        private val MOJEEK = defaultProvider(
+            name = "Mojeek",
+            iconId = R.drawable.ic_mojeek,
+            searchUrl = "https://www.mojeek.com/search?q=%s",
+            suggestionUrl = null,
+        )
+
+        private val KAGI = defaultProvider(
+            name = "Kagi",
+            iconId = R.drawable.ic_kagi,
+            searchUrl = "https://kagi.com/search?q=%s",
+            suggestionUrl = "https://kagi.com/api/autosuggest?q=%s",
+        )
+
+        private val MARGINALIA = defaultProvider(
+            name = "Marginalia",
+            iconId = R.drawable.ic_search,
+            searchUrl = "https://search.marginalia.nu/search?query=%s",
+            suggestionUrl = null,
+        )
+
+        private val SCIRA = defaultProvider(
+            name = "Scira",
+            iconId = R.drawable.ic_scira,
+            searchUrl = "https://scira.ai/?q=%s",
+            suggestionUrl = null,
+        )
+
+        private val XPRIVO = defaultProvider(
+            name = "xPrivo",
+            iconId = R.drawable.ic_xprivo_search,
+            searchUrl = "https://www.xprivo.com/search/?q=%s",
+            suggestionUrl = null,
+        )
+
+        private val OPENALTERNATIVE = defaultProvider(
+            name = "OpenAlternative",
+            iconId = R.drawable.ic_openalternative,
+            searchUrl = "https://openalternative.co/?q=%s",
+            suggestionUrl = null,
+        )
+
+        private val TOGETHER_AI = defaultProvider(
+            name = "together.ai",
+            iconId = R.drawable.ic_togetherai_chat,
+            searchUrl = "https://chat.together.ai/?q=%s",
+            suggestionUrl = null,
+        )
+
+        private val SEZNAM = defaultProvider(
+            name = "Seznam.cz",
+            iconId = R.drawable.ic_seznam,
+            searchUrl = "https://search.seznam.cz/?q=%s",
+            suggestionUrl = null,
+        )
+
         val defaultProviders = listOf(
             ALTERNATIVE_TO, BAIDU, BING, BRAVE, DUCKDUCKGO,
             ECOSIA, GOOGLE, METAGER_ORG, METAGER_DE, METAGER_ES,
             OPENVERSE, PERPLEXITY, QWANT, REDDIT, SEARX_INFO,
             STARTPAGE, SWISSCOWS, WOLFRAM_ALPHA, YAHOO, YANDEX, YOU,
+            MOJEEK, KAGI, MARGINALIA, SCIRA, XPRIVO, OPENALTERNATIVE,
+            TOGETHER_AI, SEZNAM,
         )
 
         val addedProvidersV6 = listOf(
             ALTERNATIVE_TO, OPENVERSE, REDDIT, SWISSCOWS
+        )
+
+        val addedProvidersV9 = listOf(
+            MOJEEK, KAGI, MARGINALIA, SCIRA, XPRIVO, OPENALTERNATIVE,
+            TOGETHER_AI, SEZNAM,
         )
     }
 }
