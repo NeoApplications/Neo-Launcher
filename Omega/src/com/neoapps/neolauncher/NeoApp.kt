@@ -18,7 +18,6 @@
 package com.neoapps.neolauncher
 
 import android.app.Activity
-import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -28,6 +27,7 @@ import android.provider.Settings
 import android.util.Log
 import androidx.work.Configuration as WorkConfiguration
 import com.android.launcher3.InvariantDeviceProfile
+import com.android.launcher3.LauncherApplication
 import com.android.launcher3.Utilities
 import com.neoapps.neolauncher.data.reposModule
 import com.neoapps.neolauncher.flowerpot.Flowerpot
@@ -41,7 +41,7 @@ import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.GlobalContext.startKoin
 import java.io.File
 
-class NeoApp : Application(), WorkConfiguration.Provider {
+class NeoApp : LauncherApplication(), WorkConfiguration.Provider {
     val activityHandler = ActivityHandler()
     var accessibilityService: OmegaAccessibilityService? = null
 

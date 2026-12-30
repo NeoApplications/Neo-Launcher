@@ -16,21 +16,21 @@
 package com.android.launcher3;
 
 import android.app.Application;
-
 import com.android.launcher3.dagger.DaggerLauncherAppComponent;
 import com.android.launcher3.dagger.LauncherAppComponent;
 import com.android.launcher3.dagger.LauncherBaseAppComponent;
+import com.android.launcher3.dagger.LauncherComponentProvider;
 
 /**
  * Main application class for Launcher
  */
-public class LauncherApplication extends Application {
+public class LauncherApplication extends Application {// implements AppFunctionConfiguration.Provider {
 
     private volatile LauncherBaseAppComponent mAppComponent;
     @Override
     public void onCreate() {
         super.onCreate();
-        MainProcessInitializer.initialize(this);
+        LauncherComponentProvider.get(this).getMainProcessInitializer().init(this);
     }
 
     public LauncherAppComponent getAppComponent() {
@@ -60,8 +60,8 @@ public class LauncherApplication extends Application {
         mAppComponent = componentBuilder
                 .appContext(this)
                 .setSafeModeEnabled(false)
-                //.setSafeModeEnabled(TraceHelper.allowIpcs(
-                //       "isSafeMode", () -> getPackageManager().isSafeMode()))
+//                .setSafeModeEnabled(TraceHelper.allowIpcs(
+//                        "isSafeMode", () -> getPackageManager().isSafeMode()))
                 .build();
     }
 }
