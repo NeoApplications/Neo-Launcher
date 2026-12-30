@@ -1,0 +1,11 @@
+Rebase: on AOSP/Launcher3 A16
+Add: Full support for dynamic theming
+Add: Search Providers: Kagi, Mojeek, OpenAlternative, Scira, Seznam, Together.ai and xPrivo
+Add: Custom search providers
+Add: Support for multiple active search providers
+Add: WidgetPicker from A17
+Fix: Popup items layout on apps/folders (aligned with desktop)
+Fix: Drawing cover-mode folders in Dock
+Update: Revamp Tabs and Drawer folders
+Update: Revamp all layouts
+And far far more in 3 years worth of commits…
