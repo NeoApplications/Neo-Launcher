@@ -132,8 +132,14 @@ public class ItemInstallQueue {
         ensureQueueLoaded();
         if (mItems.isEmpty()) return;
 
+        List<SerializedItemItem> itemsToFlush;
+        synchronized (mItems) {
+            itemsToFlush = new ArrayList<>(mItems);
+            mItems.clear();
+        }
+
         List<Supplier<ItemInfo>> itemSuppliers = new ArrayList<>();
-        mItems.forEach(it -> itemSuppliers.add(() -> mPendingItemParser.decode(it)));
+        itemsToFlush.forEach(it -> itemSuppliers.add(() -> mPendingItemParser.decode(it)));
         MAIN_EXECUTOR.execute(() -> {
             ActivityContext uiSurface = mIconUISurface.get();
             // Launcher not loaded
@@ -148,7 +154,6 @@ public class ItemInstallQueue {
             AbstractFloatingView.closeOpenViews(uiSurface, true, TYPE_SNACKBAR);
 
             MODEL_EXECUTOR.execute(() -> {
-                mItems.clear();
                 mStorage.getFile(mContext).delete();
                 mModelProvider.get().enqueueModelUpdateTask(
                         new AddWorkspaceItemsTask(itemSuppliers, mSpaceFinderProvider.get()));

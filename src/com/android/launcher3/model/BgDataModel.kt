@@ -25,7 +25,6 @@ import android.util.Log
 import android.util.SparseArray
 import androidx.annotation.AnyThread
 import com.android.launcher3.BuildConfig
-import com.android.launcher3.Flags
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_APP_PAIR
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_DEEP_SHORTCUT
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_FOLDER
@@ -227,11 +226,10 @@ constructor(
     /** Reloads the [stringCache] */
     fun updateStringCache(context: Context) {
         stringCache = StringCache.fromContext(context)
-        if (Flags.modelRepository()) repo.get().dispatchStringCacheChange(stringCache)
     }
 
     fun notifyWidgetsUpdate(allWidgets: List<WidgetsListBaseEntry>) {
-        if (Flags.modelRepository()) repo.get().dispatchWidgetsChange(allWidgets)
+        repo.get().dispatchWidgetsChange(allWidgets)
     }
 
     /**
