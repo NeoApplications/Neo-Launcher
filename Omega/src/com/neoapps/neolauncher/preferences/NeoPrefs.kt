@@ -70,7 +70,6 @@ import com.neoapps.neolauncher.smartspace.provider.NowPlayingProvider
 import com.neoapps.neolauncher.smartspace.weather.GoogleWeatherProvider
 import com.neoapps.neolauncher.theme.NeoTheme
 import com.neoapps.neolauncher.util.Config
-import com.neoapps.neolauncher.util.CustomPreferencesMigration
 import com.neoapps.neolauncher.util.getFeedProviders
 import com.neoapps.neolauncher.util.languageOptions
 import com.neoapps.neolauncher.util.minSDK
@@ -1481,7 +1480,6 @@ class NeoPrefs private constructor(val context: Context) {
                 produceFile = {
                     context.preferencesDataStoreFile("neo_launcher")
                 },
-                migrations = listOf(CustomPreferencesMigration(context).preferencesMigration())
             )
         }
 
