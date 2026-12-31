@@ -17,8 +17,6 @@
  */
 package com.neoapps.neolauncher.compose.pages.preferences
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -41,38 +39,39 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.android.launcher3.R
-import com.neoapps.neolauncher.compose.components.ListItemWithIcon
 import com.neoapps.neolauncher.compose.components.ViewWithActionBar
 import com.neoapps.neolauncher.compose.components.move
 import com.neoapps.neolauncher.compose.icons.Phosphor
-import com.neoapps.neolauncher.compose.icons.phosphor.ArrowsDownUp
 import com.neoapps.neolauncher.compose.icons.phosphor.Plus
+import com.neoapps.neolauncher.dash.compose.EditDashItem
 import com.neoapps.neolauncher.dash.dashProviderOptions
-import com.neoapps.neolauncher.preferences.NeoPrefs
 import com.neoapps.neolauncher.preferences.iconIds
 import com.neoapps.neolauncher.theme.GroupItemShape
-import sh.calvin.reorderable.ReorderableItem
-import sh.calvin.reorderable.rememberReorderableLazyListState
+import com.neoapps.neolauncher.util.prefs
 
 @Composable
 fun EditDashPage() {
-    val dashProvidersItems = NeoPrefs.getInstance().dashProvidersItems
+    val context = LocalContext.current
+    val dashProvidersPref = context.prefs.dashProvidersItems
+    val enabledDashProviders by dashProvidersPref.getState()
     val iconList = iconIds
 
     val allItems = dashProviderOptions
 
-    val (enabled, disabled) = allItems
-        .map { DashItem(it.key, it.value) }
-        .partition {
-            it.key in dashProvidersItems.getValue()
-        }
+    val [enabled, disabled] = remember(enabledDashProviders) {
+        allItems
+            .map { DashItem(it.key, it.value) }
+            .partition {
+                it.key in enabledDashProviders
+            }
+    }
     val enabledMap = enabled.associateBy { it.key }
-
-    val enabledSorted = dashProvidersItems.getValue().mapNotNull { enabledMap[it] }
+    val enabledSorted = enabledDashProviders.mapNotNull { enabledMap[it] }
 
     val enabledItems = remember { enabledSorted.toMutableStateList() }
     val lastIndexEnabled = enabledItems.lastIndex
@@ -80,18 +79,12 @@ fun EditDashPage() {
     val lastIndexDisabled = disabledItems.lastIndex
 
     val lazyListState = rememberLazyListState()
-    val reorderableListState = rememberReorderableLazyListState(lazyListState) { from, to ->
-        val fromIndex = enabledItems.indexOfFirst { it.key == from.key }
-        val toIndex = enabledItems.indexOfFirst { it.key == to.key }
-
-        enabledItems.move(fromIndex, toIndex)
-    }
 
     ViewWithActionBar(
         title = stringResource(id = R.string.edit_dash),
         onBackAction = {
             val enabledKeys = enabledItems.map { it.key }
-            dashProvidersItems.setAll(enabledKeys)
+            dashProvidersPref.setAll(enabledKeys)
         }
     ) { paddingValues ->
         LazyColumn(
@@ -114,50 +107,28 @@ fun EditDashPage() {
                 )
             }
             itemsIndexed(enabledItems, key = { _, it -> it.key }) { subIndex, item ->
-                ReorderableItem(
-                    reorderableListState,
-                    key = item.key,
+                EditDashItem(
                     modifier = Modifier.animateItem(),
-                ) { isDragging ->
-                    val elevation by animateDpAsState(
-                        if (isDragging) 16.dp else 0.dp,
-                        label = "elevation",
-                    )
-                    val bgColor by animateColorAsState(
-                        if (isDragging) MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        label = "bgColor",
-                    )
-
-                    ListItemWithIcon(
-                        elevation = elevation,
-                        shape = GroupItemShape(subIndex, lastIndexEnabled),
-                        onClick = {
-                            enabledItems.remove(item)
-                            disabledItems.add(0, item)
-                        },
-                        containerColor = bgColor,
-                        title = stringResource(id = item.titleResId),
-                        startIcon = {
-                            Icon(
-                                painter = painterResource(
-                                    id = iconList[item.key] ?: R.drawable.ic_edit_dash
-                                ),
-                                contentDescription = null,
-                                modifier = Modifier.size(30.dp)
-                            )
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = Phosphor.ArrowsDownUp,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .draggableHandle(),
-                            )
-                        },
-                    )
-                }
+                    shape = GroupItemShape(subIndex, lastIndexEnabled),
+                    onClick = {
+                        enabledItems.remove(item)
+                        disabledItems.add(0, item)
+                    },
+                    title = stringResource(id = item.titleResId),
+                    startIcon = {
+                        Icon(
+                            painter = painterResource(
+                                id = iconList[item.key] ?: R.drawable.ic_edit_dash
+                            ),
+                            contentDescription = null,
+                            modifier = Modifier.size(30.dp)
+                        )
+                    },
+                    canMoveUp = subIndex > 0,
+                    canMoveDown = subIndex < lastIndexEnabled,
+                    onMoveUp = { enabledItems.move(subIndex, subIndex - 1) },
+                    onMoveDown = { enabledItems.move(subIndex, subIndex + 1) },
+                )
             }
 
             stickyHeader {
@@ -172,7 +143,7 @@ fun EditDashPage() {
                 )
             }
             itemsIndexed(disabledItems, key = { _, it -> it.key }) { subIndex, item ->
-                ListItemWithIcon(
+                EditDashItem(
                     modifier = Modifier
                         .animateItem(),
                     shape = GroupItemShape(subIndex, lastIndexDisabled),
@@ -190,7 +161,7 @@ fun EditDashPage() {
                             modifier = Modifier.size(30.dp)
                         )
                     },
-                    icon = {
+                    trailingIcon = {
                         Icon(
                             imageVector = Phosphor.Plus,
                             contentDescription = null,
@@ -209,7 +180,7 @@ fun EditDashPage() {
     DisposableEffect(key1 = null) {
         onDispose {
             val enabledKeys = enabledItems.map { it.key }
-            dashProvidersItems.setAll(enabledKeys)
+            dashProvidersPref.setAll(enabledKeys)
         }
     }
 }
