@@ -97,6 +97,7 @@ abstract class NeoLauncherDb : RoomDatabase() {
         @OptIn(DelicateCoroutinesApi::class)
         val INSTANCE = MainThreadInitializedObject { context ->
             Room.databaseBuilder(context, NeoLauncherDb::class.java, "NeoLauncher.db")
+                .fallbackToDestructiveMigration(true)
                 .build()
                 .apply {
                     GlobalScope.launch(Dispatchers.IO) {
