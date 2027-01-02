@@ -33,7 +33,6 @@ import android.content.pm.LauncherApps.PinItemRequest;
 import android.content.pm.ShortcutInfo;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
-import android.os.Process;
 
 import com.android.launcher3.Launcher;
 import com.android.launcher3.LauncherAppState;
@@ -87,10 +86,11 @@ public class PinShortcutRequestActivityInfo extends ShortcutConfigActivityInfo {
 
     @Override
     public Drawable getFullResIcon(BaseIconCache cache) {
+        int density = LauncherAppState.getIDP(mContext).fillResIconDpi;
         Drawable d = mContext.getSystemService(LauncherApps.class)
-                .getShortcutIconDrawable(mInfo, LauncherAppState.getIDP(mContext).fillResIconDpi);
+                .getShortcutIconDrawable(mInfo, density);
         if (d == null) {
-            d = cache.getDefaultIcon(Process.myUserHandle()).newIcon(mContext);
+            d = cache.getIconProvider().getFullResDefaultActivityIcon(density);
         }
         return d;
     }

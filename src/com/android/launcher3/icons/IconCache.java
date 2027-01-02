@@ -349,7 +349,7 @@ public class IconCache extends BaseIconCache {
         if (bitmapInfo.isLowRes()) {
             bitmapInfo = getDefaultIcon(user);
         }
-        if (isDefaultIcon(bitmapInfo, user)) return;
+        if (isDefaultIcon(bitmapInfo, user) && !info.bitmap.isLowRes()) return;
         info.bitmap = bitmapInfo.withBadgeInfo(getShortcutInfoBadge(si.getShortcutInfo()));
     }
 
