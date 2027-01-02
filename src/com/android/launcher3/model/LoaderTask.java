@@ -16,7 +16,6 @@
 
 package com.android.launcher3.model;
 
-import static com.android.internal.org.bouncycastle.asn1.x500.style.RFC4519Style.name;
 import static com.android.launcher3.Flags.enableLauncherBrMetricsFixed;
 import static com.android.launcher3.LauncherPrefs.IS_FIRST_LOAD_AFTER_RESTORE;
 import static com.android.launcher3.icons.CacheableShortcutInfo.convertShortcutsToCacheableShortcuts;
@@ -433,7 +432,7 @@ public class LoaderTask implements Runnable {
 
     public synchronized void stopLocked(String callerName) {
         mStopped = true;
-        FileLog.w(TAG, "stopLocked: Loader [" + name + "] stopping be caller: " + callerName);
+        FileLog.w(TAG, "stopLocked: Loader stopping by caller: " + callerName);
         this.notify();
     }
 
