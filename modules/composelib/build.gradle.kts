@@ -36,6 +36,16 @@ extensions.configure<LibraryExtension> {
             res.directories.addAll(listOf("res"))
         }
     }
+    buildTypes {
+        debug {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debug")
+        }
+        register("neo") {
+        }
+        release {
+        }
+    }
 }
 
 dependencies {

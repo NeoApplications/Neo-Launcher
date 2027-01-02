@@ -75,5 +75,50 @@
 
     <color name="search_widget_background">#E6FFFFFF</color>
     <color name="search_widget_foreground">#DE000000</color>
+
+    <!-- Light -->
+    <color name="neo_dynamic_primary_light">#FF00668B</color>
+    <color name="neo_dynamic_on_primary_light">#FFFFFFFF</color>
+    <color name="neo_dynamic_primary_container_light">#FFB5CAD7</color>
+    <color name="neo_dynamic_on_primary_container_light">#DE000000</color>
+    <color name="neo_dynamic_secondary_container_light">#FFEEEEEE</color>
+    <color name="neo_dynamic_on_secondary_container_light">#DE000000</color>
+    <color name="neo_dynamic_surface_light">#FFFAFAFA</color>
+    <color name="neo_dynamic_on_surface_light">#DE000000</color>
+    <color name="neo_dynamic_surface_variant_light">#FFEEEEEE</color>
+    <color name="neo_dynamic_on_surface_variant_light">#FF616161</color>
+    <color name="neo_dynamic_surface_container_lowest_light">#FFFFFFFF</color>
+    <color name="neo_dynamic_surface_container_low_light">#FFF5F5F5</color>
+    <color name="neo_dynamic_surface_container_light">#FFF5F5F5</color>
+    <color name="neo_dynamic_surface_container_high_light">#FFEEEEEE</color>
+    <color name="neo_dynamic_surface_container_highest_light">#FFE0E0E0</color>
+    <color name="neo_dynamic_surface_dim_light">#FFF5F5F5</color>
+    <color name="neo_dynamic_surface_bright_light">#FFFAFAFA</color>
+    <color name="neo_dynamic_outline_light">#FF757575</color>
+    <color name="neo_dynamic_outline_variant_light">#FFBDBDBD</color>
+    <color name="neo_dynamic_background_light">#FFFAFAFA</color>
+    <color name="neo_dynamic_on_background_light">#DE000000</color>
+    <!-- Dark -->
+    <color name="neo_dynamic_primary_dark">#FF4BB6E8</color>
+    <color name="neo_dynamic_on_primary_dark">#FF212121</color>
+    <color name="neo_dynamic_primary_container_dark">#FF40484D</color>
+    <color name="neo_dynamic_on_primary_container_dark">#FFFFFFFF</color>
+    <color name="neo_dynamic_secondary_container_dark">#FF616161</color>
+    <color name="neo_dynamic_on_secondary_container_dark">#FFFFFFFF</color>
+    <color name="neo_dynamic_surface_dark">#FF212121</color>
+    <color name="neo_dynamic_on_surface_dark">#FFFFFFFF</color>
+    <color name="neo_dynamic_surface_variant_dark">#FF616161</color>
+    <color name="neo_dynamic_on_surface_variant_dark">#FFE0E0E0</color>
+    <color name="neo_dynamic_surface_container_lowest_dark">#FF000000</color>
+    <color name="neo_dynamic_surface_container_low_dark">#FF212121</color>
+    <color name="neo_dynamic_surface_container_dark">#FF424242</color>
+    <color name="neo_dynamic_surface_container_high_dark">#FF616161</color>
+    <color name="neo_dynamic_surface_container_highest_dark">#FF757575</color>
+    <color name="neo_dynamic_surface_dim_dark">#FF212121</color>
+    <color name="neo_dynamic_surface_bright_dark">#FF424242</color>
+    <color name="neo_dynamic_outline_dark">#FF9E9E9E</color>
+    <color name="neo_dynamic_outline_variant_dark">#FF616161</color>
+    <color name="neo_dynamic_background_dark">#FF212121</color>
+    <color name="neo_dynamic_on_background_dark">#FFFFFFFF</color>
 </resources>
 

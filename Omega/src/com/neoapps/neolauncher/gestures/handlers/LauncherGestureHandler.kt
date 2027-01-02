@@ -33,7 +33,6 @@ import androidx.core.content.ContextCompat
 import com.android.launcher3.LauncherState
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
-import com.android.launcher3.anim.AnimatorListeners
 import com.android.launcher3.util.ComponentKey
 import com.android.launcher3.widget.picker.WidgetsFullSheet
 import com.neoapps.neolauncher.dash.DashSheet
@@ -47,8 +46,7 @@ import org.json.JSONObject
 
 @Keep
 open class OpenDrawerGestureHandler(context: Context, config: JSONObject?) :
-    GestureHandler(context, config),
-    VerticalSwipeGestureHandler, StateChangeGestureHandler {
+    GestureHandler(context, config) {
 
     override val displayName: String = context.getString(R.string.action_open_drawer)
     override val displayNameRes: Int = R.string.action_open_drawer
@@ -62,15 +60,7 @@ open class OpenDrawerGestureHandler(context: Context, config: JSONObject?) :
     override val requiresForeground = false
 
     override fun onGestureTrigger(controller: GestureController, view: View?) {
-        controller.launcher.stateManager.goToState(LauncherState.ALL_APPS)
-    }
-
-    open fun getOnCompleteRunnable(controller: GestureController): Runnable? {
-        return Runnable { }
-    }
-
-    override fun getTargetState(): LauncherState {
-        return LauncherState.ALL_APPS
+        context.launcher.toggleAllApps(false)
     }
 }
 
@@ -136,6 +126,7 @@ class OpenOverviewGestureHandler(context: Context, config: JSONObject?) :
         controller.launcher.stateManager.goToState(LauncherState.EDIT_MODE)
     }
 }
+
 @Keep
 class StartAppGestureHandler(context: Context, config: JSONObject?) :
     GestureHandler(context, config) {
@@ -165,7 +156,7 @@ class StartAppGestureHandler(context: Context, config: JSONObject?) :
                 context.getIcon()
             }
 
-            else -> context.getIcon()
+            else           -> context.getIcon()
         }
 
     private val displayNameWithoutTarget: String = context.getString(R.string.action_open_app)
@@ -202,7 +193,7 @@ class StartAppGestureHandler(context: Context, config: JSONObject?) :
         config.put("appName", appName)
         config.put("type", type)
         when (type) {
-            "app" -> {
+            "app"      -> {
                 config.put("target", target.toString())
             }
 
@@ -224,7 +215,7 @@ class StartAppGestureHandler(context: Context, config: JSONObject?) :
             appName = data.getStringExtra("appName")
             type = data.getStringExtra("type")
             when (type) {
-                "app" ->
+                "app"      ->
                     target = Utilities
                         .makeComponentKey(context, data.getStringExtra("target") ?: "")
 
@@ -256,7 +247,7 @@ class StartAppGestureHandler(context: Context, config: JSONObject?) :
         }
 
         when (type) {
-            "app" -> {
+            "app"      -> {
                 target?.let {
                     try {
                         context.getSystemService(LauncherApps::class.java)
@@ -336,15 +327,7 @@ class StartGlobalSearchGestureHandler(context: Context, config: JSONObject?) :
     override val requiresForeground = false
 
     override fun onGestureTrigger(controller: GestureController, view: View?) {
-        context.launcher.stateManager.goToState(
-            LauncherState.ALL_APPS,
-            true,
-            AnimatorListeners.forEndCallback(Runnable {
-                context.launcher.appsView.searchUiManager.initializeSearch(
-                    context.launcher.appsView
-                )
-            })
-        )
+        context.launcher.toggleAllApps(true)
     }
 }
 

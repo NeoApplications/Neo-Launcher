@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~  This file is part of Omega Launcher
+  ~  Copyright (c) 2021   Saul Henriquez
+  ~
+  ~  This program is free software: you can redistribute it and/or modify
+  ~  it under the terms of the GNU General Public License as
+  ~  published by the Free Software Foundation, either version 3 of the
+  ~  License, or (at your option) any later version.
+  ~
+  ~  This program is distributed in the hope that it will be useful,
+  ~  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~  GNU General Public License for more details.
+  ~
+  ~  You should have received a copy of the GNU General Public License
+  ~  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<resources>
+    <!-- LIGHT -->
+    <color name="neo_dynamic_primary_light">@android:color/system_accent1_600</color>
+    <color name="neo_dynamic_on_primary_light">@android:color/system_accent1_0</color>
+    <color name="neo_dynamic_primary_container_light">@android:color/system_accent1_100</color>
+    <color name="neo_dynamic_on_primary_container_light">@android:color/system_accent1_900</color>
+    <color name="neo_dynamic_secondary_container_light">@android:color/system_accent2_100</color>
+    <color name="neo_dynamic_on_secondary_container_light">@android:color/system_accent2_900</color>
+    <color name="neo_dynamic_surface_light">@android:color/system_neutral1_50</color>
+    <color name="neo_dynamic_on_surface_light">@android:color/system_neutral1_900</color>
+    <color name="neo_dynamic_surface_variant_light">@android:color/system_neutral2_100</color>
+    <color name="neo_dynamic_on_surface_variant_light">@android:color/system_neutral2_700</color>
+    <color name="neo_dynamic_surface_container_lowest_light">@android:color/system_neutral1_0</color>
+    <color name="neo_dynamic_surface_container_low_light">@android:color/system_neutral1_50</color>
+    <color name="neo_dynamic_surface_container_light">@android:color/system_neutral1_100</color>
+    <color name="neo_dynamic_surface_container_high_light">@android:color/system_neutral1_200</color>
+    <color name="neo_dynamic_surface_container_highest_light">@android:color/system_neutral1_300</color>
+    <color name="neo_dynamic_surface_dim_light">@android:color/system_neutral1_300</color>
+    <color name="neo_dynamic_surface_bright_light">@android:color/system_neutral1_50</color>
+    <color name="neo_dynamic_outline_light">@android:color/system_neutral2_500</color>
+    <color name="neo_dynamic_outline_variant_light">@android:color/system_neutral2_300</color>
+    <color name="neo_dynamic_background_light">@android:color/system_neutral1_50</color>
+    <color name="neo_dynamic_on_background_light">@android:color/system_neutral1_900</color>
+    <!-- DARK -->
+    <color name="neo_dynamic_primary_dark">@android:color/system_accent1_300</color>
+    <color name="neo_dynamic_on_primary_dark">@android:color/system_accent1_800</color>
+    <color name="neo_dynamic_primary_container_dark">@android:color/system_accent1_700</color>
+    <color name="neo_dynamic_on_primary_container_dark">@android:color/system_accent1_100</color>
+    <color name="neo_dynamic_secondary_container_dark">@android:color/system_accent2_700</color>
+    <color name="neo_dynamic_on_secondary_container_dark">@android:color/system_accent2_100</color>
+    <color name="neo_dynamic_surface_dark">@android:color/system_neutral1_900</color>
+    <color name="neo_dynamic_on_surface_dark">@android:color/system_neutral1_100</color>
+    <color name="neo_dynamic_surface_variant_dark">@android:color/system_neutral2_700</color>
+    <color name="neo_dynamic_on_surface_variant_dark">@android:color/system_neutral2_300</color>
+    <color name="neo_dynamic_surface_container_lowest_dark">@android:color/system_neutral1_1000</color>
+    <color name="neo_dynamic_surface_container_low_dark">@android:color/system_neutral1_900</color>
+    <color name="neo_dynamic_surface_container_dark">@android:color/system_neutral1_800</color>
+    <color name="neo_dynamic_surface_container_high_dark">@android:color/system_neutral1_700</color>
+    <color name="neo_dynamic_surface_container_highest_dark">@android:color/system_neutral1_600</color>
+    <color name="neo_dynamic_surface_dim_dark">@android:color/system_neutral1_900</color>
+    <color name="neo_dynamic_surface_bright_dark">@android:color/system_neutral1_800</color>
+    <color name="neo_dynamic_outline_dark">@android:color/system_neutral2_400</color>
+    <color name="neo_dynamic_outline_variant_dark">@android:color/system_neutral2_600</color>
+    <color name="neo_dynamic_background_dark">@android:color/system_neutral1_900</color>
+    <color name="neo_dynamic_on_background_dark">@android:color/system_neutral1_100</color>
+</resources>

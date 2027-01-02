@@ -485,6 +485,7 @@ public class Launcher extends StatefulActivity<LauncherState>
         SystemDragController.INSTANCE.get(this).setLauncher(this);
 
         boolean internalStateHandled = ACTIVITY_TRACKER.handleCreate(this);
+        ItemInstallQueue.INSTANCE.get(this).setIconUISurface(this);
         if (internalStateHandled) {
             if (savedInstanceState != null) {
                 // InternalStateHandler has already set the appropriate state.

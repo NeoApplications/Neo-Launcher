@@ -16,13 +16,11 @@
 package com.android.launcher3
 
 import android.content.Context
-import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.os.UserHandle
 import android.util.Log
 import androidx.annotation.GuardedBy
 import androidx.annotation.VisibleForTesting
-import com.android.launcher3.celllayout.CellPosMapper
 import com.android.launcher3.dagger.ApplicationContext
 import com.android.launcher3.dagger.LauncherAppSingleton
 import com.android.launcher3.icons.IconCache
@@ -40,13 +38,9 @@ import com.android.launcher3.model.ModelDbController
 import com.android.launcher3.model.ModelInitializer
 import com.android.launcher3.model.ModelLauncherCallbacks
 import com.android.launcher3.model.ModelTaskController
-import com.android.launcher3.model.ModelWriter
 import com.android.launcher3.model.ModelWriterFactory
 import com.android.launcher3.model.data.WorkspaceItemInfo
 import com.android.launcher3.model.tasks.CacheDataUpdatedTask
-import com.android.launcher3.model.tasks.UserAvailabilityChangedTask
-import com.android.launcher3.model.tasks.UserLockStateChangedTask
-import com.android.launcher3.pm.UserCache
 import com.android.launcher3.util.DaggerSingletonTracker
 import com.android.launcher3.util.Executors.MODEL_EXECUTOR
 import com.android.launcher3.util.PackageUserKey
@@ -57,7 +51,6 @@ import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.function.Consumer
 import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Provider
@@ -90,7 +83,6 @@ constructor(
 ) : LauncherDumpable {
 
     private val mCallbacksList = ArrayList<BgDataModel.Callbacks>(1)
-    private val mPendingTasks = ArrayList<ModelUpdateTask>()
 
     private val mLock = Any()
 
@@ -120,13 +112,6 @@ constructor(
     private val mDataValidationCheck = Runnable {
         if (mModelLoaded) {
             modelDelegate.validateData()
-//            if (!mBgAllAppsList.matchesLauncherApps(
-//                    context,
-//                    UserCache.INSTANCE[context].userProfiles
-//                )
-//            ) {
-//                forceReload()
-//            }
         }
     }
 
@@ -364,12 +349,9 @@ constructor(
             return
         }
         MODEL_EXECUTOR.execute {
-            synchronized(mLock) {
-                if (!mModelLoaded) {
-                    // Loader has not yet run.
-                    mPendingTasks.add(task)
-                    return@execute
-                }
+            if (!isModelLoaded()) {
+                // Loader has not yet run.
+                return@execute
             }
             task.execute(taskControllerProvider.get(), mBgDataModel, mBgAllAppsList)
         }

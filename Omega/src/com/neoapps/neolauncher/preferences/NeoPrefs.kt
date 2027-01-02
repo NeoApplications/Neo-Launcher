@@ -70,7 +70,6 @@ import com.neoapps.neolauncher.smartspace.provider.NowPlayingProvider
 import com.neoapps.neolauncher.smartspace.weather.GoogleWeatherProvider
 import com.neoapps.neolauncher.theme.NeoTheme
 import com.neoapps.neolauncher.util.Config
-import com.neoapps.neolauncher.util.CustomPreferencesMigration
 import com.neoapps.neolauncher.util.getFeedProviders
 import com.neoapps.neolauncher.util.languageOptions
 import com.neoapps.neolauncher.util.minSDK
@@ -444,6 +443,7 @@ class NeoPrefs private constructor(val context: Context) {
         },
     )
 
+    // TODO support the profile backgrounds blur option?
     val desktopFolderBackgroundColor = ColorIntPref(
         titleId = R.string.folder_background,
         dataStore = dataStore,
@@ -627,6 +627,7 @@ class NeoPrefs private constructor(val context: Context) {
         pokeChange()
     }
 
+    // TODO support the profile backgrounds blur option?
     val dockBackgroundColor = ColorIntPref(
         dataStore = dataStore,
         key = PrefKey.DOCK_BG_COLOR,
@@ -1479,7 +1480,6 @@ class NeoPrefs private constructor(val context: Context) {
                 produceFile = {
                     context.preferencesDataStoreFile("neo_launcher")
                 },
-                migrations = listOf(CustomPreferencesMigration(context).preferencesMigration())
             )
         }
 

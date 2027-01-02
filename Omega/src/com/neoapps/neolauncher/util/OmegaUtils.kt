@@ -45,6 +45,9 @@ import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.children
@@ -256,19 +259,41 @@ inline fun <T> listWhileNotNull(generator: () -> T?): List<T> = mutableListOf<T>
     }
 }
 
-val isBlackTheme: Boolean = false //TODO add black theme support
-
 fun getAllAppsScrimColor(context: Context): Int {
     val opacity = context.prefs.drawerBackgroundOpacity.getValue()
+    val isBlurEnabled = context.prefs.profileBlurBackgrounds.getValue()
+    val supportsBlurTokens =
+        context.resources.getBoolean(R.bool.config_widgetPickerSupportsBlurTokens)
     val scrimColor = if (context.prefs.drawerCustomBackground.getValue()) {
         context.prefs.drawerBackgroundColor.getColor()
     } else {
-        Themes.getAttrColor(context, R.attr.allAppsScrimColor)
+        Themes.getAttrColor(context, com.google.android.material.R.attr.colorSecondaryContainer)
     }
     val alpha = (opacity * 255).roundToInt()
-    return ColorUtils.setAlphaComponent(scrimColor, alpha)
-}
+    return when {
+        supportsBlurTokens && isBlurEnabled
+             -> {
+            val layerFg = Color(
+                Themes.getAttrColor(
+                    context,
+                    com.google.android.material.R.attr.colorSurfaceContainer
+                )
+            ).copy(alpha = 0.4f)
+            val layerBg = Color(
+                Themes.getAttrColor(
+                    context,
+                    com.google.android.material.R.attr.colorSurfaceBright
+                )
+            ).copy(alpha = 0.1f)
+            layerFg.compositeOver(layerBg).toArgb()
+        }
 
+        supportsBlurTokens && !isBlurEnabled
+             -> ColorUtils.setAlphaComponent(scrimColor, alpha)
+
+        else -> Color.Transparent.toArgb()
+    }
+}
 
 fun openURLinBrowser(context: Context, url: String?) {
     openURLinBrowser(context, url, null, null)
