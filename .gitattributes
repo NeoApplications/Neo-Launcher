@@ -1,0 +1,24 @@
+# Detect auto LF
+* text=auto eol=lf
+
+# LF in all android files
+*.kt text eol=lf
+*.java text eol=lf
+*.xml text eol=lf
+*.gradle text eol=lf
+*.kts text eol=lf
+*.json text eol=lf
+*.properties text eol=lf
+*.sh text eol=lf
+
+# CRLF for windows Only
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.jar binary
+*.keystore binary
+*.jks binary
