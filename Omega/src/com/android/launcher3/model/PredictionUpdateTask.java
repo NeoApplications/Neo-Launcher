@@ -34,6 +34,7 @@ import com.android.launcher3.ConstantItem;
 import com.android.launcher3.LauncherModel.ModelUpdateTask;
 import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.icons.IconCache;
+import com.android.launcher3.model.BgDataModel.ModificationSource.ModelTask;
 import com.android.launcher3.model.BgDataModel.FixedContainerItems;
 import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.model.data.ItemInfo;
@@ -126,7 +127,7 @@ public class PredictionUpdateTask implements ModelUpdateTask {
         }
 
         PredictedContainerInfo fci = new PredictedContainerInfo(mPredictorState.containerId, items);
-        dataModel.updateAndDispatchItem(fci /* item */, null /* owner */);
+        dataModel.updateAndDispatchItem(fci /* item */, ModelTask.INSTANCE /* owner */);
         taskController.bindUpdatedWorkspaceItems(Collections.singleton(fci));
         usersForChangedShortcuts.forEach(u -> dataModel.updateShortcutPinnedState(context, u));
 
